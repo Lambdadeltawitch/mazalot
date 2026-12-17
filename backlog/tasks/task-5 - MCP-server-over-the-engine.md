@@ -4,7 +4,7 @@ title: MCP server over the engine
 status: To Do
 assignee: []
 created_date: '2026-12-17T17:03:00Z'
-updated_date: '2026-12-17T17:13:00Z'
+updated_date: '2026-12-17T23:15:00Z'
 labels:
   - mcp
 dependencies:
@@ -29,3 +29,13 @@ loud raise honest.
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 <!-- AC:END -->
+
+## Implementation notes
+<!-- SECTION:NOTES:BEGIN -->
+HELD (Lila 12-17 18:12, relayed by Deck via relay-ruling): do not start until the shared Seyag `mcp-server` skill lands — build against it so nothing needs rework. Deck pings this session when it merges.
+
+Grounding from the 12-17 spec pass, standard-independent parts preserved for whoever picks it up:
+- **Eclipse local-view bound (the PR #20 note):** the years-long forward run happens INSIDE one `swe.*_when_loc` call, so a "stop at jd_max + tolerance" cap cannot work. Shape: engine gains a public `altitude(jd, body, geo)` (extracted from sky_data's azalt lambda at engine.py:1106, same `[1]` index) and a public `eclipse_local(ev, geo)` dispatching to the `_solar_local`/`_lunar_local` pair; the MCP layer pre-checks the eclipsed body's altitude at maximum and skips when_loc only below **-60°** (a body ≥60° under the horizon needs ≥4h at the maximal ~15.5°/h diurnal rate to reach it, past any eclipse phase's ≤3.5h half-span from maximum). A wrong-direction skip would decide visibility wrongly, so any doubt runs the full search; the loud range-end raise stays for the searches that do run.
+- **Error sanitization (task constraint: errors must not echo birth data):** value-free rule — the server pre-validates datetime_utc/lat/lon/days/orb so engine's value-echoing ChartError paths (chart_from_args echoes `{datetime_utc!r}`, `{v}` for coordinates) can't fire; the chart name is never echoed. Documented exception: the polar-house rejection passes through (it echoes the caller's own in-range lat in an actionable message).
+- **Seam already exists:** `chart_from_args` is documented as "the seam an MCP server will call"; `natal_points`/`movers`/`scan_events`/`ingresses`/`eclipses` cover the reports. Tools take birth data as arguments only (no file paths); a sequential stdio read loop satisfies the thread-safety constraint by construction (no threads, no asyncio). CLIs already guard with `ephe_ready()` except natal.py, which the MCP server must not copy.
+<!-- SECTION:NOTES:END -->
