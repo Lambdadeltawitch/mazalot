@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+# private charts: keep yours out of git
+charts/*.json
+!charts/*.example.json
+*.chart.json

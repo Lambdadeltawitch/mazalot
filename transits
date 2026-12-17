@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Transit check / natal table. Usage: ./transits --chart PATH [--date YYYY-MM-DD] [--days N] [--fast]   (./natal --chart PATH for the natal table)
+#
+# Swiss Ephemeris (pyswisseph) has no ready-made build for this machine and SteamOS has no compiler,
+# so it is compiled and run inside the `tools` distrobox. This script sets everything up the first
+# time and repairs it if a piece goes missing: the Python environment (.venv at the repo root,
+# not committed) and the ephemeris data files (~/.local/share/swisseph).
+set -euo pipefail
+
+here="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
+repo="$here"
+venv="$repo/.venv"
+ephe="$HOME/.local/share/swisseph"
+uv="$HOME/.local/share/mise/shims/uv"
+box() { distrobox enter tools -- "$@"; }
+
+mkdir -p "$ephe"
+for f in sepl_18.se1 semo_18.se1 seas_18.se1; do
+  [ -s "$ephe/$f" ] || curl -fsSL -o "$ephe/$f" "https://raw.githubusercontent.com/aloistr/swisseph/master/ephe/$f"
+done
+
+if ! box "$venv/bin/python" -c 'import swisseph' >/dev/null 2>&1; then
+  echo "Setting up Swiss Ephemeris in the tools box (about a minute, first run only)..." >&2
+  [ -x "$venv/bin/python" ] || "$uv" venv --quiet --python 3.13 "$venv"
+  box "$uv" pip install --quiet --python "$venv/bin/python" pyswisseph
+fi
+
+box "$venv/bin/python" "$here/$(basename "$0").py" "$@"

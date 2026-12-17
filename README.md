@@ -1,0 +1,35 @@
+# mazalot
+
+Astrology tools built on Swiss Ephemeris and Astronomy Engine.
+
+Original orrery by Lammy / Nevae.
+
+## What is here
+
+- `orrery/orrery.html`: a single-file, offline chart page. Open it in a browser, enter birth data, get the wheel with tropical, sidereal, draconic, divisional, transit, progressed and solar-return layers. Nothing leaves the page. See `orrery/README.md` (rebuild with `node orrery/build/build.js`).
+- `transits`: transits to a natal chart: planet positions, aspects within orb now, and exact hits and stations over the next N days.
+- `natal`: a natal chart in every system side by side (tropical, sidereal Lahiri with nakshatras, D9, draconic, Jaimini karakas, Vimshottari dasha, D20, D60 and more), printed as Markdown.
+- `orrery/check/`: accuracy harness comparing the orrery's engine with Swiss Ephemeris.
+
+## Running transits and natal
+
+Both need `pyswisseph`. The `transits` wrapper (`natal` is a symlink to it) builds a Python environment in `.venv` and fetches the ephemeris files into `~/.local/share/swisseph` on first run; it runs inside a `tools` distrobox, so edit it if you have a different setup.
+
+Make a chart file (copy `examples/chart.example.json`; keep private ones in `charts/`, which git ignores):
+
+```json
+{"name": "Example", "datetime_utc": "2000-01-01T12:00", "lat": 51.4779, "lon": 0.0, "house_system": "P", "tz": "UTC"}
+```
+
+`datetime_utc` is the birth moment in UT, `lon` is east-positive, `house_system` is a Swiss Ephemeris letter, and `tz` (optional, default UTC) is the zone used to display dates.
+
+```
+./transits --chart charts/me.json [--date YYYY-MM-DD] [--days 60] [--fast] [--tz Europe/London]
+./natal --chart charts/me.json [--shift-minutes 55] > natal-table.md
+```
+
+Instead of `--chart` you can set `MAZALOT_CHART=charts/me.json`.
+
+## License
+
+MIT, see `LICENSE`. Astronomy Engine (Don Cross) is MIT; the orrery's place list is GeoNames (CC BY 4.0).
