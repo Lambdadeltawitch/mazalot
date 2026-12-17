@@ -1,10 +1,10 @@
 ---
 id: TASK-4
 title: Engine domain error type
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-17T17:03:00Z'
-updated_date: '2026-12-17T18:06:34Z'
+updated_date: '2026-12-17T18:27:18Z'
 labels:
   - engine
   - mcp
@@ -31,5 +31,5 @@ Give engine calculations a domain error type so callers can distinguish bad char
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-The TASK-16 probe grounds it: swe.houses(80, b'P') raises swisseph.Error, not a ValueError. Wrapping is chosen over seam pre-rejection (compute-time error with a clear message is sufficient; pre-rejection would need the polar-circle threshold per house system and can drift from Swiss Ephemeris's own rules). TASK-16 closes citing this PR or keeps the E/W-T-suggestion refinement.
+The TASK-16 probe grounds it: swe.houses(80, b'P') raises swisseph.Error, not a ValueError. Wrapping is chosen over seam pre-rejection (compute-time error with a clear message is sufficient; pre-rejection would need the polar-circle threshold per house system and can drift from Swiss Ephemeris's own rules). TASK-16 closes citing this PR or keeps the E/W-T-suggestion refinement. DESIGN INTENT (from the CI review): a missing ephemeris data file counts as ChartError on purpose - it is an environment problem the user can act on (install the files), and the MCP server should report it as an actionable message, not a crash. Distinguishing it from bad input can come later via a subclass if TASK-5 wants to route it differently.
 <!-- SECTION:NOTES:END -->

@@ -15,6 +15,11 @@ From the CI review of PR #2 (claude-review, lows; fold into the next ci.yml-touc
 - `.github/workflows/assign-author.yml` — the `ready_for_review` trigger is redundant (`opened` already fires for drafts; it only covers a re-assignment edge). Drop it or comment why it stays. (area: CI)
 - `.github/workflows/assign-author.yml` — optional `concurrency: assign-author-${{ number }}` group would spare duplicate runs on back-to-back events; the API is idempotent, so runner time is the only cost. (area: CI, optional)
 
+From the CI review of PR #12 (claude-review, lows; TASK-8's rise_trans finding went to TASK-8's notes, the wrap-test gap and the with_tz docstring fold into TASK-16's PR):
+
+- `engine.py` `position()` — the wrap message names the body by numeric id ("body 0"); a `swe.get_planet_name` (or BODIES/POINTS reverse) lookup would read better; the test pins "body 0". (area: engine errors)
+- `engine.py` `natal_points`/`natal_chart` — the `HOUSE_NAMES.get(...) at latitude ...` f-string is duplicated; a shared message helper would keep them in step. (area: engine errors, nit)
+
 From the CI review of PR #11 (claude-review, all lows; fold into TASK-4's error-type PR, engine.py area):
 
 - `engine.py` `_checked_zone` — add `OSError` to the caught tuple: on some CPython builds before the zoneinfo fix (gh-85702), `ZoneInfo('America')` raised `OSError`, not `ZoneInfoNotFoundError`; 3.11 here raises the latter (probed 12-17), older 3.10.x may not.
