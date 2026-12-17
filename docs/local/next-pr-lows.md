@@ -34,6 +34,18 @@ history is in git.)
 - PR #21 round 2 sweep (natal): a fourth fmt copy at natal.py:24 dedupes to E.fmt.
 - PR #21 round 3 (tests): no ChartError-path test for year.main()'s report wrap or
   eclipses.py's E.eclipses wrap; cheap monkeypatch tests, no ephemeris needed.
+- PR #22 round 1 (engine): a partial file set (seas_18.se1 present, sepl/semo missing)
+  passes ephe_ready() and still dies in a bare traceback at natal_chart (natal.py) or
+  transits.py's Positions loop; wrap the calls like eclipses.py/year.py, or extend
+  ephe_ready() to the planet/moon files.
+- PR #22 round 1 (engine): sky_data calls swe.calc_ut directly and bypasses position()'s
+  Moshier check — unreachable from the CLIs today (natal_chart raises first) but a hole
+  for public-API callers like the planned MCP server; route through position() or a
+  shared retflag check.
+- PR #22 round 1 (engine): MAZALOT_EPHE_PATH is used literally; wrap the env read in
+  os.path.expanduser so a quoted '~/eph' (or a .env/systemd-set value) works.
+- PR #22 round 1 (tests): test_natal_exits_cleanly_without_ephe rebuilds the env dict
+  run_py already builds; extract an _env(eph_path) helper.
 
 (Folded from this list: PR #15's scan_events dedupe key, docstring touch caveat and the
 polar-houses value pin — shipped in the TASK-10 PR; PR #20 round 2's eclipses-CLI wraps —
