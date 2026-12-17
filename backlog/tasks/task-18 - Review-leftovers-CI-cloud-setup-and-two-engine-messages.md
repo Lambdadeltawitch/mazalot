@@ -1,9 +1,10 @@
 ---
 id: TASK-18
 title: 'Review leftovers: CI, cloud setup and two engine messages'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-17T20:11:00Z'
+updated_date: '2026-12-17T21:26:24Z'
 labels:
   - review-lows
 dependencies: []
