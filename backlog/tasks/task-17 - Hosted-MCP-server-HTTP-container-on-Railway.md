@@ -12,6 +12,7 @@ dependencies:
   - TASK-5
 priority: medium
 ordinal: 17000
+trigger: "event:Tzurot's tool loop (tzurot TASK-1347) can run a tool in dev"
 ---
 
 ## Description
