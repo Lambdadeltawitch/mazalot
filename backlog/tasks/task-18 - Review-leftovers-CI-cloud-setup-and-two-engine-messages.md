@@ -4,7 +4,7 @@ title: 'Review leftovers: CI, cloud setup and two engine messages'
 status: In Progress
 assignee: []
 created_date: '2026-12-17T20:11:00Z'
-updated_date: '2026-12-17T21:26:24Z'
+updated_date: '2026-12-17T21:49:00Z'
 labels:
   - review-lows
 dependencies: []
@@ -31,4 +31,8 @@ How to use it: a PR that touches one of these areas can take any of its lines. T
 - [ ] natal printer: the raw ChartError text sits in a Markdown table cell — a | or newline breaks the table, the note repeats in every shifted row, and the day/hour line assumes the note ends with a period; short cell ("no hour (see note)"), full reason once (PR #15).
 - [ ] engine: scan_events' docstring paragraph on FP truncation, guard exactness and the CLI guarantee is dense and wraps oddly ("A step that contains a station" breaks into a short line); reflow it (PR #19 round 1, cosmetic).
 - [ ] engine tests: test_scan_events_stops_at_the_last_full_step's calls[-1] < jd0 + 1 assert is redundant once the exact list equality passes, and the explanatory comment is split awkwardly around the assert — drop the assert or move the comment above it (PR #19 round 2, cosmetic).
+- [ ] eclipses CLI: ChartError/ValueError from with_tz, --date parsing and E.eclipses surface as tracebacks; wrap them the way load_chart is wrapped; transits.py carries the same pattern, fix both CLIs together (PR #20 round 2).
+- [ ] eclipses printer: when the eclipse maximum sits below the horizon (rise/set mid-eclipse after max), the line still reads "visible here: max HH:MM … −N° up at max"; reword to "max below the horizon (−N°)" (PR #20 round 2).
+- [ ] eclipses engine/printer: a hybrid's local central phase is labelled with the global type ("annular-total 10:00–10:03" even where it is purely total or annular); _matched_local drops sol_eclipse_when_loc's local-type flag — carry it through (PR #20 round 2).
+- [ ] eclipses tests: no hybrid solar type is pinned (2031-11-14 is the next annular-total; the type-bit ordering is what an SE bump breaks); printer tests miss the lunar penumbral branch, partial-only lunar, moonrise/moonset lines, solar partial from/until + sunrise, negative alt_max, and the end-to-end moonset-mid-eclipse wording (PR #20 round 2).
 <!-- SECTION:DESCRIPTION:END -->
