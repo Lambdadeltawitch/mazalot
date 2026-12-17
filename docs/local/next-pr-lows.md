@@ -13,8 +13,6 @@ history is in git.)
 - PR #15 (natal printer): the raw `ChartError` text sits in a Markdown table cell — a `|`
   or newline breaks the table, the note repeats in every shifted row, and the day/hour line
   assumes the note ends with a period; short cell ("no hour (see note)"), full reason once.
-- PR #20 round 2 (eclipses CLI): ChartError/ValueError from with_tz, --date parsing and
-  E.eclipses surface as tracebacks; wrap like load_chart; transits.py same pattern, fix both.
 - PR #20 round 2 (eclipses printer): reword the local line when the max is below the
   horizon ("max below the horizon (−N°)"), not "visible here: max … −N° up at max".
 - PR #20 round 2 (eclipses engine/printer): a hybrid's local central phase is labelled with
@@ -22,6 +20,21 @@ history is in git.)
 - PR #20 round 2 (eclipses tests): pin a hybrid solar type (2031-11-14); add printer cases
   for lunar penumbral, partial-only lunar, moonrise/moonset, solar partial from/until +
   sunrise, negative alt_max, and the end-to-end moonset wording.
+- PR #21 round 3 (engine): ingresses() doesn't split steps at stations the way scan_events
+  does — a station within one step's motion of a boundary can cross and return unreported
+  (documented); fix is ~one extra position() call per step.
+- PR #21 round 3 (engine): `_sid`'s `% 360` can yield exactly 360.0, giving sign index 12
+  and a spurious non-adjacent ChartError; one-line fix `int(x // 30) % 12`.
+- PR #21 round 3 (year): --fast floods the Ingresses section with ~160 Moon rows; leave the
+  Moon out of ingresses or say in the help that the flag affects ingresses.
+- PR #21 round 3 (year): Lilith(true)'s oscillations print noisy "retrogrades back into"
+  lines; node-style wording or exclusion like scan_events' station exclusion.
+- PR #21 round 3 (printers): the three `fmt = E.fmt` aliases leave two names per module;
+  call sites could use E.fmt directly.
+- PR #21 round 2 sweep (natal): a fourth fmt copy at natal.py:24 dedupes to E.fmt.
+- PR #21 round 3 (tests): no ChartError-path test for year.main()'s report wrap or
+  eclipses.py's E.eclipses wrap; cheap monkeypatch tests, no ephemeris needed.
 
 (Folded from this list: PR #15's scan_events dedupe key, docstring touch caveat and the
-polar-houses value pin — shipped in the TASK-10 PR.)
+polar-houses value pin — shipped in the TASK-10 PR; PR #20 round 2's eclipses-CLI wraps —
+shipped in PR #21, all four CLIs parse arguments before the ephemeris gate.)
