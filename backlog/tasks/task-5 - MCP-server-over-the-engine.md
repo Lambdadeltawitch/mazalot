@@ -10,18 +10,16 @@ labels:
 dependencies:
   - TASK-3
   - TASK-4
-priority: high
+priority: medium
 ordinal: 5000
 ---
 
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Expose natal and transits to agent clients over stdio first; HTTP mode for bot clients comes later. Constraints: birth data arrives as tool arguments and is never stored or logged; error messages must not echo birth data; pyswisseph thread safety is unverified, so use a single worker or a lock; return structured facts, not interpretation.
+Expose natal and transits to agent clients over stdio. Local only: the hosted variant (HTTP + container, Railway) is TASK-17, deferred until Tzurot's tool loop exists. Ordering (Deck 12-17, after Lila asked whether the MCP should go last): after the crash/correctness fixes (TASK-16, 8, 9, 10) and the reports (TASK-6, 7) — built then, it can offer the reports as tools from the start. Constraints: birth data arrives as tool arguments and is never stored or logged; error messages must not echo birth data; pyswisseph thread safety is unverified, so use a single worker or a lock; return structured facts, not interpretation.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Tzurot talks to the server only as a separate program and never imports Mazalot code (Tzurot is MIT)
-- [ ] #2 If people other than the owner can use the served tools, the service offers them the source of the running version (AGPL section 13)
 <!-- AC:END -->
