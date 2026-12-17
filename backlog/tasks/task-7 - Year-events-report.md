@@ -1,9 +1,10 @@
 ---
 id: TASK-7
 title: Year-events report
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-17T17:03:00Z'
+updated_date: '2026-12-17T22:05:00Z'
 labels:
   - reports
 dependencies:
