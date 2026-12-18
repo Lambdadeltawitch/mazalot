@@ -74,3 +74,7 @@ jobs:
           echo "::error::orrery/orrery.html is stale: a rebuild differs from the committed page. Run 'node orrery/build/build.js' locally and commit the result."
           exit 1
         }
+
+    - name: Static checks on the built orrery page
+      run: node check/static.js
+      working-directory: orrery
