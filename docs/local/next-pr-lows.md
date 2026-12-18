@@ -46,6 +46,9 @@ history is in git.)
   os.path.expanduser so a quoted '~/eph' (or a .env/systemd-set value) works.
 - PR #22 round 1 (tests): test_natal_exits_cleanly_without_ephe rebuilds the env dict
   run_py already builds; extract an _env(eph_path) helper.
+- PR #24 round 1 (tests): the "skip unless strict, then fail in-body" pair
+  (requires_ephe + the pytest.fail guard) repeats across test files; a shared
+  conftest.py marker/helper would put it in one place.
 
 (Folded from this list: PR #15's scan_events dedupe key, docstring touch caveat and the
 polar-houses value pin — shipped in the TASK-10 PR; PR #20 round 2's eclipses-CLI wraps —

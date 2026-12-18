@@ -46,4 +46,5 @@ How to use it: a PR that touches one of these areas can take any of its lines. T
 - [ ] engine: sky_data calls swe.calc_ut directly (two sites) and bypasses position()'s Moshier check — unreachable from the CLIs today (natal_chart raises first) but a hole for public-API callers like the planned MCP server; route through position() or a shared retflag check (PR #22 round 1).
 - [ ] engine: MAZALOT_EPHE_PATH is used literally — wrap the env read in os.path.expanduser so a quoted '~/eph' (or a .env/systemd-set value) works (PR #22 round 1).
 - [ ] tests: test_natal_exits_cleanly_without_ephe rebuilds the env dict run_py already builds; extract an _env(eph_path) helper (PR #22 round 1).
+- [ ] tests: the "skip unless strict, then fail in-body" pair (requires_ephe marker + the `if not HAS_EPHE: pytest.fail(...)` guard) repeats across test files (test_transits_cli.py, test_chiron_range.py); a shared conftest.py marker/helper would put it in one place so a new smoke test can't forget the in-body half (PR #24 round 1).
 <!-- SECTION:DESCRIPTION:END -->
