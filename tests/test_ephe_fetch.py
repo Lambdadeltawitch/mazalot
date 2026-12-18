@@ -2,23 +2,37 @@
 bad or missing one is fetched once into a temp file, verified and moved into
 place atomically; a failed repair leaves the final path untouched and exits 1.
 
+Also pins the same contract inside .claude/cloud/setup.sh: its pinned hashes
+and fetch URL stay in step with wrapper-common.sh (parity), its per-file loop
+continues past a failed fetch while marking rc=1, its ast1 repair verifies the
+bytes BEFORE moving them into place so a failed repair leaves the final path
+untouched, and its venv create chain falls through from a failed uv attempt to
+python3.11 instead of stopping.
+
 Made-up bytes only — nothing here is any person's chart data. No network: every
-URL is a file:// URL into tmp_path, and the ephe_get body is extracted from
-wrapper-common.sh and run in bash -c under set -euo pipefail, so a bad
-extraction dies loudly instead of testing a phantom function.
+URL is a file:// URL into tmp_path (or a local git remote), the ephe_get body
+and the setup.sh blocks are extracted and run in bash -c under set -euo
+pipefail, so a bad extraction dies loudly instead of testing a phantom
+function, and a stub curl (exit 1) sits first on PATH in every ast1 test so
+the scryr fallback can never reach the network.
 """
 
 import hashlib
 import json
+import re
 import subprocess
 from pathlib import Path
 
 WRAPPER = Path(__file__).resolve().parent.parent / "wrapper-common.sh"
+SETUP = Path(__file__).resolve().parent.parent / ".claude" / "cloud" / "setup.sh"
 
 GOOD = b"sephemeris bytes: made-up fixture data, not any person's chart data\n"
 BAD = b"corrupt fixture bytes, also made-up\n"
 GOOD_SHA = hashlib.sha256(GOOD).hexdigest()
 NO_SUCH_URL = "file:///nonexistent-mazalot-test"
+
+LOOP_NAMES = ("sepl_18.se1", "semo_18.se1", "seas_18.se1", "sefstars.txt")
+AST1_NAME = "ast1/se01181s.se1"
 
 
 def _extract_ephe_get() -> str:
@@ -99,3 +113,296 @@ def test_failed_refetch_leaves_cache_untouched(tmp_path):
     assert "ephe: FAILED" in result.stderr
     assert (tmp_path / "sepl_18.se1").read_bytes() == BAD
     assert list(tmp_path.glob("*.tmp.*")) == []
+
+
+# --- F1: pin parity between wrapper-common.sh and .claude/cloud/setup.sh ----
+
+
+def test_parity_setup_sh_pins_match_wrapper_common():
+    wtext = WRAPPER.read_text()
+    stext = SETUP.read_text()
+    wurl = re.search(r'^ephe_url="([^"]+)"$', wtext, re.MULTILINE)
+    surl = re.search(r'^ephe_url="([^"]+)"$', stext, re.MULTILINE)
+    assert wurl and surl, "an ephe_url line is missing from one of the two files"
+    assert wurl.group(1) == surl.group(1), "ephe_url differs between the two files"
+    wpins = dict(re.findall(r"^ephe_get\s+(\S+)\s+([0-9a-f]{64})\b", wtext, re.MULTILINE))
+    spins = dict(re.findall(r"^\s*(\S+)\)\s+sha=([0-9a-f]{64})\b", stext, re.MULTILINE))
+    ast1 = re.search(r"^ast1_sha=([0-9a-f]{64})$", stext, re.MULTILINE)
+    assert ast1, "ast1_sha line not found in setup.sh"
+    spins[AST1_NAME] = ast1.group(1)
+    assert len(wpins) == 5, f"wrapper-common.sh should yield 5 pins, found {len(wpins)}"
+    assert len(spins) == 5, f"setup.sh should yield 5 pins, found {len(spins)}"
+    assert wpins == spins, f"pinned hashes differ between the two files: {wpins} vs {spins}"
+
+
+# --- F2a: setup.sh per-file loop ---------------------------------------------
+
+
+def _extract_setup_loop() -> str:
+    marker = f"for f in {' '.join(LOOP_NAMES)}; do"
+    lines = SETUP.read_text().splitlines(keepends=True)
+    start = next((i for i, l in enumerate(lines) if l.startswith(marker)), None)
+    assert start is not None, f"marker {marker!r} not found in setup.sh"
+    out = []
+    for line in lines[start:]:
+        out.append(line)
+        if line.strip() == "done":
+            break
+    src = "".join(out)
+    assert src.startswith(marker) and out and out[-1].strip() == "done", (
+        "setup.sh per-file loop not extracted intact"
+    )
+    return src
+
+
+def _swap_loop_shas(block: str, sha: str) -> str:
+    out, count = [], 0
+    for line in block.splitlines(keepends=True):
+        stripped = line.rstrip("\n")
+        m = re.fullmatch(r"(\s*)(\S+)\)\s+sha=[0-9a-f]{64}\s*;;", stripped)
+        if m:
+            out.append(f"{m.group(1)}{m.group(2)})  sha={sha} ;;\n")
+            count += 1
+        else:
+            out.append(line)
+    assert count == len(LOOP_NAMES), (
+        f"expected {len(LOOP_NAMES)} case-arm sha lines in the setup.sh loop, found {count}"
+    )
+    return "".join(out)
+
+
+def _run_setup_loop(tmp_path: Path, srcdir: Path, corrupt: str | None = None) -> subprocess.CompletedProcess:
+    ephe = tmp_path / "ephe"
+    ephe.mkdir()
+    if corrupt is not None:
+        (ephe / corrupt).write_bytes(BAD)
+    script = (
+        "set -euo pipefail\n"
+        f'ephe={json.dumps(str(ephe))}\n'
+        f'ephe_url={json.dumps(srcdir.as_uri())}\n'
+        "rc=0\n"
+        'mkdir -p "$ephe"\n'
+        + _swap_loop_shas(_extract_setup_loop(), GOOD_SHA)
+        + "echo RC_OK\n"
+        + "echo RC=$rc\n"
+    )
+    return subprocess.run(["bash", "-c", script], capture_output=True, text=True, cwd=str(tmp_path))
+
+
+def test_setup_fetch_loop_good_bytes_install(tmp_path):
+    srcdir = tmp_path / "src"
+    srcdir.mkdir()
+    for name in LOOP_NAMES:
+        (srcdir / name).write_bytes(GOOD)
+    result = _run_setup_loop(tmp_path, srcdir)
+    assert result.returncode == 0, result.stderr
+    assert result.stderr == ""
+    assert "RC_OK" in result.stdout and "RC=0" in result.stdout
+    for name in LOOP_NAMES:
+        assert (tmp_path / "ephe" / name).read_bytes() == GOOD
+    assert list((tmp_path / "ephe").glob("*.tmp.*")) == []
+
+
+def test_setup_fetch_loop_bad_bytes_continue_and_mark_rc(tmp_path):
+    srcdir = tmp_path / "src"
+    srcdir.mkdir()
+    for name in LOOP_NAMES:
+        (srcdir / name).write_bytes(BAD)
+    result = _run_setup_loop(tmp_path, srcdir)
+    assert result.returncode == 0, result.stderr
+    assert "RC_OK" in result.stdout and "RC=1" in result.stdout
+    assert result.stdout.count("ephe: FAILED") == len(LOOP_NAMES)
+    for name in LOOP_NAMES:
+        assert not (tmp_path / "ephe" / name).exists()
+    assert list((tmp_path / "ephe").glob("*.tmp.*")) == []
+
+
+def test_setup_fetch_loop_failed_refetch_leaves_corrupt_target_untouched(tmp_path):
+    srcdir = tmp_path / "src"
+    srcdir.mkdir()
+    for name in LOOP_NAMES:
+        (srcdir / name).write_bytes(BAD)
+    result = _run_setup_loop(tmp_path, srcdir, corrupt=LOOP_NAMES[0])
+    assert result.returncode == 0, result.stderr
+    assert "RC_OK" in result.stdout and "RC=1" in result.stdout
+    assert (tmp_path / "ephe" / LOOP_NAMES[0]).read_bytes() == BAD
+    for name in LOOP_NAMES[1:]:
+        assert not (tmp_path / "ephe" / name).exists()
+    assert list((tmp_path / "ephe").glob("*.tmp.*")) == []
+
+
+# --- F2b: setup.sh ast1 repair block -----------------------------------------
+
+
+def _extract_setup_ast1_block() -> str:
+    start_marker = 'ast1="$ephe/ast1/se01181s.se1"'
+    lines = SETUP.read_text().splitlines(keepends=True)
+    start = next((i for i, l in enumerate(lines) if l.startswith(start_marker)), None)
+    assert start is not None, f"marker {start_marker!r} not found in setup.sh"
+    out, depth = [], 0
+    for line in lines[start:]:
+        stripped = line.strip()
+        if stripped.startswith("if ") or stripped.endswith("{"):
+            depth += 1
+        elif stripped == "fi" or stripped == "}":
+            depth -= 1
+        out.append(line)
+        if depth == 0 and stripped == "fi":
+            break
+    src = "".join(out)
+    assert src.startswith("ast1=") and "FAILED ast1" in src and out and out[-1].strip() == "fi", (
+        "setup.sh ast1 block (through the caller's closing fi) not extracted intact"
+    )
+    return src
+
+
+def _swap_ast1_sha(block: str, sha: str) -> str:
+    lines = block.splitlines(keepends=True)
+    hits = [i for i, l in enumerate(lines) if l.startswith("ast1_sha=")]
+    assert len(hits) == 1, (
+        f"expected exactly one ast1_sha line in the setup.sh ast1 block, found {len(hits)}"
+    )
+    lines[hits[0]] = f"ast1_sha={sha}\n"
+    return "".join(lines)
+
+
+def _git(*args: str, cwd: Path) -> None:
+    subprocess.run(["git", *args], cwd=str(cwd), check=True, capture_output=True, text=True)
+
+
+def _run_setup_ast1(
+    tmp_path: Path, branch_bytes: bytes, pre_final: bytes | None, swap_sha: bool
+) -> subprocess.CompletedProcess:
+    """Run setup.sh's ast1 block against a local git fixture. swap_sha=True pins
+    the verification hash to GOOD_SHA (so GOOD branch bytes verify); False keeps
+    setup.sh's real pinned hash, which GOOD fixture bytes deliberately do not
+    match, forcing the repair path. A stub curl (exit 1) first on PATH keeps the
+    scryr fallback off the network."""
+    ephe = tmp_path / "ephe"
+    ephe.mkdir()
+    origin = tmp_path / "origin"
+    origin.mkdir()
+    (origin / "se01181s.se1").write_bytes(branch_bytes)
+    _git("init", cwd=origin)
+    _git("checkout", "-b", "ephe-ast1", cwd=origin)
+    _git("add", "se01181s.se1", cwd=origin)
+    _git("-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid",
+         "commit", "-m", "fixture ephe bytes", cwd=origin)
+    clone = tmp_path / "clone"
+    clone.mkdir()
+    _git("init", cwd=clone)
+    _git("remote", "add", "origin", str(origin), cwd=clone)
+    stubdir = tmp_path / "stub"
+    stubdir.mkdir()
+    stub = stubdir / "curl"
+    stub.write_text("#!/bin/sh\nexit 1\n")
+    stub.chmod(0o755)
+    if pre_final is not None:
+        (ephe / "ast1").mkdir()
+        (ephe / "ast1" / "se01181s.se1").write_bytes(pre_final)
+    block = _extract_setup_ast1_block()
+    if swap_sha:
+        block = _swap_ast1_sha(block, GOOD_SHA)
+    script = (
+        "set -euo pipefail\n"
+        f'export PATH={json.dumps(str(stubdir))}:$PATH\n'
+        f'ephe={json.dumps(str(ephe))}\n'
+        "rc=0\n"
+        f'cd {json.dumps(str(clone))}\n'
+        + block
+        + "echo RC=$rc\n"
+    )
+    return subprocess.run(["bash", "-c", script], capture_output=True, text=True, cwd=str(tmp_path))
+
+
+def test_setup_ast1_good_bytes_from_branch(tmp_path):
+    result = _run_setup_ast1(tmp_path, GOOD, pre_final=None, swap_sha=True)
+    assert result.returncode == 0, result.stderr
+    assert result.stderr == ""
+    assert "RC=0" in result.stdout and "ephe: fetched ast1" in result.stdout
+    assert (tmp_path / "ephe" / AST1_NAME).read_bytes() == GOOD
+    assert list((tmp_path / "ephe").rglob("*.tmp.*")) == []
+
+
+def test_setup_ast1_failed_fetch_leaves_final_path_absent(tmp_path):
+    result = _run_setup_ast1(tmp_path, BAD, pre_final=None, swap_sha=True)
+    assert result.returncode == 0, result.stderr
+    assert "RC=1" in result.stdout and "FAILED ast1" in result.stdout
+    assert not (tmp_path / "ephe" / AST1_NAME).exists()
+    assert list((tmp_path / "ephe").rglob("*.tmp.*")) == []
+
+
+def test_setup_ast1_failed_fetch_leaves_existing_file_untouched(tmp_path):
+    result = _run_setup_ast1(tmp_path, BAD, pre_final=GOOD, swap_sha=False)
+    assert result.returncode == 0, result.stderr
+    assert "RC=1" in result.stdout and "FAILED ast1" in result.stdout
+    assert (tmp_path / "ephe" / AST1_NAME).read_bytes() == GOOD
+    assert list((tmp_path / "ephe").rglob("*.tmp.*")) == []
+
+
+# --- F4: setup.sh venv create chain ------------------------------------------
+
+
+def _extract_setup_venv_chain() -> str:
+    start_marker = "if [ -x .venv/bin/python ]"
+    lines = SETUP.read_text().splitlines(keepends=True)
+    start = next((i for i, l in enumerate(lines) if l.startswith(start_marker)), None)
+    assert start is not None, f"marker {start_marker!r} not found in setup.sh"
+    out, depth = [], 0
+    for line in lines[start:]:
+        stripped = line.strip()
+        if stripped.startswith("if "):
+            depth += 1
+        elif stripped == "fi":
+            depth -= 1
+        out.append(line)
+        if depth == 0:
+            break
+    src = "".join(out)
+    assert src.startswith(start_marker) and out and out[-1].strip() == "fi" and depth == 0, (
+        "setup.sh venv chain (through its closing fi) not extracted intact"
+    )
+    return src
+
+
+def _run_venv_chain(tmp_path: Path, uv_exit: int, with_py311: bool) -> subprocess.CompletedProcess:
+    """Run setup.sh's venv chain with PATH holding only test stubs: uv exits
+    uv_exit, python3.11 (when present) prints MARKER311. Stubs create nothing."""
+    stubdir = tmp_path / "stub"
+    stubdir.mkdir()
+    uv = stubdir / "uv"
+    uv.write_text(f"#!/bin/sh\nexit {uv_exit}\n")
+    uv.chmod(0o755)
+    if with_py311:
+        py = stubdir / "python3.11"
+        py.write_text("#!/bin/sh\necho MARKER311\nexit 0\n")
+        py.chmod(0o755)
+    script = (
+        "set -euo pipefail\n"
+        f'export PATH={json.dumps(str(stubdir))}\n'
+        + _extract_setup_venv_chain()
+        + "echo RC_OK\n"
+    )
+    return subprocess.run(["bash", "-c", script], capture_output=True, text=True, cwd=str(tmp_path))
+
+
+def test_venv_chain_uv_success_needs_no_python311(tmp_path):
+    result = _run_venv_chain(tmp_path, uv_exit=0, with_py311=True)
+    assert result.returncode == 0, result.stderr
+    assert "RC_OK" in result.stdout
+    assert "MARKER311" not in result.stdout
+    assert "FAILED" not in result.stdout
+
+
+def test_venv_chain_failed_uv_falls_through_to_python311(tmp_path):
+    result = _run_venv_chain(tmp_path, uv_exit=2, with_py311=True)
+    assert result.returncode == 0, result.stderr
+    assert "RC_OK" in result.stdout
+    assert "MARKER311" in result.stdout
+    assert "FAILED (uv)" not in result.stdout + result.stderr
+
+
+def test_venv_chain_failed_uv_without_python311_fails(tmp_path):
+    result = _run_venv_chain(tmp_path, uv_exit=2, with_py311=False)
+    assert result.returncode == 1
+    assert "venv: FAILED (uv)" in result.stdout + result.stderr

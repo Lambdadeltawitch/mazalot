@@ -30,12 +30,22 @@ echo "== venv"
 # Reuse accepts 3.10-3.11 (the CI matrix legs build 3.10 venvs first; pytest 9.2
 # needs >= 3.10); anything newer, older or unprobeable is rebuilt through the same
 # create chain below (--clear wipes the stale venv without a bare rm of repo paths).
+# A failed uv attempt falls through to the python3.11 branch instead of stopping.
 if [ -x .venv/bin/python ] && \
     .venv/bin/python -c 'import sys; sys.exit(0 if (3, 10) <= sys.version_info[:2] <= (3, 11) else 1)' 2>/dev/null; then
   echo "venv exists; reusing"
 elif command -v uv >/dev/null 2>&1; then
   [ -x .venv/bin/python ] && echo "venv: rebuilding; the existing interpreter is $(.venv/bin/python --version 2>&1 || echo broken), need <= 3.11"
-  uv venv --managed-python --python 3.11 --seed --clear .venv || { echo "venv: FAILED (uv)"; exit 1; }
+  # A uv too old for --clear (or --managed-python) rejects the attempt outright;
+  # fall through to the python3.11 branch instead of stopping when it would work.
+  if uv venv --managed-python --python 3.11 --seed --clear .venv; then
+    :
+  elif command -v python3.11 >/dev/null 2>&1; then
+    echo "venv: uv attempt failed; using python3.11"
+    python3.11 -m venv --clear .venv || { echo "venv: FAILED (python3.11 -m venv)"; exit 1; }
+  else
+    echo "venv: FAILED (uv)"; exit 1
+  fi
 elif command -v python3.11 >/dev/null 2>&1; then
   [ -x .venv/bin/python ] && echo "venv: rebuilding; the existing interpreter is $(.venv/bin/python --version 2>&1 || echo broken), need <= 3.11"
   python3.11 -m venv --clear .venv || { echo "venv: FAILED (python3.11 -m venv)"; exit 1; }
@@ -100,11 +110,12 @@ ast1_sha=cbc77938627e92358320f4fb3cd260f9d08585e41a559ce490a6f9d10f034dd6
 mkdir -p "$ephe/ast1"
 ast1_fetch() {
   local tmp="$ast1.tmp.$$"
-  if git fetch --depth 1 origin ephe-ast1 >/dev/null 2>&1 && git show FETCH_HEAD:se01181s.se1 > "$tmp" && mv -fT "$tmp" "$ast1"; then
+  # Verify before the move (as ephe_get does): a failed repair leaves the final path untouched.
+  if git fetch --depth 1 origin ephe-ast1 >/dev/null 2>&1 && git show FETCH_HEAD:se01181s.se1 > "$tmp" && echo "$ast1_sha  $tmp" | sha256sum -c - >/dev/null 2>&1 && mv -fT "$tmp" "$ast1"; then
     ast1_src="from origin branch ephe-ast1"; return 0
   fi
   rm -f "$tmp"
-  if command -v curl >/dev/null 2>&1 && curl -fsSL -o "$tmp" "https://ephe.scryr.io/ephe/ast1/se01181s.se1" && mv -fT "$tmp" "$ast1"; then
+  if command -v curl >/dev/null 2>&1 && curl -fsSL -o "$tmp" "https://ephe.scryr.io/ephe/ast1/se01181s.se1" && echo "$ast1_sha  $tmp" | sha256sum -c - >/dev/null 2>&1 && mv -fT "$tmp" "$ast1"; then
     ast1_src="from ephe.scryr.io"; return 0
   fi
   rm -f "$tmp"
