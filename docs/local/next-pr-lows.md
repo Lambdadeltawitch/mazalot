@@ -44,6 +44,16 @@ history is in git.)
 - PR #24 round 1 (tests): the "skip unless strict, then fail in-body" pair
   (requires_ephe + the pytest.fail guard) repeats across test files; a shared
   conftest.py marker/helper would put it in one place.
+- PR #28 round 1 (mcp server): the calendar-edge guard checks hour 0 only, so transits'
+  noon escapes as −32603 at the far edge (start=9999-12-31 in Etc/GMT+12 is midnight next
+  UT day; runtime-probed). Fix hour-aware `_need_ut_day` (hour=12 transits, hour=0
+  eclipses/year), add the far-edge test row, and correct the falsified "the edge cannot
+  reach it" comment (mcp_server.py:274-278).
+- PR #28 round 1 (mcp server tests): the id-validity docstrings cite JSON-RPC 2.0 ("an id
+  is a string or a number"), but the null refusal is MCP's rule ("the ID MUST NOT be
+  null"); base JSON-RPC allows null. Name MCP in handle()'s docstring
+  (mcp_server.py:504-508) and test_invalid_id_is_invalid_request's (:281) so a later
+  reader doesn't "fix" the null case back in.
 
 (Folded from this list: PR #15's scan_events dedupe key, docstring touch caveat and the
 polar-houses value pin — shipped in the TASK-10 PR; PR #20 round 2's eclipses-CLI wraps —
