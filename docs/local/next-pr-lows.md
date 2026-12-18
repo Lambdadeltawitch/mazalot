@@ -91,6 +91,22 @@ history is in git.)
 - PR #40 round 2 (tests): test_smoke_swe.py:24 hard-codes the default ephe dir in its
   reason text while the shared `EPHE_REASON` interpolates `E.EPHE_PATH` — wrong
   directory named when `MAZALOT_EPHE_PATH` is set.
+- PR #41 round 1 (eclipses printer): a hand-built row with `ltype=""` (the default) and
+  central spans set renders an empty label — `" 10:30–11:29"`; the three label sites use
+  `loc.ltype` with no fallback. Fix: `loc.ltype or ev.type` (eclipses.py:47-51).
+- PR #41 round 1 (eclipses printer): `alt_max` in (−0.5, 0) renders `-0°` — the check is
+  `< 0` but the format is `:.0f`; compare the rounded value and format through `round()`
+  so the branch and the printed number agree (eclipses.py:68-71, eclipses.py:90-93).
+- PR #41 round 1 (natal printer): the note normalization only appends a period — a note
+  ending in `?`/`!`/`:` gets one too, and an embedded newline still splits the day/hour
+  bullet; `" ".join(note.split())` plus punctuation-aware join (natal.py:204-207).
+- PR #41 round 1 (engine): the lunar `ltype` decode can raise on an unknown flag for a
+  field the printers never read (engine.py:807-819); deliberate either way — keep (the
+  global decode raises on the same principle) or drop, and say which in the docstring.
+- PR #41 round 1 (tests): `"total" not in line` substring asserts could trip on future
+  wording ("totality"); assert the span's absence precisely; no test pins the alt_max
+  boundary (exactly 0, and −0.5..0); the hybrid's `alt_max ≈ 72 ± 3` is self-sourced
+  from the probe — say so in its comment.
 - TASK-15 worker round 1 (orrery): other click targets stay keyboard-unreachable because
   they are not rows — the Inspector element-card header `<div class="h click" data-key>`
   (orrery/build/src/ui.js:804) and the SVG wheel groups `g.pt[data-key]` (:297, :541),
