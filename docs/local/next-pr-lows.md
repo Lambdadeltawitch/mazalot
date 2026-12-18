@@ -7,27 +7,6 @@ history is in git.)
 
 ## Open
 
-- PR #21 round 3 (engine): ingresses() doesn't split steps at stations the way scan_events
-  does — a station within one step's motion of a boundary can cross and return unreported
-  (documented); fix is ~one extra position() call per step.
-- PR #21 round 3 (year): --fast floods the Ingresses section with ~160 Moon rows; leave the
-  Moon out of ingresses or say in the help that the flag affects ingresses.
-- PR #21 round 3 (tests): no ChartError-path test for year.main()'s report wrap or
-  eclipses.py's E.eclipses wrap; cheap monkeypatch tests, no ephemeris needed.
-- PR #22 round 1 (engine): sky_data calls swe.calc_ut directly and bypasses position()'s
-  Moshier check — unreachable from the CLIs today (natal_chart raises first) but a hole
-  for public-API callers like the planned MCP server; route through position() or a
-  shared retflag check.
-- PR #28 round 1 (mcp server): the calendar-edge guard checks hour 0 only, so transits'
-  noon escapes as −32603 at the far edge (start=9999-12-31 in Etc/GMT+12 is midnight next
-  UT day; runtime-probed). Fix hour-aware `_need_ut_day` (hour=12 transits, hour=0
-  eclipses/year), add the far-edge test row, and correct the falsified "the edge cannot
-  reach it" comment (mcp_server.py:273-278).
-- PR #28 round 1 (mcp server tests): the id-validity docstrings cite JSON-RPC 2.0 ("an id
-  is a string or a number"), but the null refusal is MCP's rule ("the ID MUST NOT be
-  null"); base JSON-RPC allows null. Name MCP in handle()'s docstring
-  (mcp_server.py:504-507) and test_invalid_id_is_invalid_request's
-  (tests/test_mcp_server.py:281) so a later reader doesn't "fix" the null case back in.
 - PR #39 round 1 (ephe tests): the scryr arm's verify step is never run — every ast1 test
   stubs curl to exit 1, so the branch arm always wins and the scryr arm's sha256-verify +
   mv never executes; reverting that arm to move unverified bytes leaves the tests green
@@ -80,6 +59,24 @@ history is in git.)
 - PR #42 round 1 (eclipses tests): the empty-ltype fallback test pins only the both-spans
   branch (eclipses.py:47); the `from` and `until` sites (eclipses.py:49, eclipses.py:51)
   are unpinned — parametrize with `tot_end=0.0` / `tot_begin=0.0`.
+- PR #43 round 1 (year): the --fast help's "(the Transits section only — the Moon stays out of
+  Ingresses)" reads as excluding all four bodies from Ingresses, but Sun, Mercury and Venus do
+  appear there; reword to "include Sun, Moon, Mercury, Venus (the Moon only in Transits, not
+  Ingresses)" (year.py:85-89).
+- PR #43 round 1 (engine tests): test_sky_data_raises_on_moshier_fallback reaches only the trop
+  site (the comprehension raises first) — venus_sun and superior are covered by the class-level
+  canary only; per-site pins: a counting fake keeps SWIEPH for the first 10 calls (trop) and
+  strips it from call 11 (venus_sun's Venus) and 13 (superior) — deterministic with the flat
+  fake, whose zero speed makes the while loop exit immediately (tests/test_engine_errors.py:292).
+- PR #43 round 1 (engine tests): test_ingresses_ignores_speed_flips_of_node_and_mean_lilith's
+  docstring says the mean node and mean Lilith "have speed-sign flips that are not stations" —
+  their mean motions never flip sign (the node is always retrograde, mean Lilith always
+  direct); the exclusion is defensive and the test's flip is manufactured. Say that, so it is
+  not read as an astronomical claim (tests/test_transits_units.py:310).
+- PR #43 round 1 (engine, optional): the station split's bisect locates the station on tropical
+  speed while the boundary test runs sidereal — the ayanamsa rate (~1.4e-4 °/day) nudges the
+  turnaround by an amount bisect's precision already swallows (the "known only to bisect's
+  precision" limit, engine.py:735); naming it there is optional, no output change.
 - TASK-15 worker round 1 (orrery): other click targets stay keyboard-unreachable because
   they are not rows — the Inspector element-card header `<div class="h click" data-key>`
   (orrery/build/src/ui.js:804) and the SVG wheel groups `g.pt[data-key]` (:297, :541),
@@ -140,4 +137,8 @@ shipped engine/tests lows (the partial-file-set ephe_ready widening, the ~-expan
 the _env helper) and PR #24's shared-conftest low — shipped in PRs #40/#41; PR #21
 round 3's Lilith(true) yo-yo wording — not confirmed: Lilith(true) has been in
 UNTRACKED since the first shared-engine commit (75b752c), so no surface ever printed
-its ingresses (movers() filters it).)
+its ingresses (movers() filters it); PR #43's three carried lows (the ingresses
+station split, the year --fast Moon flood, the sky_data Moshier routing) — shipped
+in PR #43, whose round-1 review's four remaining lows are the new Open lines above,
+and whose stale Open bullet for the PR #21 round-3 ChartError-path tests (already
+cited above as shipped in PRs #40/#41) is dropped here.)
