@@ -54,6 +54,28 @@ history is in git.)
   null"); base JSON-RPC allows null. Name MCP in handle()'s docstring
   (mcp_server.py:504-507) and test_invalid_id_is_invalid_request's
   (tests/test_mcp_server.py:281) so a later reader doesn't "fix" the null case back in.
+- PR #38 round 2 (ephe scripts): the `ephe_url` and the sha256 pins are written twice
+  (`.claude/cloud/setup.sh` and `wrapper-common.sh`) with nothing checking the copies
+  match — a one-file refresh goes unnoticed (CI runs only setup.sh and stays green while
+  local `./transits` users hit `ephe: FAILED`). Fix: a test asserting both copies are
+  equal, or single-source the pins.
+- PR #38 round 2 (ephe tests): no test reaches setup.sh's fetch logic — the per-file
+  loop and `ast1_fetch` (branch-first, then scryr) are untested; CI runs setup.sh once,
+  happy path only. The pin duplication lets the two copies drift in behaviour as well.
+- PR #38 round 2 (README): the ephemeris paragraph says a pin change makes the next run
+  "deletes and re-fetches the affected files" — the code never deletes a cached file; it
+  replaces it only when the re-fetch verifies (`test_failed_refetch_leaves_cache_untouched`
+  pins that). Reword to "re-fetches and replaces". (The same review's three PR-body
+  staleness claims were checked against the merged body and are stale — it already says
+  commit-pinned, untouched-final-path and the 3.10–3.11 bounds.)
+- PR #38 round 2 (CI): the orrery rebuild-freshness check in ci.yml runs once per Python
+  matrix leg, before pytest — a stale page fails both legs before the tests start and
+  hides the results for an unrelated Python change. Move it to its own small job (no
+  matrix) so its result is reported separately.
+- PR #38 round 2 (cloud setup): `uv venv --clear` needs a recent uv — older releases fail
+  the reuse path with `venv: FAILED (uv)` even when python3.11 is installed and the next
+  branch would have worked. Try `--clear`, then fall through to the python3.11 branch, or
+  note the minimum uv version.
 - TASK-15 worker round 1 (orrery): other click targets stay keyboard-unreachable because
   they are not rows — the Inspector element-card header `<div class="h click" data-key>`
   (orrery/build/src/ui.js:804) and the SVG wheel groups `g.pt[data-key]` (:297, :541),
