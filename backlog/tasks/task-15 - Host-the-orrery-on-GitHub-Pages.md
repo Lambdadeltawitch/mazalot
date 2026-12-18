@@ -1,9 +1,10 @@
 ---
 id: TASK-15
 title: Host the orrery on GitHub Pages
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-17T17:13:00Z'
+updated_date: '2026-12-18T05:43:24Z'
 labels:
   - reports
   - ci
