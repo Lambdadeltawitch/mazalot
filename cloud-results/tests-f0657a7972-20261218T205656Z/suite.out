@@ -1,0 +1,1266 @@
+........................................................................ [ 24%]
+........................................................................ [ 49%]
+........................................F.....FFFF...................... [ 73%]
+....................F.........F......................................... [ 98%]
+....                                                                     [100%]
+=================================== FAILURES ===================================
+______________________ test_altitude_apparent_and_signed _______________________
+
+    @needs_ephe
+    def test_altitude_apparent_and_signed():
+        geo = (0.0, 51.4779, 0)
+        noon = E.altitude(swe.julday(2026, 12, 17, 12.0), swe.SUN, geo)
+        assert noon == pytest.approx(15.15, abs=0.01)        # apparent altitude, not azimuth
+        assert E.altitude(swe.julday(2026, 12, 18, 0.0), swe.SUN, geo) < -50   # night side is negative
+        # the same mechanism sky_data always used
+        chart = example_chart()
+        star = swe.fixstar2_ut("Algol", chart.jd, 0)[0][:3]
+>       assert E.sky_data(chart).algol_alt == pytest.approx(E._azalt(chart.jd, chart.geo, star))
+               ^^^^^^^^^^^^^^^^^
+
+tests/test_mcp_server.py:460: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+engine.py:1258: in sky_data
+    while ((venus_sun(t) + 180) % 360 - 180) * elong > 0:
+            ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+t = 2451545.0
+
+    def venus_sun(t):
+>       return _position_full(t, swe.VENUS)[0][0] - _position_full(t, swe.SUN)[0][0]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: 'float' object is not subscriptable
+
+engine.py:1255: TypeError
+_____________________ test_hour_cells_show_the_short_note ______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_hour_cells_show_the_short0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6be982cf10>
+capsys = <_pytest.capture.CaptureFixture object at 0x7f6be982f350>
+
+    def test_hour_cells_show_the_short_note(tmp_path, monkeypatch, capsys):
+>       out = run_natal_with_hora_failure(tmp_path, monkeypatch, capsys)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_natal_printer.py:34: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_natal_printer.py:29: in run_natal_with_hora_failure
+    natal.main()
+natal.py:192: in main
+    sd = E.sky_data(chart)
+         ^^^^^^^^^^^^^^^^^
+engine.py:1258: in sky_data
+    while ((venus_sun(t) + 180) % 360 - 180) * elong > 0:
+            ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+t = 2451545.0
+
+    def venus_sun(t):
+>       return _position_full(t, swe.VENUS)[0][0] - _position_full(t, swe.SUN)[0][0]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: 'float' object is not subscriptable
+
+engine.py:1255: TypeError
+----------------------------- Captured stdout call -----------------------------
+# Made-up chart (made-up data): every system side by side
+
+Built by `natal` (Swiss Ephemeris; birth data from the chart file: 2000-01-01 UT 12.00h, 51.48, 0.00, Placidus houses). Lahiri ayanamsa 23°51'. Draconic = tropical minus the mean North Node. Vedic house = whole sign from the sidereal lagna.
+
+| Point | Tropical | Placidus | Whole sign | Sidereal | Nakshatra (pada; lord; deity) | Vedic house | D9 | Draconic |
+|---|---|---|---|---|---|---|---|---|
+| Ascendant | 24°16' Ari |  | 1 |  0°25' Ari | Ashwini 1 (Ketu; Ashvins) | 1 | Ari | 19°14' Sag |
+| Midheaven |  9°37' Cap |  | 10 | 15°45' Sag | P.Ashadha 1 (Venus; Apas) | 9 | Leo |  4°34' Vir |
+| Sun | 10°22' Cap | 10 | 10 | 16°31' Sag | P.Ashadha 1 (Venus; Apas) | 9 | Leo |  5°20' Vir |
+| Moon | 13°19' Sco | 7 | 8 | 19°28' Lib | Swati 4 (Rahu; Vayu) | 7 | Pis |  8°17' Can |
+| Mercury |  1°53' Cap | 9 | 10 |  8°02' Sag | Mula 3 (Ketu; Nirriti) | 9 | Gem | 26°51' Leo |
+| Venus |  1°34' Sag | 8 | 9 |  7°43' Sco | Anuradha 2 (Saturn; Mitra) | 8 | Vir | 26°32' Can |
+| Mars | 27°58' Aqu | 12 | 11 |  4°06' Aqu | Dhanishta 4 (Mars; Vasus) | 11 | Sco | 22°55' Lib |
+| Jupiter | 25°15' Ari | 1 | 1 |  1°24' Ari | Ashwini 1 (Ketu; Ashvins) | 1 | Ari | 20°13' Sag |
+| Saturn | 10°24' Tau | 1 | 2 | 16°32' Ari | Bharani 1 (Venus; Yama) | 1 | Leo |  5°21' Cap |
+| Uranus | 14°49' Aqu | 11 | 11 | 20°57' Cap | Shravana 4 (Moon; Vishnu) | 10 | Can |  9°46' Lib |
+| Neptune |  3°12' Aqu | 11 | 11 |  9°20' Cap | U.Ashadha 4 (Sun; Vishvadevas) | 10 | Pis | 28°09' Vir |
+| Pluto | 11°27' Sag | 8 | 9 | 17°36' Sco | Jyeshtha 1 (Mercury; Indra) | 8 | Sag |  6°25' Leo |
+| Chiron | 11°37' Sag | 8 | 9 | 17°46' Sco | Jyeshtha 1 (Mercury; Indra) | 8 | Sag |  6°35' Leo |
+| N.Node (mean) |  5°02' Leo | 5 | 5 | 11°11' Can | Pushya 3 (Saturn; Brihaspati) | 4 | Lib |  0°00' Ari |
+| S.Node (mean) |  5°02' Aqu | 11 | 11 | 11°11' Cap | Shravana 1 (Moon; Vishnu) | 10 | Ari |  0°00' Lib |
+| N.Node (true) |  3°57' Leo | 5 | 5 | 10°06' Can | Pushya 3 (Saturn; Brihaspati) | 4 | Lib | 28°55' Pis |
+| Lilith (mean) | 23°28' Sag | 9 | 9 | 29°36' Sco | Jyeshtha 4 (Mercury; Indra) | 8 | Pis | 18°25' Leo |
+| Lilith (interp.) | 19°10' Sag | 8 | 9 | 25°18' Sco | Jyeshtha 3 (Mercury; Indra) | 8 | Aqu | 14°07' Leo |
+| Lilith (true) | 13°00' Sag | 8 | 9 | 19°08' Sco | Jyeshtha 1 (Mercury; Indra) | 8 | Sag |  7°57' Leo |
+| Asteroid 1181 Lilith | 18°11' Pis | 12 | 12 | 24°19' Aqu | P.Bhadrapada 2 (Jupiter; Aja Ekapada) | 11 | Tau | 13°08' Sco |
+
+## Placidus house cusps
+
+Tropical. The 1st and 7th are the Ascendant axis, the 10th and 4th the Midheaven axis.
+
+| House | Cusp | House | Cusp |
+|---|---|---|---|
+| 1 | 24°16' Ari | 7 | 24°16' Lib |
+| 2 |  1°09' Gem | 8 |  1°09' Sag |
+| 3 | 22°01' Gem | 9 | 22°01' Sag |
+| 4 |  9°37' Can | 10 |  9°37' Cap |
+| 5 | 29°04' Can | 11 | 29°04' Cap |
+| 6 | 27°42' Leo | 12 | 27°42' Aqu |
+
+## Jaimini chara karakas
+
+Ranked by degree within the sidereal sign, highest first; the birth time barely moves them.
+
+- Atmakaraka (soul): **Moon** (19.47° into Lib, D9 Pis)
+- Amatyakaraka (career): **Saturn** (16.54° into Ari, D9 Leo)
+- Bhratrikaraka (allies, teachers): **Sun** (16.51° into Sag, D9 Leo)
+- Matrikaraka (mother): **Mercury** (8.03° into Sag, D9 Gem)
+- Putrakaraka (children, students): **Venus** (7.71° into Sco, D9 Vir)
+- Gnatikaraka (rivals): **Mars** (4.11° into Aqu, D9 Sco)
+- Darakaraka (partner): **Jupiter** (1.40° into Ari, D9 Ari)
+
+## Karakamsa
+
+D9 sign of the Atmakaraka (Moon): **Pis**. Also in D9 Pis: Neptune, Lilith (mean). The sign holds at either birth time; its D9 house depends on the D9 lagna.
+
+## Rahu, Ketu and serpent nakshatras
+
+Points in nakshatras ruled by Rahu or Ketu, or presided over by serpents (Ashlesha: the Nagas; U.Bhadrapada: Ahirbudhnya).
+
+- Ascendant: Ashwini 1 (Ketu; Ashvins) (birth-time dependent)
+- Moon: Swati 4 (Rahu; Vayu)
+- Mercury: Mula 3 (Ketu; Nirriti)
+- Jupiter: Ashwini 1 (Ketu; Ashvins)
+
+## Gandanta
+
+Broad band: the last 3°20' of a water sign or the first 3°20' of a fire sign (stricter definitions use about a degree).
+
+- Ascendant: 0°25' Ari
+- Jupiter: 1°24' Ari
+- Lilith (mean): 29°36' Sco
+
+## Vimshottari dasha
+
+From the sidereal Moon only, so the birth time barely moves it; 365.25-day years, good to a few days.
+
+| Mahadasha | From | To |
+|---|---|---|
+| Rahu | 1982-09-20 | 2000-09-20 |
+| Jupiter | 2000-09-20 | 2016-09-20 |
+| Saturn (current) | 2016-09-20 | 2035-09-21 |
+| Mercury | 2035-09-21 | 2052-09-20 |
+| Ketu | 2052-09-20 | 2059-09-21 |
+| Venus | 2059-09-21 | 2079-09-21 |
+
+Antardashas of the current Saturn mahadasha:
+
+| Antardasha | From | To |
+|---|---|---|
+| Saturn–Saturn | 2016-09-20 | 2019-09-24 |
+| Saturn–Mercury | 2019-09-24 | 2022-06-03 |
+| Saturn–Ketu | 2022-06-03 | 2023-07-13 |
+| Saturn–Venus | 2023-07-13 | 2026-09-11 |
+| Saturn–Sun (current) | 2026-09-11 | 2027-08-24 |
+| Saturn–Moon | 2027-08-24 | 2029-03-25 |
+| Saturn–Mars | 2029-03-25 | 2030-05-03 |
+| Saturn–Rahu | 2030-05-03 | 2033-03-09 |
+| Saturn–Jupiter | 2033-03-09 | 2035-09-21 |
+
+## At the nodal bendings
+
+Points within 3° of a square to the mean nodal axis.
+
+- none
+
+## Worship chart (D20)
+
+The vimshamsha cuts each sign into twenty parts of 1°30', each under a goddess (BPHS 6.18-21), and is read for devotion and practice. It rises in **Ari** at the chart's birth time; the D20 lagna changes about every six minutes of birth time, so the houses depend on an accurate birth time, but the goddesses on the planets do not. Edge = arcminutes to the nearer boundary; under about 5' another ayanamsa could change the goddess.
+
+| Point | D20 sign | D20 house | Goddess | Edge |
+|---|---|---|---|---|
+| Ascendant | Ari | 1 | Kali | 25' |
+| Midheaven | Gem | 3 | Lalita | 45' |
+| Sun | Can | 4 | Bagalamukhi | 1' |
+| Moon | Ari | 1 | Pratyangira | 2' |
+| Mercury | Cap | 10 | Vimala | 32' |
+| Venus | Tau | 2 | Matangi | 13' |
+| Mars | Aqu | 11 | Jaya | 24' |
+| Jupiter | Ari | 1 | Kali | 6' |
+| Saturn | Pis | 12 | Bagalamukhi | 2' |
+| Uranus | Tau | 2 | Varahi | 3' |
+| Neptune | Lib | 7 | Bala | 20' |
+| Pluto | Sco | 8 | Chuchuka | 24' |
+| Chiron | Sco | 8 | Chuchuka | 14' |
+| Rahu (mean) | Sco | 8 | Bhadra | 41' |
+| Ketu (mean) | Sco | 8 | Bhadra | 41' |
+| Lilith (mean) | Can | 4 | Aparajita | 24' |
+| Lilith (interp.) | Ari | 1 | Bhuvaneshvari | 12' |
+| Lilith (true) | Sag | 9 | Ghora | 22' |
+| Asteroid 1181 Lilith | Ari | 1 | Varada | 19' |
+
+## Past-karma chart (D60)
+
+The shashtiamsha cuts each sign into sixty parts of 30', each with a named deity (BPHS 6.33-41), in order for odd signs and reversed for even ones. Translations disagree on the names from the fifth onward and shift by a slot from about the 42nd, so both lists are given: A is Santhanam's, B the Wikipedia list with its natures. The rising sign changes every two minutes of birth time, so only the planets and points are listed.
+
+| Point | D60 sign | List A | List B (nature) | Edge |
+|---|---|---|---|---|
+| Sun | Vir | Ghora | Ghora (malefic) | 0.7' |
+| Moon | Sag | Purnachandra | Poornachandra (benefic) | 2.0' |
+| Mercury | Ari | Amrita | Amrtanshu (benefic) | 1.9' |
+| Venus | Aqu | Saumya | Kalroopa (benefic) | 12.5' |
+| Mars | Lib | Garala | Garala (malefic) | 6.4' |
+| Jupiter | Gem | Deva | Deva (benefic) | 6.2' |
+| Saturn | Cap | Ghora | Ghora (malefic) | 2.3' |
+| Uranus | Gem | Mridu | Madu (benefic) | 2.9' |
+| Neptune | Can | Vamshakshaya | Mukhya (benefic) | 9.8' |
+| Pluto | Lib | Deva | Dava (benefic) | 5.9' |
+| Chiron | Lib | Deva | Dava (benefic) | 14.4' |
+| Rahu (mean) | Tau | Amrita | Amrta (benefic) | 11.0' |
+| Ketu (mean) | Sco | Amrita | Amrta (benefic) | 11.0' |
+| Lilith (mean) | Lib | Ghora | Ghoransh (malefic) | 6.4' |
+| Lilith (interp.) | Cap | Vahni | Agni (malefic) | 11.6' |
+| Lilith (true) | Cap | Brahma | Vishnu (benefic) | 8.3' |
+| Asteroid 1181 Lilith | Aqu | Chandramukhi | Danshtrakara (malefic) | 10.8' |
+
+## Liberation markers
+
+Jyotish looks for moksha in the 12th house, the 12th from the karakamsa and Ketu. Rows marked * depend on the exact birth time.
+
+| Marker | In this chart |
+|---|---|
+| Atmakaraka in a moksha sign (Cancer, Scorpio, Pisces) | Absent: Moon in Lib |
+| Karakamsa | Pis |
+| 12th from the karakamsa | Aqu: empty; ruled by Saturn |
+| Ishta devata (Jaimini: the planet there, else its lord) | Saturn: Vishnu (Mars variants: Hanuman, Narasimha) |
+| Ketu in the 12th from the karakamsa (Jaimini's classic marker) | Absent |
+| Rahu's nakshatra | Pushya 3 (Saturn; Brihaspati) |
+| Moksha houses occupied in the D1 (4th, 8th, 12th) * | 4th: Rahu; 8th: Venus; 12th: empty |
+| Vimala yoga (12th lord in the 6th, 8th or 12th) * | Absent: Jupiter in the 1st |
+| Ketu in a moksha house of the D9 * | Absent: Ketu in the 1st |
+____________________________ test_note_appears_once ____________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_note_appears_once0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6be995b710>
+capsys = <_pytest.capture.CaptureFixture object at 0x7f6be995b610>
+
+    def test_note_appears_once(tmp_path, monkeypatch, capsys):
+>       out = run_natal_with_hora_failure(tmp_path, monkeypatch, capsys)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_natal_printer.py:41: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_natal_printer.py:29: in run_natal_with_hora_failure
+    natal.main()
+natal.py:192: in main
+    sd = E.sky_data(chart)
+         ^^^^^^^^^^^^^^^^^
+engine.py:1258: in sky_data
+    while ((venus_sun(t) + 180) % 360 - 180) * elong > 0:
+            ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+t = 2451545.0
+
+    def venus_sun(t):
+>       return _position_full(t, swe.VENUS)[0][0] - _position_full(t, swe.SUN)[0][0]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: 'float' object is not subscriptable
+
+engine.py:1255: TypeError
+----------------------------- Captured stdout call -----------------------------
+# Made-up chart (made-up data): every system side by side
+
+Built by `natal` (Swiss Ephemeris; birth data from the chart file: 2000-01-01 UT 12.00h, 51.48, 0.00, Placidus houses). Lahiri ayanamsa 23°51'. Draconic = tropical minus the mean North Node. Vedic house = whole sign from the sidereal lagna.
+
+| Point | Tropical | Placidus | Whole sign | Sidereal | Nakshatra (pada; lord; deity) | Vedic house | D9 | Draconic |
+|---|---|---|---|---|---|---|---|---|
+| Ascendant | 24°16' Ari |  | 1 |  0°25' Ari | Ashwini 1 (Ketu; Ashvins) | 1 | Ari | 19°14' Sag |
+| Midheaven |  9°37' Cap |  | 10 | 15°45' Sag | P.Ashadha 1 (Venus; Apas) | 9 | Leo |  4°34' Vir |
+| Sun | 10°22' Cap | 10 | 10 | 16°31' Sag | P.Ashadha 1 (Venus; Apas) | 9 | Leo |  5°20' Vir |
+| Moon | 13°19' Sco | 7 | 8 | 19°28' Lib | Swati 4 (Rahu; Vayu) | 7 | Pis |  8°17' Can |
+| Mercury |  1°53' Cap | 9 | 10 |  8°02' Sag | Mula 3 (Ketu; Nirriti) | 9 | Gem | 26°51' Leo |
+| Venus |  1°34' Sag | 8 | 9 |  7°43' Sco | Anuradha 2 (Saturn; Mitra) | 8 | Vir | 26°32' Can |
+| Mars | 27°58' Aqu | 12 | 11 |  4°06' Aqu | Dhanishta 4 (Mars; Vasus) | 11 | Sco | 22°55' Lib |
+| Jupiter | 25°15' Ari | 1 | 1 |  1°24' Ari | Ashwini 1 (Ketu; Ashvins) | 1 | Ari | 20°13' Sag |
+| Saturn | 10°24' Tau | 1 | 2 | 16°32' Ari | Bharani 1 (Venus; Yama) | 1 | Leo |  5°21' Cap |
+| Uranus | 14°49' Aqu | 11 | 11 | 20°57' Cap | Shravana 4 (Moon; Vishnu) | 10 | Can |  9°46' Lib |
+| Neptune |  3°12' Aqu | 11 | 11 |  9°20' Cap | U.Ashadha 4 (Sun; Vishvadevas) | 10 | Pis | 28°09' Vir |
+| Pluto | 11°27' Sag | 8 | 9 | 17°36' Sco | Jyeshtha 1 (Mercury; Indra) | 8 | Sag |  6°25' Leo |
+| Chiron | 11°37' Sag | 8 | 9 | 17°46' Sco | Jyeshtha 1 (Mercury; Indra) | 8 | Sag |  6°35' Leo |
+| N.Node (mean) |  5°02' Leo | 5 | 5 | 11°11' Can | Pushya 3 (Saturn; Brihaspati) | 4 | Lib |  0°00' Ari |
+| S.Node (mean) |  5°02' Aqu | 11 | 11 | 11°11' Cap | Shravana 1 (Moon; Vishnu) | 10 | Ari |  0°00' Lib |
+| N.Node (true) |  3°57' Leo | 5 | 5 | 10°06' Can | Pushya 3 (Saturn; Brihaspati) | 4 | Lib | 28°55' Pis |
+| Lilith (mean) | 23°28' Sag | 9 | 9 | 29°36' Sco | Jyeshtha 4 (Mercury; Indra) | 8 | Pis | 18°25' Leo |
+| Lilith (interp.) | 19°10' Sag | 8 | 9 | 25°18' Sco | Jyeshtha 3 (Mercury; Indra) | 8 | Aqu | 14°07' Leo |
+| Lilith (true) | 13°00' Sag | 8 | 9 | 19°08' Sco | Jyeshtha 1 (Mercury; Indra) | 8 | Sag |  7°57' Leo |
+| Asteroid 1181 Lilith | 18°11' Pis | 12 | 12 | 24°19' Aqu | P.Bhadrapada 2 (Jupiter; Aja Ekapada) | 11 | Tau | 13°08' Sco |
+
+## Placidus house cusps
+
+Tropical. The 1st and 7th are the Ascendant axis, the 10th and 4th the Midheaven axis.
+
+| House | Cusp | House | Cusp |
+|---|---|---|---|
+| 1 | 24°16' Ari | 7 | 24°16' Lib |
+| 2 |  1°09' Gem | 8 |  1°09' Sag |
+| 3 | 22°01' Gem | 9 | 22°01' Sag |
+| 4 |  9°37' Can | 10 |  9°37' Cap |
+| 5 | 29°04' Can | 11 | 29°04' Cap |
+| 6 | 27°42' Leo | 12 | 27°42' Aqu |
+
+## Jaimini chara karakas
+
+Ranked by degree within the sidereal sign, highest first; the birth time barely moves them.
+
+- Atmakaraka (soul): **Moon** (19.47° into Lib, D9 Pis)
+- Amatyakaraka (career): **Saturn** (16.54° into Ari, D9 Leo)
+- Bhratrikaraka (allies, teachers): **Sun** (16.51° into Sag, D9 Leo)
+- Matrikaraka (mother): **Mercury** (8.03° into Sag, D9 Gem)
+- Putrakaraka (children, students): **Venus** (7.71° into Sco, D9 Vir)
+- Gnatikaraka (rivals): **Mars** (4.11° into Aqu, D9 Sco)
+- Darakaraka (partner): **Jupiter** (1.40° into Ari, D9 Ari)
+
+## Karakamsa
+
+D9 sign of the Atmakaraka (Moon): **Pis**. Also in D9 Pis: Neptune, Lilith (mean). The sign holds at either birth time; its D9 house depends on the D9 lagna.
+
+## Rahu, Ketu and serpent nakshatras
+
+Points in nakshatras ruled by Rahu or Ketu, or presided over by serpents (Ashlesha: the Nagas; U.Bhadrapada: Ahirbudhnya).
+
+- Ascendant: Ashwini 1 (Ketu; Ashvins) (birth-time dependent)
+- Moon: Swati 4 (Rahu; Vayu)
+- Mercury: Mula 3 (Ketu; Nirriti)
+- Jupiter: Ashwini 1 (Ketu; Ashvins)
+
+## Gandanta
+
+Broad band: the last 3°20' of a water sign or the first 3°20' of a fire sign (stricter definitions use about a degree).
+
+- Ascendant: 0°25' Ari
+- Jupiter: 1°24' Ari
+- Lilith (mean): 29°36' Sco
+
+## Vimshottari dasha
+
+From the sidereal Moon only, so the birth time barely moves it; 365.25-day years, good to a few days.
+
+| Mahadasha | From | To |
+|---|---|---|
+| Rahu | 1982-09-20 | 2000-09-20 |
+| Jupiter | 2000-09-20 | 2016-09-20 |
+| Saturn (current) | 2016-09-20 | 2035-09-21 |
+| Mercury | 2035-09-21 | 2052-09-20 |
+| Ketu | 2052-09-20 | 2059-09-21 |
+| Venus | 2059-09-21 | 2079-09-21 |
+
+Antardashas of the current Saturn mahadasha:
+
+| Antardasha | From | To |
+|---|---|---|
+| Saturn–Saturn | 2016-09-20 | 2019-09-24 |
+| Saturn–Mercury | 2019-09-24 | 2022-06-03 |
+| Saturn–Ketu | 2022-06-03 | 2023-07-13 |
+| Saturn–Venus | 2023-07-13 | 2026-09-11 |
+| Saturn–Sun (current) | 2026-09-11 | 2027-08-24 |
+| Saturn–Moon | 2027-08-24 | 2029-03-25 |
+| Saturn–Mars | 2029-03-25 | 2030-05-03 |
+| Saturn–Rahu | 2030-05-03 | 2033-03-09 |
+| Saturn–Jupiter | 2033-03-09 | 2035-09-21 |
+
+## At the nodal bendings
+
+Points within 3° of a square to the mean nodal axis.
+
+- none
+
+## Worship chart (D20)
+
+The vimshamsha cuts each sign into twenty parts of 1°30', each under a goddess (BPHS 6.18-21), and is read for devotion and practice. It rises in **Ari** at the chart's birth time; the D20 lagna changes about every six minutes of birth time, so the houses depend on an accurate birth time, but the goddesses on the planets do not. Edge = arcminutes to the nearer boundary; under about 5' another ayanamsa could change the goddess.
+
+| Point | D20 sign | D20 house | Goddess | Edge |
+|---|---|---|---|---|
+| Ascendant | Ari | 1 | Kali | 25' |
+| Midheaven | Gem | 3 | Lalita | 45' |
+| Sun | Can | 4 | Bagalamukhi | 1' |
+| Moon | Ari | 1 | Pratyangira | 2' |
+| Mercury | Cap | 10 | Vimala | 32' |
+| Venus | Tau | 2 | Matangi | 13' |
+| Mars | Aqu | 11 | Jaya | 24' |
+| Jupiter | Ari | 1 | Kali | 6' |
+| Saturn | Pis | 12 | Bagalamukhi | 2' |
+| Uranus | Tau | 2 | Varahi | 3' |
+| Neptune | Lib | 7 | Bala | 20' |
+| Pluto | Sco | 8 | Chuchuka | 24' |
+| Chiron | Sco | 8 | Chuchuka | 14' |
+| Rahu (mean) | Sco | 8 | Bhadra | 41' |
+| Ketu (mean) | Sco | 8 | Bhadra | 41' |
+| Lilith (mean) | Can | 4 | Aparajita | 24' |
+| Lilith (interp.) | Ari | 1 | Bhuvaneshvari | 12' |
+| Lilith (true) | Sag | 9 | Ghora | 22' |
+| Asteroid 1181 Lilith | Ari | 1 | Varada | 19' |
+
+## Past-karma chart (D60)
+
+The shashtiamsha cuts each sign into sixty parts of 30', each with a named deity (BPHS 6.33-41), in order for odd signs and reversed for even ones. Translations disagree on the names from the fifth onward and shift by a slot from about the 42nd, so both lists are given: A is Santhanam's, B the Wikipedia list with its natures. The rising sign changes every two minutes of birth time, so only the planets and points are listed.
+
+| Point | D60 sign | List A | List B (nature) | Edge |
+|---|---|---|---|---|
+| Sun | Vir | Ghora | Ghora (malefic) | 0.7' |
+| Moon | Sag | Purnachandra | Poornachandra (benefic) | 2.0' |
+| Mercury | Ari | Amrita | Amrtanshu (benefic) | 1.9' |
+| Venus | Aqu | Saumya | Kalroopa (benefic) | 12.5' |
+| Mars | Lib | Garala | Garala (malefic) | 6.4' |
+| Jupiter | Gem | Deva | Deva (benefic) | 6.2' |
+| Saturn | Cap | Ghora | Ghora (malefic) | 2.3' |
+| Uranus | Gem | Mridu | Madu (benefic) | 2.9' |
+| Neptune | Can | Vamshakshaya | Mukhya (benefic) | 9.8' |
+| Pluto | Lib | Deva | Dava (benefic) | 5.9' |
+| Chiron | Lib | Deva | Dava (benefic) | 14.4' |
+| Rahu (mean) | Tau | Amrita | Amrta (benefic) | 11.0' |
+| Ketu (mean) | Sco | Amrita | Amrta (benefic) | 11.0' |
+| Lilith (mean) | Lib | Ghora | Ghoransh (malefic) | 6.4' |
+| Lilith (interp.) | Cap | Vahni | Agni (malefic) | 11.6' |
+| Lilith (true) | Cap | Brahma | Vishnu (benefic) | 8.3' |
+| Asteroid 1181 Lilith | Aqu | Chandramukhi | Danshtrakara (malefic) | 10.8' |
+
+## Liberation markers
+
+Jyotish looks for moksha in the 12th house, the 12th from the karakamsa and Ketu. Rows marked * depend on the exact birth time.
+
+| Marker | In this chart |
+|---|---|
+| Atmakaraka in a moksha sign (Cancer, Scorpio, Pisces) | Absent: Moon in Lib |
+| Karakamsa | Pis |
+| 12th from the karakamsa | Aqu: empty; ruled by Saturn |
+| Ishta devata (Jaimini: the planet there, else its lord) | Saturn: Vishnu (Mars variants: Hanuman, Narasimha) |
+| Ketu in the 12th from the karakamsa (Jaimini's classic marker) | Absent |
+| Rahu's nakshatra | Pushya 3 (Saturn; Brihaspati) |
+| Moksha houses occupied in the D1 (4th, 8th, 12th) * | 4th: Rahu; 8th: Venus; 12th: empty |
+| Vimala yoga (12th lord in the 6th, 8th or 12th) * | Absent: Jupiter in the 1st |
+| Ketu in a moksha house of the D9 * | Absent: Ketu in the 1st |
+____________________ test_day_hour_line_supplies_the_period ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_day_hour_line_supplies_th0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6be9761f90>
+capsys = <_pytest.capture.CaptureFixture object at 0x7f6be97630d0>
+
+    def test_day_hour_line_supplies_the_period(tmp_path, monkeypatch, capsys):
+>       out = run_natal_with_hora_failure(tmp_path, monkeypatch, capsys)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_natal_printer.py:46: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_natal_printer.py:29: in run_natal_with_hora_failure
+    natal.main()
+natal.py:192: in main
+    sd = E.sky_data(chart)
+         ^^^^^^^^^^^^^^^^^
+engine.py:1258: in sky_data
+    while ((venus_sun(t) + 180) % 360 - 180) * elong > 0:
+            ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+t = 2451545.0
+
+    def venus_sun(t):
+>       return _position_full(t, swe.VENUS)[0][0] - _position_full(t, swe.SUN)[0][0]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: 'float' object is not subscriptable
+
+engine.py:1255: TypeError
+----------------------------- Captured stdout call -----------------------------
+# Made-up chart (made-up data): every system side by side
+
+Built by `natal` (Swiss Ephemeris; birth data from the chart file: 2000-01-01 UT 12.00h, 51.48, 0.00, Placidus houses). Lahiri ayanamsa 23°51'. Draconic = tropical minus the mean North Node. Vedic house = whole sign from the sidereal lagna.
+
+| Point | Tropical | Placidus | Whole sign | Sidereal | Nakshatra (pada; lord; deity) | Vedic house | D9 | Draconic |
+|---|---|---|---|---|---|---|---|---|
+| Ascendant | 24°16' Ari |  | 1 |  0°25' Ari | Ashwini 1 (Ketu; Ashvins) | 1 | Ari | 19°14' Sag |
+| Midheaven |  9°37' Cap |  | 10 | 15°45' Sag | P.Ashadha 1 (Venus; Apas) | 9 | Leo |  4°34' Vir |
+| Sun | 10°22' Cap | 10 | 10 | 16°31' Sag | P.Ashadha 1 (Venus; Apas) | 9 | Leo |  5°20' Vir |
+| Moon | 13°19' Sco | 7 | 8 | 19°28' Lib | Swati 4 (Rahu; Vayu) | 7 | Pis |  8°17' Can |
+| Mercury |  1°53' Cap | 9 | 10 |  8°02' Sag | Mula 3 (Ketu; Nirriti) | 9 | Gem | 26°51' Leo |
+| Venus |  1°34' Sag | 8 | 9 |  7°43' Sco | Anuradha 2 (Saturn; Mitra) | 8 | Vir | 26°32' Can |
+| Mars | 27°58' Aqu | 12 | 11 |  4°06' Aqu | Dhanishta 4 (Mars; Vasus) | 11 | Sco | 22°55' Lib |
+| Jupiter | 25°15' Ari | 1 | 1 |  1°24' Ari | Ashwini 1 (Ketu; Ashvins) | 1 | Ari | 20°13' Sag |
+| Saturn | 10°24' Tau | 1 | 2 | 16°32' Ari | Bharani 1 (Venus; Yama) | 1 | Leo |  5°21' Cap |
+| Uranus | 14°49' Aqu | 11 | 11 | 20°57' Cap | Shravana 4 (Moon; Vishnu) | 10 | Can |  9°46' Lib |
+| Neptune |  3°12' Aqu | 11 | 11 |  9°20' Cap | U.Ashadha 4 (Sun; Vishvadevas) | 10 | Pis | 28°09' Vir |
+| Pluto | 11°27' Sag | 8 | 9 | 17°36' Sco | Jyeshtha 1 (Mercury; Indra) | 8 | Sag |  6°25' Leo |
+| Chiron | 11°37' Sag | 8 | 9 | 17°46' Sco | Jyeshtha 1 (Mercury; Indra) | 8 | Sag |  6°35' Leo |
+| N.Node (mean) |  5°02' Leo | 5 | 5 | 11°11' Can | Pushya 3 (Saturn; Brihaspati) | 4 | Lib |  0°00' Ari |
+| S.Node (mean) |  5°02' Aqu | 11 | 11 | 11°11' Cap | Shravana 1 (Moon; Vishnu) | 10 | Ari |  0°00' Lib |
+| N.Node (true) |  3°57' Leo | 5 | 5 | 10°06' Can | Pushya 3 (Saturn; Brihaspati) | 4 | Lib | 28°55' Pis |
+| Lilith (mean) | 23°28' Sag | 9 | 9 | 29°36' Sco | Jyeshtha 4 (Mercury; Indra) | 8 | Pis | 18°25' Leo |
+| Lilith (interp.) | 19°10' Sag | 8 | 9 | 25°18' Sco | Jyeshtha 3 (Mercury; Indra) | 8 | Aqu | 14°07' Leo |
+| Lilith (true) | 13°00' Sag | 8 | 9 | 19°08' Sco | Jyeshtha 1 (Mercury; Indra) | 8 | Sag |  7°57' Leo |
+| Asteroid 1181 Lilith | 18°11' Pis | 12 | 12 | 24°19' Aqu | P.Bhadrapada 2 (Jupiter; Aja Ekapada) | 11 | Tau | 13°08' Sco |
+
+## Placidus house cusps
+
+Tropical. The 1st and 7th are the Ascendant axis, the 10th and 4th the Midheaven axis.
+
+| House | Cusp | House | Cusp |
+|---|---|---|---|
+| 1 | 24°16' Ari | 7 | 24°16' Lib |
+| 2 |  1°09' Gem | 8 |  1°09' Sag |
+| 3 | 22°01' Gem | 9 | 22°01' Sag |
+| 4 |  9°37' Can | 10 |  9°37' Cap |
+| 5 | 29°04' Can | 11 | 29°04' Cap |
+| 6 | 27°42' Leo | 12 | 27°42' Aqu |
+
+## Jaimini chara karakas
+
+Ranked by degree within the sidereal sign, highest first; the birth time barely moves them.
+
+- Atmakaraka (soul): **Moon** (19.47° into Lib, D9 Pis)
+- Amatyakaraka (career): **Saturn** (16.54° into Ari, D9 Leo)
+- Bhratrikaraka (allies, teachers): **Sun** (16.51° into Sag, D9 Leo)
+- Matrikaraka (mother): **Mercury** (8.03° into Sag, D9 Gem)
+- Putrakaraka (children, students): **Venus** (7.71° into Sco, D9 Vir)
+- Gnatikaraka (rivals): **Mars** (4.11° into Aqu, D9 Sco)
+- Darakaraka (partner): **Jupiter** (1.40° into Ari, D9 Ari)
+
+## Karakamsa
+
+D9 sign of the Atmakaraka (Moon): **Pis**. Also in D9 Pis: Neptune, Lilith (mean). The sign holds at either birth time; its D9 house depends on the D9 lagna.
+
+## Rahu, Ketu and serpent nakshatras
+
+Points in nakshatras ruled by Rahu or Ketu, or presided over by serpents (Ashlesha: the Nagas; U.Bhadrapada: Ahirbudhnya).
+
+- Ascendant: Ashwini 1 (Ketu; Ashvins) (birth-time dependent)
+- Moon: Swati 4 (Rahu; Vayu)
+- Mercury: Mula 3 (Ketu; Nirriti)
+- Jupiter: Ashwini 1 (Ketu; Ashvins)
+
+## Gandanta
+
+Broad band: the last 3°20' of a water sign or the first 3°20' of a fire sign (stricter definitions use about a degree).
+
+- Ascendant: 0°25' Ari
+- Jupiter: 1°24' Ari
+- Lilith (mean): 29°36' Sco
+
+## Vimshottari dasha
+
+From the sidereal Moon only, so the birth time barely moves it; 365.25-day years, good to a few days.
+
+| Mahadasha | From | To |
+|---|---|---|
+| Rahu | 1982-09-20 | 2000-09-20 |
+| Jupiter | 2000-09-20 | 2016-09-20 |
+| Saturn (current) | 2016-09-20 | 2035-09-21 |
+| Mercury | 2035-09-21 | 2052-09-20 |
+| Ketu | 2052-09-20 | 2059-09-21 |
+| Venus | 2059-09-21 | 2079-09-21 |
+
+Antardashas of the current Saturn mahadasha:
+
+| Antardasha | From | To |
+|---|---|---|
+| Saturn–Saturn | 2016-09-20 | 2019-09-24 |
+| Saturn–Mercury | 2019-09-24 | 2022-06-03 |
+| Saturn–Ketu | 2022-06-03 | 2023-07-13 |
+| Saturn–Venus | 2023-07-13 | 2026-09-11 |
+| Saturn–Sun (current) | 2026-09-11 | 2027-08-24 |
+| Saturn–Moon | 2027-08-24 | 2029-03-25 |
+| Saturn–Mars | 2029-03-25 | 2030-05-03 |
+| Saturn–Rahu | 2030-05-03 | 2033-03-09 |
+| Saturn–Jupiter | 2033-03-09 | 2035-09-21 |
+
+## At the nodal bendings
+
+Points within 3° of a square to the mean nodal axis.
+
+- none
+
+## Worship chart (D20)
+
+The vimshamsha cuts each sign into twenty parts of 1°30', each under a goddess (BPHS 6.18-21), and is read for devotion and practice. It rises in **Ari** at the chart's birth time; the D20 lagna changes about every six minutes of birth time, so the houses depend on an accurate birth time, but the goddesses on the planets do not. Edge = arcminutes to the nearer boundary; under about 5' another ayanamsa could change the goddess.
+
+| Point | D20 sign | D20 house | Goddess | Edge |
+|---|---|---|---|---|
+| Ascendant | Ari | 1 | Kali | 25' |
+| Midheaven | Gem | 3 | Lalita | 45' |
+| Sun | Can | 4 | Bagalamukhi | 1' |
+| Moon | Ari | 1 | Pratyangira | 2' |
+| Mercury | Cap | 10 | Vimala | 32' |
+| Venus | Tau | 2 | Matangi | 13' |
+| Mars | Aqu | 11 | Jaya | 24' |
+| Jupiter | Ari | 1 | Kali | 6' |
+| Saturn | Pis | 12 | Bagalamukhi | 2' |
+| Uranus | Tau | 2 | Varahi | 3' |
+| Neptune | Lib | 7 | Bala | 20' |
+| Pluto | Sco | 8 | Chuchuka | 24' |
+| Chiron | Sco | 8 | Chuchuka | 14' |
+| Rahu (mean) | Sco | 8 | Bhadra | 41' |
+| Ketu (mean) | Sco | 8 | Bhadra | 41' |
+| Lilith (mean) | Can | 4 | Aparajita | 24' |
+| Lilith (interp.) | Ari | 1 | Bhuvaneshvari | 12' |
+| Lilith (true) | Sag | 9 | Ghora | 22' |
+| Asteroid 1181 Lilith | Ari | 1 | Varada | 19' |
+
+## Past-karma chart (D60)
+
+The shashtiamsha cuts each sign into sixty parts of 30', each with a named deity (BPHS 6.33-41), in order for odd signs and reversed for even ones. Translations disagree on the names from the fifth onward and shift by a slot from about the 42nd, so both lists are given: A is Santhanam's, B the Wikipedia list with its natures. The rising sign changes every two minutes of birth time, so only the planets and points are listed.
+
+| Point | D60 sign | List A | List B (nature) | Edge |
+|---|---|---|---|---|
+| Sun | Vir | Ghora | Ghora (malefic) | 0.7' |
+| Moon | Sag | Purnachandra | Poornachandra (benefic) | 2.0' |
+| Mercury | Ari | Amrita | Amrtanshu (benefic) | 1.9' |
+| Venus | Aqu | Saumya | Kalroopa (benefic) | 12.5' |
+| Mars | Lib | Garala | Garala (malefic) | 6.4' |
+| Jupiter | Gem | Deva | Deva (benefic) | 6.2' |
+| Saturn | Cap | Ghora | Ghora (malefic) | 2.3' |
+| Uranus | Gem | Mridu | Madu (benefic) | 2.9' |
+| Neptune | Can | Vamshakshaya | Mukhya (benefic) | 9.8' |
+| Pluto | Lib | Deva | Dava (benefic) | 5.9' |
+| Chiron | Lib | Deva | Dava (benefic) | 14.4' |
+| Rahu (mean) | Tau | Amrita | Amrta (benefic) | 11.0' |
+| Ketu (mean) | Sco | Amrita | Amrta (benefic) | 11.0' |
+| Lilith (mean) | Lib | Ghora | Ghoransh (malefic) | 6.4' |
+| Lilith (interp.) | Cap | Vahni | Agni (malefic) | 11.6' |
+| Lilith (true) | Cap | Brahma | Vishnu (benefic) | 8.3' |
+| Asteroid 1181 Lilith | Aqu | Chandramukhi | Danshtrakara (malefic) | 10.8' |
+
+## Liberation markers
+
+Jyotish looks for moksha in the 12th house, the 12th from the karakamsa and Ketu. Rows marked * depend on the exact birth time.
+
+| Marker | In this chart |
+|---|---|
+| Atmakaraka in a moksha sign (Cancer, Scorpio, Pisces) | Absent: Moon in Lib |
+| Karakamsa | Pis |
+| 12th from the karakamsa | Aqu: empty; ruled by Saturn |
+| Ishta devata (Jaimini: the planet there, else its lord) | Saturn: Vishnu (Mars variants: Hanuman, Narasimha) |
+| Ketu in the 12th from the karakamsa (Jaimini's classic marker) | Absent |
+| Rahu's nakshatra | Pushya 3 (Saturn; Brihaspati) |
+| Moksha houses occupied in the D1 (4th, 8th, 12th) * | 4th: Rahu; 8th: Venus; 12th: empty |
+| Vimala yoga (12th lord in the 6th, 8th or 12th) * | Absent: Jupiter in the 1st |
+| Ketu in a moksha house of the D9 * | Absent: Ketu in the 1st |
+_________________ test_multiline_exclamation_note_is_collapsed _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_multiline_exclamation_not0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6be98aa750>
+capsys = <_pytest.capture.CaptureFixture object at 0x7f6be98a8e50>
+
+    def test_multiline_exclamation_note_is_collapsed(tmp_path, monkeypatch, capsys):
+        # an embedded newline must not split the day/hour bullet, and a note that
+        # already ends in terminal punctuation keeps it (no doubled period)
+>       out = run_natal_with_hora_failure(tmp_path, monkeypatch, capsys, note=NOTE_MULTILINE)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_natal_printer.py:54: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_natal_printer.py:29: in run_natal_with_hora_failure
+    natal.main()
+natal.py:192: in main
+    sd = E.sky_data(chart)
+         ^^^^^^^^^^^^^^^^^
+engine.py:1258: in sky_data
+    while ((venus_sun(t) + 180) % 360 - 180) * elong > 0:
+            ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+t = 2451545.0
+
+    def venus_sun(t):
+>       return _position_full(t, swe.VENUS)[0][0] - _position_full(t, swe.SUN)[0][0]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: 'float' object is not subscriptable
+
+engine.py:1255: TypeError
+----------------------------- Captured stdout call -----------------------------
+# Made-up chart (made-up data): every system side by side
+
+Built by `natal` (Swiss Ephemeris; birth data from the chart file: 2000-01-01 UT 12.00h, 51.48, 0.00, Placidus houses). Lahiri ayanamsa 23°51'. Draconic = tropical minus the mean North Node. Vedic house = whole sign from the sidereal lagna.
+
+| Point | Tropical | Placidus | Whole sign | Sidereal | Nakshatra (pada; lord; deity) | Vedic house | D9 | Draconic |
+|---|---|---|---|---|---|---|---|---|
+| Ascendant | 24°16' Ari |  | 1 |  0°25' Ari | Ashwini 1 (Ketu; Ashvins) | 1 | Ari | 19°14' Sag |
+| Midheaven |  9°37' Cap |  | 10 | 15°45' Sag | P.Ashadha 1 (Venus; Apas) | 9 | Leo |  4°34' Vir |
+| Sun | 10°22' Cap | 10 | 10 | 16°31' Sag | P.Ashadha 1 (Venus; Apas) | 9 | Leo |  5°20' Vir |
+| Moon | 13°19' Sco | 7 | 8 | 19°28' Lib | Swati 4 (Rahu; Vayu) | 7 | Pis |  8°17' Can |
+| Mercury |  1°53' Cap | 9 | 10 |  8°02' Sag | Mula 3 (Ketu; Nirriti) | 9 | Gem | 26°51' Leo |
+| Venus |  1°34' Sag | 8 | 9 |  7°43' Sco | Anuradha 2 (Saturn; Mitra) | 8 | Vir | 26°32' Can |
+| Mars | 27°58' Aqu | 12 | 11 |  4°06' Aqu | Dhanishta 4 (Mars; Vasus) | 11 | Sco | 22°55' Lib |
+| Jupiter | 25°15' Ari | 1 | 1 |  1°24' Ari | Ashwini 1 (Ketu; Ashvins) | 1 | Ari | 20°13' Sag |
+| Saturn | 10°24' Tau | 1 | 2 | 16°32' Ari | Bharani 1 (Venus; Yama) | 1 | Leo |  5°21' Cap |
+| Uranus | 14°49' Aqu | 11 | 11 | 20°57' Cap | Shravana 4 (Moon; Vishnu) | 10 | Can |  9°46' Lib |
+| Neptune |  3°12' Aqu | 11 | 11 |  9°20' Cap | U.Ashadha 4 (Sun; Vishvadevas) | 10 | Pis | 28°09' Vir |
+| Pluto | 11°27' Sag | 8 | 9 | 17°36' Sco | Jyeshtha 1 (Mercury; Indra) | 8 | Sag |  6°25' Leo |
+| Chiron | 11°37' Sag | 8 | 9 | 17°46' Sco | Jyeshtha 1 (Mercury; Indra) | 8 | Sag |  6°35' Leo |
+| N.Node (mean) |  5°02' Leo | 5 | 5 | 11°11' Can | Pushya 3 (Saturn; Brihaspati) | 4 | Lib |  0°00' Ari |
+| S.Node (mean) |  5°02' Aqu | 11 | 11 | 11°11' Cap | Shravana 1 (Moon; Vishnu) | 10 | Ari |  0°00' Lib |
+| N.Node (true) |  3°57' Leo | 5 | 5 | 10°06' Can | Pushya 3 (Saturn; Brihaspati) | 4 | Lib | 28°55' Pis |
+| Lilith (mean) | 23°28' Sag | 9 | 9 | 29°36' Sco | Jyeshtha 4 (Mercury; Indra) | 8 | Pis | 18°25' Leo |
+| Lilith (interp.) | 19°10' Sag | 8 | 9 | 25°18' Sco | Jyeshtha 3 (Mercury; Indra) | 8 | Aqu | 14°07' Leo |
+| Lilith (true) | 13°00' Sag | 8 | 9 | 19°08' Sco | Jyeshtha 1 (Mercury; Indra) | 8 | Sag |  7°57' Leo |
+| Asteroid 1181 Lilith | 18°11' Pis | 12 | 12 | 24°19' Aqu | P.Bhadrapada 2 (Jupiter; Aja Ekapada) | 11 | Tau | 13°08' Sco |
+
+## Placidus house cusps
+
+Tropical. The 1st and 7th are the Ascendant axis, the 10th and 4th the Midheaven axis.
+
+| House | Cusp | House | Cusp |
+|---|---|---|---|
+| 1 | 24°16' Ari | 7 | 24°16' Lib |
+| 2 |  1°09' Gem | 8 |  1°09' Sag |
+| 3 | 22°01' Gem | 9 | 22°01' Sag |
+| 4 |  9°37' Can | 10 |  9°37' Cap |
+| 5 | 29°04' Can | 11 | 29°04' Cap |
+| 6 | 27°42' Leo | 12 | 27°42' Aqu |
+
+## Jaimini chara karakas
+
+Ranked by degree within the sidereal sign, highest first; the birth time barely moves them.
+
+- Atmakaraka (soul): **Moon** (19.47° into Lib, D9 Pis)
+- Amatyakaraka (career): **Saturn** (16.54° into Ari, D9 Leo)
+- Bhratrikaraka (allies, teachers): **Sun** (16.51° into Sag, D9 Leo)
+- Matrikaraka (mother): **Mercury** (8.03° into Sag, D9 Gem)
+- Putrakaraka (children, students): **Venus** (7.71° into Sco, D9 Vir)
+- Gnatikaraka (rivals): **Mars** (4.11° into Aqu, D9 Sco)
+- Darakaraka (partner): **Jupiter** (1.40° into Ari, D9 Ari)
+
+## Karakamsa
+
+D9 sign of the Atmakaraka (Moon): **Pis**. Also in D9 Pis: Neptune, Lilith (mean). The sign holds at either birth time; its D9 house depends on the D9 lagna.
+
+## Rahu, Ketu and serpent nakshatras
+
+Points in nakshatras ruled by Rahu or Ketu, or presided over by serpents (Ashlesha: the Nagas; U.Bhadrapada: Ahirbudhnya).
+
+- Ascendant: Ashwini 1 (Ketu; Ashvins) (birth-time dependent)
+- Moon: Swati 4 (Rahu; Vayu)
+- Mercury: Mula 3 (Ketu; Nirriti)
+- Jupiter: Ashwini 1 (Ketu; Ashvins)
+
+## Gandanta
+
+Broad band: the last 3°20' of a water sign or the first 3°20' of a fire sign (stricter definitions use about a degree).
+
+- Ascendant: 0°25' Ari
+- Jupiter: 1°24' Ari
+- Lilith (mean): 29°36' Sco
+
+## Vimshottari dasha
+
+From the sidereal Moon only, so the birth time barely moves it; 365.25-day years, good to a few days.
+
+| Mahadasha | From | To |
+|---|---|---|
+| Rahu | 1982-09-20 | 2000-09-20 |
+| Jupiter | 2000-09-20 | 2016-09-20 |
+| Saturn (current) | 2016-09-20 | 2035-09-21 |
+| Mercury | 2035-09-21 | 2052-09-20 |
+| Ketu | 2052-09-20 | 2059-09-21 |
+| Venus | 2059-09-21 | 2079-09-21 |
+
+Antardashas of the current Saturn mahadasha:
+
+| Antardasha | From | To |
+|---|---|---|
+| Saturn–Saturn | 2016-09-20 | 2019-09-24 |
+| Saturn–Mercury | 2019-09-24 | 2022-06-03 |
+| Saturn–Ketu | 2022-06-03 | 2023-07-13 |
+| Saturn–Venus | 2023-07-13 | 2026-09-11 |
+| Saturn–Sun (current) | 2026-09-11 | 2027-08-24 |
+| Saturn–Moon | 2027-08-24 | 2029-03-25 |
+| Saturn–Mars | 2029-03-25 | 2030-05-03 |
+| Saturn–Rahu | 2030-05-03 | 2033-03-09 |
+| Saturn–Jupiter | 2033-03-09 | 2035-09-21 |
+
+## At the nodal bendings
+
+Points within 3° of a square to the mean nodal axis.
+
+- none
+
+## Worship chart (D20)
+
+The vimshamsha cuts each sign into twenty parts of 1°30', each under a goddess (BPHS 6.18-21), and is read for devotion and practice. It rises in **Ari** at the chart's birth time; the D20 lagna changes about every six minutes of birth time, so the houses depend on an accurate birth time, but the goddesses on the planets do not. Edge = arcminutes to the nearer boundary; under about 5' another ayanamsa could change the goddess.
+
+| Point | D20 sign | D20 house | Goddess | Edge |
+|---|---|---|---|---|
+| Ascendant | Ari | 1 | Kali | 25' |
+| Midheaven | Gem | 3 | Lalita | 45' |
+| Sun | Can | 4 | Bagalamukhi | 1' |
+| Moon | Ari | 1 | Pratyangira | 2' |
+| Mercury | Cap | 10 | Vimala | 32' |
+| Venus | Tau | 2 | Matangi | 13' |
+| Mars | Aqu | 11 | Jaya | 24' |
+| Jupiter | Ari | 1 | Kali | 6' |
+| Saturn | Pis | 12 | Bagalamukhi | 2' |
+| Uranus | Tau | 2 | Varahi | 3' |
+| Neptune | Lib | 7 | Bala | 20' |
+| Pluto | Sco | 8 | Chuchuka | 24' |
+| Chiron | Sco | 8 | Chuchuka | 14' |
+| Rahu (mean) | Sco | 8 | Bhadra | 41' |
+| Ketu (mean) | Sco | 8 | Bhadra | 41' |
+| Lilith (mean) | Can | 4 | Aparajita | 24' |
+| Lilith (interp.) | Ari | 1 | Bhuvaneshvari | 12' |
+| Lilith (true) | Sag | 9 | Ghora | 22' |
+| Asteroid 1181 Lilith | Ari | 1 | Varada | 19' |
+
+## Past-karma chart (D60)
+
+The shashtiamsha cuts each sign into sixty parts of 30', each with a named deity (BPHS 6.33-41), in order for odd signs and reversed for even ones. Translations disagree on the names from the fifth onward and shift by a slot from about the 42nd, so both lists are given: A is Santhanam's, B the Wikipedia list with its natures. The rising sign changes every two minutes of birth time, so only the planets and points are listed.
+
+| Point | D60 sign | List A | List B (nature) | Edge |
+|---|---|---|---|---|
+| Sun | Vir | Ghora | Ghora (malefic) | 0.7' |
+| Moon | Sag | Purnachandra | Poornachandra (benefic) | 2.0' |
+| Mercury | Ari | Amrita | Amrtanshu (benefic) | 1.9' |
+| Venus | Aqu | Saumya | Kalroopa (benefic) | 12.5' |
+| Mars | Lib | Garala | Garala (malefic) | 6.4' |
+| Jupiter | Gem | Deva | Deva (benefic) | 6.2' |
+| Saturn | Cap | Ghora | Ghora (malefic) | 2.3' |
+| Uranus | Gem | Mridu | Madu (benefic) | 2.9' |
+| Neptune | Can | Vamshakshaya | Mukhya (benefic) | 9.8' |
+| Pluto | Lib | Deva | Dava (benefic) | 5.9' |
+| Chiron | Lib | Deva | Dava (benefic) | 14.4' |
+| Rahu (mean) | Tau | Amrita | Amrta (benefic) | 11.0' |
+| Ketu (mean) | Sco | Amrita | Amrta (benefic) | 11.0' |
+| Lilith (mean) | Lib | Ghora | Ghoransh (malefic) | 6.4' |
+| Lilith (interp.) | Cap | Vahni | Agni (malefic) | 11.6' |
+| Lilith (true) | Cap | Brahma | Vishnu (benefic) | 8.3' |
+| Asteroid 1181 Lilith | Aqu | Chandramukhi | Danshtrakara (malefic) | 10.8' |
+
+## Liberation markers
+
+Jyotish looks for moksha in the 12th house, the 12th from the karakamsa and Ketu. Rows marked * depend on the exact birth time.
+
+| Marker | In this chart |
+|---|---|
+| Atmakaraka in a moksha sign (Cancer, Scorpio, Pisces) | Absent: Moon in Lib |
+| Karakamsa | Pis |
+| 12th from the karakamsa | Aqu: empty; ruled by Saturn |
+| Ishta devata (Jaimini: the planet there, else its lord) | Saturn: Vishnu (Mars variants: Hanuman, Narasimha) |
+| Ketu in the 12th from the karakamsa (Jaimini's classic marker) | Absent |
+| Rahu's nakshatra | Pushya 3 (Saturn; Brihaspati) |
+| Moksha houses occupied in the D1 (4th, 8th, 12th) * | 4th: Rahu; 8th: Venus; 12th: empty |
+| Vimala yoga (12th lord in the 6th, 8th or 12th) * | Absent: Jupiter in the 1st |
+| Ketu in a moksha house of the D9 * | Absent: Ketu in the 1st |
+__________________________ test_natal_cli_end_to_end ___________________________
+
+capsys = <_pytest.capture.CaptureFixture object at 0x7f6be99c2b90>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6be99c39d0>
+
+    def test_natal_cli_end_to_end(capsys, monkeypatch):
+        monkeypatch.setattr("sys.argv", ["natal", "--chart", str(EXAMPLE)])
+>       natal.main()
+
+tests/test_smoke_swe.py:105: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+natal.py:192: in main
+    sd = E.sky_data(chart)
+         ^^^^^^^^^^^^^^^^^
+engine.py:1258: in sky_data
+    while ((venus_sun(t) + 180) % 360 - 180) * elong > 0:
+            ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+t = 2451545.0
+
+    def venus_sun(t):
+>       return _position_full(t, swe.VENUS)[0][0] - _position_full(t, swe.SUN)[0][0]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: 'float' object is not subscriptable
+
+engine.py:1255: TypeError
+----------------------------- Captured stdout call -----------------------------
+# Example (made-up data): every system side by side
+
+Built by `natal` (Swiss Ephemeris; birth data from the chart file: 2000-01-01 UT 12.00h, 51.48, 0.00, Placidus houses). Lahiri ayanamsa 23°51'. Draconic = tropical minus the mean North Node. Vedic house = whole sign from the sidereal lagna.
+
+| Point | Tropical | Placidus | Whole sign | Sidereal | Nakshatra (pada; lord; deity) | Vedic house | D9 | Draconic |
+|---|---|---|---|---|---|---|---|---|
+| Ascendant | 24°16' Ari |  | 1 |  0°25' Ari | Ashwini 1 (Ketu; Ashvins) | 1 | Ari | 19°14' Sag |
+| Midheaven |  9°37' Cap |  | 10 | 15°45' Sag | P.Ashadha 1 (Venus; Apas) | 9 | Leo |  4°34' Vir |
+| Sun | 10°22' Cap | 10 | 10 | 16°31' Sag | P.Ashadha 1 (Venus; Apas) | 9 | Leo |  5°20' Vir |
+| Moon | 13°19' Sco | 7 | 8 | 19°28' Lib | Swati 4 (Rahu; Vayu) | 7 | Pis |  8°17' Can |
+| Mercury |  1°53' Cap | 9 | 10 |  8°02' Sag | Mula 3 (Ketu; Nirriti) | 9 | Gem | 26°51' Leo |
+| Venus |  1°34' Sag | 8 | 9 |  7°43' Sco | Anuradha 2 (Saturn; Mitra) | 8 | Vir | 26°32' Can |
+| Mars | 27°58' Aqu | 12 | 11 |  4°06' Aqu | Dhanishta 4 (Mars; Vasus) | 11 | Sco | 22°55' Lib |
+| Jupiter | 25°15' Ari | 1 | 1 |  1°24' Ari | Ashwini 1 (Ketu; Ashvins) | 1 | Ari | 20°13' Sag |
+| Saturn | 10°24' Tau | 1 | 2 | 16°32' Ari | Bharani 1 (Venus; Yama) | 1 | Leo |  5°21' Cap |
+| Uranus | 14°49' Aqu | 11 | 11 | 20°57' Cap | Shravana 4 (Moon; Vishnu) | 10 | Can |  9°46' Lib |
+| Neptune |  3°12' Aqu | 11 | 11 |  9°20' Cap | U.Ashadha 4 (Sun; Vishvadevas) | 10 | Pis | 28°09' Vir |
+| Pluto | 11°27' Sag | 8 | 9 | 17°36' Sco | Jyeshtha 1 (Mercury; Indra) | 8 | Sag |  6°25' Leo |
+| Chiron | 11°37' Sag | 8 | 9 | 17°46' Sco | Jyeshtha 1 (Mercury; Indra) | 8 | Sag |  6°35' Leo |
+| N.Node (mean) |  5°02' Leo | 5 | 5 | 11°11' Can | Pushya 3 (Saturn; Brihaspati) | 4 | Lib |  0°00' Ari |
+| S.Node (mean) |  5°02' Aqu | 11 | 11 | 11°11' Cap | Shravana 1 (Moon; Vishnu) | 10 | Ari |  0°00' Lib |
+| N.Node (true) |  3°57' Leo | 5 | 5 | 10°06' Can | Pushya 3 (Saturn; Brihaspati) | 4 | Lib | 28°55' Pis |
+| Lilith (mean) | 23°28' Sag | 9 | 9 | 29°36' Sco | Jyeshtha 4 (Mercury; Indra) | 8 | Pis | 18°25' Leo |
+| Lilith (interp.) | 19°10' Sag | 8 | 9 | 25°18' Sco | Jyeshtha 3 (Mercury; Indra) | 8 | Aqu | 14°07' Leo |
+| Lilith (true) | 13°00' Sag | 8 | 9 | 19°08' Sco | Jyeshtha 1 (Mercury; Indra) | 8 | Sag |  7°57' Leo |
+| Asteroid 1181 Lilith | 18°11' Pis | 12 | 12 | 24°19' Aqu | P.Bhadrapada 2 (Jupiter; Aja Ekapada) | 11 | Tau | 13°08' Sco |
+
+## Placidus house cusps
+
+Tropical. The 1st and 7th are the Ascendant axis, the 10th and 4th the Midheaven axis.
+
+| House | Cusp | House | Cusp |
+|---|---|---|---|
+| 1 | 24°16' Ari | 7 | 24°16' Lib |
+| 2 |  1°09' Gem | 8 |  1°09' Sag |
+| 3 | 22°01' Gem | 9 | 22°01' Sag |
+| 4 |  9°37' Can | 10 |  9°37' Cap |
+| 5 | 29°04' Can | 11 | 29°04' Cap |
+| 6 | 27°42' Leo | 12 | 27°42' Aqu |
+
+## Jaimini chara karakas
+
+Ranked by degree within the sidereal sign, highest first; the birth time barely moves them.
+
+- Atmakaraka (soul): **Moon** (19.47° into Lib, D9 Pis)
+- Amatyakaraka (career): **Saturn** (16.54° into Ari, D9 Leo)
+- Bhratrikaraka (allies, teachers): **Sun** (16.51° into Sag, D9 Leo)
+- Matrikaraka (mother): **Mercury** (8.03° into Sag, D9 Gem)
+- Putrakaraka (children, students): **Venus** (7.71° into Sco, D9 Vir)
+- Gnatikaraka (rivals): **Mars** (4.11° into Aqu, D9 Sco)
+- Darakaraka (partner): **Jupiter** (1.40° into Ari, D9 Ari)
+
+## Karakamsa
+
+D9 sign of the Atmakaraka (Moon): **Pis**. Also in D9 Pis: Neptune, Lilith (mean). The sign holds at either birth time; its D9 house depends on the D9 lagna.
+
+## Rahu, Ketu and serpent nakshatras
+
+Points in nakshatras ruled by Rahu or Ketu, or presided over by serpents (Ashlesha: the Nagas; U.Bhadrapada: Ahirbudhnya).
+
+- Ascendant: Ashwini 1 (Ketu; Ashvins) (birth-time dependent)
+- Moon: Swati 4 (Rahu; Vayu)
+- Mercury: Mula 3 (Ketu; Nirriti)
+- Jupiter: Ashwini 1 (Ketu; Ashvins)
+
+## Gandanta
+
+Broad band: the last 3°20' of a water sign or the first 3°20' of a fire sign (stricter definitions use about a degree).
+
+- Ascendant: 0°25' Ari
+- Jupiter: 1°24' Ari
+- Lilith (mean): 29°36' Sco
+
+## Vimshottari dasha
+
+From the sidereal Moon only, so the birth time barely moves it; 365.25-day years, good to a few days.
+
+| Mahadasha | From | To |
+|---|---|---|
+| Rahu | 1982-09-20 | 2000-09-20 |
+| Jupiter | 2000-09-20 | 2016-09-20 |
+| Saturn (current) | 2016-09-20 | 2035-09-21 |
+| Mercury | 2035-09-21 | 2052-09-20 |
+| Ketu | 2052-09-20 | 2059-09-21 |
+| Venus | 2059-09-21 | 2079-09-21 |
+
+Antardashas of the current Saturn mahadasha:
+
+| Antardasha | From | To |
+|---|---|---|
+| Saturn–Saturn | 2016-09-20 | 2019-09-24 |
+| Saturn–Mercury | 2019-09-24 | 2022-06-03 |
+| Saturn–Ketu | 2022-06-03 | 2023-07-13 |
+| Saturn–Venus | 2023-07-13 | 2026-09-11 |
+| Saturn–Sun (current) | 2026-09-11 | 2027-08-24 |
+| Saturn–Moon | 2027-08-24 | 2029-03-25 |
+| Saturn–Mars | 2029-03-25 | 2030-05-03 |
+| Saturn–Rahu | 2030-05-03 | 2033-03-09 |
+| Saturn–Jupiter | 2033-03-09 | 2035-09-21 |
+
+## At the nodal bendings
+
+Points within 3° of a square to the mean nodal axis.
+
+- none
+
+## Worship chart (D20)
+
+The vimshamsha cuts each sign into twenty parts of 1°30', each under a goddess (BPHS 6.18-21), and is read for devotion and practice. It rises in **Ari** at the chart's birth time; the D20 lagna changes about every six minutes of birth time, so the houses depend on an accurate birth time, but the goddesses on the planets do not. Edge = arcminutes to the nearer boundary; under about 5' another ayanamsa could change the goddess.
+
+| Point | D20 sign | D20 house | Goddess | Edge |
+|---|---|---|---|---|
+| Ascendant | Ari | 1 | Kali | 25' |
+| Midheaven | Gem | 3 | Lalita | 45' |
+| Sun | Can | 4 | Bagalamukhi | 1' |
+| Moon | Ari | 1 | Pratyangira | 2' |
+| Mercury | Cap | 10 | Vimala | 32' |
+| Venus | Tau | 2 | Matangi | 13' |
+| Mars | Aqu | 11 | Jaya | 24' |
+| Jupiter | Ari | 1 | Kali | 6' |
+| Saturn | Pis | 12 | Bagalamukhi | 2' |
+| Uranus | Tau | 2 | Varahi | 3' |
+| Neptune | Lib | 7 | Bala | 20' |
+| Pluto | Sco | 8 | Chuchuka | 24' |
+| Chiron | Sco | 8 | Chuchuka | 14' |
+| Rahu (mean) | Sco | 8 | Bhadra | 41' |
+| Ketu (mean) | Sco | 8 | Bhadra | 41' |
+| Lilith (mean) | Can | 4 | Aparajita | 24' |
+| Lilith (interp.) | Ari | 1 | Bhuvaneshvari | 12' |
+| Lilith (true) | Sag | 9 | Ghora | 22' |
+| Asteroid 1181 Lilith | Ari | 1 | Varada | 19' |
+
+## Past-karma chart (D60)
+
+The shashtiamsha cuts each sign into sixty parts of 30', each with a named deity (BPHS 6.33-41), in order for odd signs and reversed for even ones. Translations disagree on the names from the fifth onward and shift by a slot from about the 42nd, so both lists are given: A is Santhanam's, B the Wikipedia list with its natures. The rising sign changes every two minutes of birth time, so only the planets and points are listed.
+
+| Point | D60 sign | List A | List B (nature) | Edge |
+|---|---|---|---|---|
+| Sun | Vir | Ghora | Ghora (malefic) | 0.7' |
+| Moon | Sag | Purnachandra | Poornachandra (benefic) | 2.0' |
+| Mercury | Ari | Amrita | Amrtanshu (benefic) | 1.9' |
+| Venus | Aqu | Saumya | Kalroopa (benefic) | 12.5' |
+| Mars | Lib | Garala | Garala (malefic) | 6.4' |
+| Jupiter | Gem | Deva | Deva (benefic) | 6.2' |
+| Saturn | Cap | Ghora | Ghora (malefic) | 2.3' |
+| Uranus | Gem | Mridu | Madu (benefic) | 2.9' |
+| Neptune | Can | Vamshakshaya | Mukhya (benefic) | 9.8' |
+| Pluto | Lib | Deva | Dava (benefic) | 5.9' |
+| Chiron | Lib | Deva | Dava (benefic) | 14.4' |
+| Rahu (mean) | Tau | Amrita | Amrta (benefic) | 11.0' |
+| Ketu (mean) | Sco | Amrita | Amrta (benefic) | 11.0' |
+| Lilith (mean) | Lib | Ghora | Ghoransh (malefic) | 6.4' |
+| Lilith (interp.) | Cap | Vahni | Agni (malefic) | 11.6' |
+| Lilith (true) | Cap | Brahma | Vishnu (benefic) | 8.3' |
+| Asteroid 1181 Lilith | Aqu | Chandramukhi | Danshtrakara (malefic) | 10.8' |
+
+## Liberation markers
+
+Jyotish looks for moksha in the 12th house, the 12th from the karakamsa and Ketu. Rows marked * depend on the exact birth time.
+
+| Marker | In this chart |
+|---|---|
+| Atmakaraka in a moksha sign (Cancer, Scorpio, Pisces) | Absent: Moon in Lib |
+| Karakamsa | Pis |
+| 12th from the karakamsa | Aqu: empty; ruled by Saturn |
+| Ishta devata (Jaimini: the planet there, else its lord) | Saturn: Vishnu (Mars variants: Hanuman, Narasimha) |
+| Ketu in the 12th from the karakamsa (Jaimini's classic marker) | Absent |
+| Rahu's nakshatra | Pushya 3 (Saturn; Brihaspati) |
+| Moksha houses occupied in the D1 (4th, 8th, 12th) * | 4th: Rahu; 8th: Venus; 12th: empty |
+| Vimala yoga (12th lord in the 6th, 8th or 12th) * | Absent: Jupiter in the 1st |
+| Ketu in a moksha house of the D9 * | Absent: Ketu in the 1st |
+_________________ test_natal_cli_survives_a_circumpolar_birth __________________
+
+capsys = <_pytest.capture.CaptureFixture object at 0x7f6be988b090>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_natal_cli_survives_a_circ0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6be9889d90>
+
+    def test_natal_cli_survives_a_circumpolar_birth(capsys, tmp_path, monkeypatch):
+        """The full report keeps its sections and marks the hour on a chart the seam
+        accepts but whose planetary hour has no answer (70N in December, Equal houses);
+        it must not die with a traceback."""
+        chart_file = tmp_path / "circumpolar.json"
+        chart_file.write_text(json.dumps({
+            "name": "Made-up circumpolar birth", "datetime_utc": "2026-12-21T12:00",
+            "lat": 70.0, "lon": 0.0, "house_system": "E", "tz": "UTC"}))
+        monkeypatch.setattr("sys.argv", ["natal", "--chart", str(chart_file)])
+>       natal.main()
+
+tests/test_smoke_swe.py:210: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+natal.py:192: in main
+    sd = E.sky_data(chart)
+         ^^^^^^^^^^^^^^^^^
+engine.py:1258: in sky_data
+    while ((venus_sun(t) + 180) % 360 - 180) * elong > 0:
+            ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+t = 2461396.0
+
+    def venus_sun(t):
+>       return _position_full(t, swe.VENUS)[0][0] - _position_full(t, swe.SUN)[0][0]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: 'float' object is not subscriptable
+
+engine.py:1255: TypeError
+----------------------------- Captured stdout call -----------------------------
+# Made-up circumpolar birth: every system side by side
+
+Built by `natal` (Swiss Ephemeris; birth data from the chart file: 2026-12-21 UT 12.00h, 70.00, 0.00, equal houses). Lahiri ayanamsa 24°14'. Draconic = tropical minus the mean North Node. Vedic house = whole sign from the sidereal lagna.
+
+| Point | Tropical | equal | Whole sign | Sidereal | Nakshatra (pada; lord; deity) | Vedic house | D9 | Draconic |
+|---|---|---|---|---|---|---|---|---|
+| Ascendant | 29°34' Pis |  | 1 |  5°20' Pis | U.Bhadrapada 1 (Saturn; Ahirbudhnya) | 1 | Leo |  6°10' Tau |
+| Midheaven |  0°04' Cap |  | 11 |  5°50' Sag | Mula 2 (Ketu; Nirriti) | 10 | Tau |  6°40' Aqu |
+| Sun | 29°38' Sag | 10 | 10 |  5°23' Sag | Mula 2 (Ketu; Nirriti) | 10 | Tau |  6°14' Aqu |
+| Moon | 23°34' Tau | 2 | 3 | 29°20' Ari | Krittika 1 (Sun; Agni) | 2 | Sag |  0°10' Can |
+| Mercury | 23°19' Sag | 9 | 10 | 29°05' Sco | Jyeshtha 4 (Mercury; Indra) | 9 | Pis | 29°55' Cap |
+| Venus | 13°28' Sco | 8 | 9 | 19°14' Lib | Swati 4 (Rahu; Vayu) | 8 | Pis | 20°04' Sag |
+| Mars |  8°06' Vir | 6 | 7 | 13°52' Leo | P.Phalguni 1 (Venus; Bhaga) | 6 | Leo | 14°42' Lib |
+| Jupiter | 26°54' Leo | 5 | 6 |  2°40' Leo | Magha 1 (Ketu; Pitris) | 6 | Ari |  3°30' Lib |
+| Saturn |  8°02' Ari | 1 | 2 | 13°48' Pis | U.Bhadrapada 4 (Saturn; Ahirbudhnya) | 1 | Sco | 14°38' Tau |
+| Uranus |  2°39' Gem | 3 | 4 |  8°25' Tau | Krittika 4 (Sun; Agni) | 3 | Pis |  9°15' Can |
+| Neptune |  1°38' Ari | 1 | 2 |  7°24' Pis | U.Bhadrapada 2 (Saturn; Ahirbudhnya) | 1 | Vir |  8°14' Tau |
+| Pluto |  4°03' Aqu | 11 | 12 |  9°49' Cap | U.Ashadha 4 (Sun; Vishvadevas) | 11 | Pis | 10°39' Pis |
+| Chiron | 26°23' Ari | 1 | 2 |  2°09' Ari | Ashwini 1 (Ketu; Ashvins) | 2 | Ari |  2°59' Gem |
+| N.Node (mean) | 23°24' Aqu | 11 | 12 | 29°10' Cap | Dhanishta 2 (Mars; Vasus) | 11 | Vir |  0°00' Ari |
+| S.Node (mean) | 23°24' Leo | 5 | 6 | 29°10' Can | Ashlesha 4 (Mercury; Nagas) | 5 | Pis |  0°00' Lib |
+| N.Node (true) | 21°57' Aqu | 11 | 12 | 27°43' Cap | Dhanishta 2 (Mars; Vasus) | 11 | Vir | 28°33' Pis |
+| Lilith (mean) | 10°54' Cap | 10 | 11 | 16°40' Sag | P.Ashadha 2 (Venus; Apas) | 10 | Vir | 17°30' Aqu |
+| Lilith (interp.) | 13°17' Cap | 10 | 11 | 19°03' Sag | P.Ashadha 2 (Venus; Apas) | 10 | Vir | 19°53' Aqu |
+| Lilith (true) | 12°54' Cap | 10 | 11 | 18°40' Sag | P.Ashadha 2 (Venus; Apas) | 10 | Vir | 19°30' Aqu |
+| Asteroid 1181 Lilith | 13°43' Leo | 5 | 6 | 19°29' Can | Ashlesha 1 (Mercury; Nagas) | 5 | Sag | 20°19' Vir |
+
+## equal house cusps
+
+Tropical. The 1st and 7th are the Ascendant axis, the 10th and 4th the Midheaven axis.
+
+| House | Cusp | House | Cusp |
+|---|---|---|---|
+| 1 | 29°34' Pis | 7 | 29°34' Vir |
+| 2 | 29°34' Ari | 8 | 29°34' Lib |
+| 3 | 29°34' Tau | 9 | 29°34' Sco |
+| 4 | 29°34' Gem | 10 | 29°34' Sag |
+| 5 | 29°34' Can | 11 | 29°34' Cap |
+| 6 | 29°34' Leo | 12 | 29°34' Aqu |
+
+## Jaimini chara karakas
+
+Ranked by degree within the sidereal sign, highest first; the birth time barely moves them.
+
+- Atmakaraka (soul): **Moon** (29.33° into Ari, D9 Sag)
+- Amatyakaraka (career): **Mercury** (29.08° into Sco, D9 Pis)
+- Bhratrikaraka (allies, teachers): **Venus** (19.23° into Lib, D9 Pis)
+- Matrikaraka (mother): **Mars** (13.86° into Leo, D9 Leo)
+- Putrakaraka (children, students): **Saturn** (13.80° into Pis, D9 Sco)
+- Gnatikaraka (rivals): **Sun** (5.39° into Sag, D9 Tau)
+- Darakaraka (partner): **Jupiter** (2.67° into Leo, D9 Ari)
+
+## Karakamsa
+
+D9 sign of the Atmakaraka (Moon): **Sag**. Also in D9 Sag: Asteroid 1181 Lilith. The sign holds at either birth time; its D9 house depends on the D9 lagna.
+
+## Rahu, Ketu and serpent nakshatras
+
+Points in nakshatras ruled by Rahu or Ketu, or presided over by serpents (Ashlesha: the Nagas; U.Bhadrapada: Ahirbudhnya).
+
+- Ascendant: U.Bhadrapada 1 (Saturn; Ahirbudhnya) (birth-time dependent)
+- Sun: Mula 2 (Ketu; Nirriti)
+- Venus: Swati 4 (Rahu; Vayu)
+- Jupiter: Magha 1 (Ketu; Pitris)
+- Saturn: U.Bhadrapada 4 (Saturn; Ahirbudhnya)
+- Neptune: U.Bhadrapada 2 (Saturn; Ahirbudhnya)
+- Chiron: Ashwini 1 (Ketu; Ashvins)
+- Asteroid 1181 Lilith: Ashlesha 1 (Mercury; Nagas)
+
+## Gandanta
+
+Broad band: the last 3°20' of a water sign or the first 3°20' of a fire sign (stricter definitions use about a degree).
+
+- Mercury: 29°05' Sco
+- Jupiter: 2°40' Leo
+- Chiron: 2°09' Ari
+
+## Vimshottari dasha
+
+From the sidereal Moon only, so the birth time barely moves it; 365.25-day years, good to a few days.
+
+| Mahadasha | From | To |
+|---|---|---|
+| Sun (current) | 2025-10-10 | 2031-10-10 |
+| Moon | 2031-10-10 | 2041-10-10 |
+| Mars | 2041-10-10 | 2048-10-10 |
+| Rahu | 2048-10-10 | 2066-10-10 |
+| Jupiter | 2066-10-10 | 2082-10-10 |
+
+Antardashas of the current Sun mahadasha:
+
+| Antardasha | From | To |
+|---|---|---|
+| Sun–Sun | 2025-10-10 | 2026-01-27 |
+| Sun–Moon | 2026-01-27 | 2026-07-29 |
+| Sun–Mars | 2026-07-29 | 2026-12-04 |
+| Sun–Rahu (current) | 2026-12-04 | 2027-10-29 |
+| Sun–Jupiter | 2027-10-29 | 2028-08-16 |
+| Sun–Saturn | 2028-08-16 | 2029-07-29 |
+| Sun–Mercury | 2029-07-29 | 2030-06-04 |
+| Sun–Ketu | 2030-06-04 | 2030-10-10 |
+| Sun–Venus | 2030-10-10 | 2031-10-10 |
+
+## At the nodal bendings
+
+Points within 3° of a square to the mean nodal axis.
+
+- Moon: 0.16° from exact
+
+## Worship chart (D20)
+
+The vimshamsha cuts each sign into twenty parts of 1°30', each under a goddess (BPHS 6.18-21), and is read for devotion and practice. It rises in **Sco** at the chart's birth time; the D20 lagna changes about every six minutes of birth time, so the houses depend on an accurate birth time, but the goddesses on the planets do not. Edge = arcminutes to the nearer boundary; under about 5' another ayanamsa could change the goddess.
+
+| Point | D20 sign | D20 house | Goddess | Edge |
+|---|---|---|---|---|
+| Ascendant | Sco | 1 | Pishachini | 40' |
+| Midheaven | Sco | 1 | Lakshmi | 10' |
+| Sun | Sco | 1 | Lakshmi | 37' |
+| Moon | Sco | 1 | Sumukhi | 40' |
+| Mercury | Can | 9 | Aparajita | 35' |
+| Venus | Ari | 6 | Pratyangira | 16' |
+| Mars | Vir | 11 | Shveta | 22' |
+| Jupiter | Cap | 3 | Gauri | 20' |
+| Saturn | Tau | 7 | Anala | 18' |
+| Uranus | Tau | 7 | Matangi | 35' |
+| Neptune | Sag | 2 | Dhumavati | 6' |
+| Pluto | Lib | 12 | Bala | 41' |
+| Chiron | Tau | 7 | Gauri | 39' |
+| Rahu (mean) | Sco | 1 | Aparajita | 40' |
+| Ketu (mean) | Sco | 1 | Aparajita | 40' |
+| Lilith (mean) | Can | 9 | Bagalamukhi | 10' |
+| Lilith (interp.) | Leo | 10 | Pratyangira | 27' |
+| Lilith (true) | Leo | 10 | Pratyangira | 40' |
+| Asteroid 1181 Lilith | Ari | 6 | Ghora | 1' |
+
+## Past-karma chart (D60)
+
+The shashtiamsha cuts each sign into sixty parts of 30', each with a named deity (BPHS 6.33-41), in order for odd signs and reversed for even ones. Translations disagree on the names from the fifth onward and shift by a slot from about the 42nd, so both lists are given: A is Santhanam's, B the Wikipedia list with its natures. The rising sign changes every two minutes of birth time, so only the planets and points are listed.
+
+| Point | D60 sign | List A | List B (nature) | Edge |
+|---|---|---|---|---|
+| Sun | Lib | Maya | Maya (malefic) | 6.5' |
+| Moon | Aqu | Brahmana | Bhramana (malefic) | 10.4' |
+| Mercury | Vir | Rakshasa | Rakshasa (malefic) | 4.9' |
+| Venus | Sag | Purnachandra | Poornachandra (benefic) | 13.8' |
+| Mars | Sco | Kshiteesa | Kshitish (benefic) | 8.2' |
+| Jupiter | Cap | Kinnara | Kinnar (benefic) | 10.4' |
+| Saturn | Gem | Davagni | Davagni (malefic) | 12.1' |
+| Uranus | Vir | Kaala | Utpata (malefic) | 4.9' |
+| Neptune | Tau | Komala | Saomaya (benefic) | 6.0' |
+| Pluto | Leo | Kulanasa | Kulanasha (malefic) | 10.9' |
+| Chiron | Leo | Yaksha | Rakshogana (benefic) | 9.1' |
+| Rahu (mean) | Sco | Rakshasa | Rakshasa (malefic) | 10.0' |
+| Ketu (mean) | Tau | Rakshasa | Rakshasa (malefic) | 10.0' |
+| Lilith (mean) | Vir | Ghora | Ghora (malefic) | 10.4' |
+| Lilith (interp.) | Aqu | Purnachandra | Poornachandra (benefic) | 3.4' |
+| Lilith (true) | Cap | Amrita | Amrta (benefic) | 9.8' |
+| Asteroid 1181 Lilith | Vir | Brahma | Vishnu (benefic) | 1.3' |
+
+## Liberation markers
+
+Jyotish looks for moksha in the 12th house, the 12th from the karakamsa and Ketu. Rows marked * depend on the exact birth time.
+
+| Marker | In this chart |
+|---|---|
+| Atmakaraka in a moksha sign (Cancer, Scorpio, Pisces) | Absent: Moon in Ari |
+| Karakamsa | Sag |
+| 12th from the karakamsa | Sco: Saturn; ruled by Mars |
+| Ishta devata (Jaimini: the planet there, else its lord) | Saturn: Vishnu (Mars variants: Hanuman, Narasimha) |
+| Ketu in the 12th from the karakamsa (Jaimini's classic marker) | Absent |
+| Rahu's nakshatra | Dhanishta 2 (Mars; Vasus) |
+| Moksha houses occupied in the D1 (4th, 8th, 12th) * | 4th: empty; 8th: Venus; 12th: empty |
+| Vimala yoga (12th lord in the 6th, 8th or 12th) * | Absent: Saturn in the 1st |
+| Ketu in a moksha house of the D9 * | Present: Ketu in the 8th |
+============================= slowest 10 durations =============================
+1.92s call     tests/test_mcp_server.py::test_year_round_trip
+1.83s call     tests/test_transits_cli.py::test_year_main_smoke
+0.31s call     tests/test_mcp_server.py::test_transits_round_trip
+0.19s call     tests/test_ingresses.py::test_every_crossing_adjacent_signs
+0.19s call     tests/test_ingresses.py::test_retro_matches_crossing_direction
+0.15s call     tests/test_ephe_fetch.py::test_setup_ast1_failed_fetch_leaves_existing_file_untouched
+0.13s call     tests/test_ephe_fetch.py::test_setup_ast1_failed_fetch_leaves_final_path_absent
+0.12s call     tests/test_ephe_fetch.py::test_setup_ast1_good_bytes_from_branch
+0.09s call     tests/test_mcp_server.py::test_house_and_tz_validation_matches_engine
+0.09s call     tests/test_ephe_path.py::test_ephe_ready_follows_override
+7 failed, 285 passed in 7.24s
