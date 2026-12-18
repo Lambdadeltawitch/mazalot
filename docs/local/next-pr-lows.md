@@ -76,15 +76,6 @@ history is in git.)
   live only in scratch gates — extend `orrery/check/` (which already holds the
   ephemeris-comparison scripts) with a small static check script so a regression (font
   link returns, an untabbed row added) goes red.
-- Scrub PR round 1 review (backlog voice): backlog/tasks/task-6:28 and task-7:25 still
-  narrate session mechanics ("batched worker dispatch", "the worker also caught a
-  regression in my own round-1 spec", "one cloud green stamp on the exact tree") —
-  reword to the facts when either file is next touched; the same class likely sits in
-  other task files (doc-lint exempts task trackers, so gates do not catch it). Filed
-  from the scrub unit's cross-family review round; task-5's instance shipped in the
-  same PR. → task-6/7 shipped in PR #34; its "found no other instances" was wrong — the
-  first sweep's search terms missed cloud run labels in task-5/9/10/14 (and task-6 lost
-  its suite-green sentence in the reword), fixed in PR #35.
 - PR #33 round 1 (pages workflow): the deployed page can go stale against its sources —
   `orrery/orrery.html` is a committed build output of `orrery/build/build.js`
   (`src/*`), and nothing checks a fresh `node build/build.js` reproduces the committed
@@ -117,4 +108,7 @@ code findings (F1–F7) — shipped in PR #28 (TASK-5 follow-up), F4's allowlist
 recorded in its PR body; the TASK-15 worker round 1 licence-label low and PR #29 round
 1's noopener nit — shipped in the TASK-15 scrub PR; PR #35 review's three doc lows (the
 ui.js `:804` ref in TASK-18 and here, the ragged wrap, the task-9:29 backlog voice) —
-shipped in PR #36.)
+shipped in PR #36; the scrub PR's backlog-voice low — task-6/7 in PR #34, the
+cloud-run-label class in task-5/9/10/14 in PR #35 — closed: the 2026-12-18 sweep across
+backlog/tasks for the mechanics phrases (structured ask, owner picked, batched, green
+stamp, worker dispatch, "the worker also") found no remaining instances.)
