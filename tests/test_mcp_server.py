@@ -8,7 +8,6 @@ tests/test_eclipses.py. Every tool argument is the example chart's made-up value
 hard rule holds: no real person's chart data anywhere in this file."""
 import json
 import logging
-import os
 import subprocess
 import sys
 import time
@@ -23,20 +22,14 @@ import swisseph as swe
 
 import engine as E
 import mcp_server as M
+from conftest import EPHE_REASON, HAS_EPHE, fail_strict_missing
 
 ROOT = Path(__file__).parent.parent
 SERVER = str(ROOT / "mcp_server.py")
 
-HAS_EPHE = E.ephe_ready()
-
-EPHE_REASON = ("ephemeris files missing from ~/.local/share/swisseph (seas_18.se1): "
-               "run ./transits once, its first step fetches them")
-
-if os.environ.get("MAZALOT_EPHE_REQUIRED") == "1":
-    # The cloud run: .claude/cloud/setup.sh guarantees these files, so a skipped
-    # tier would hide a broken setup behind a green rc. Fail collection instead.
-    if not HAS_EPHE:
-        pytest.fail(EPHE_REASON + " MAZALOT_EPHE_REQUIRED=1 forbids skipping.")
+# The cloud run: .claude/cloud/setup.sh guarantees these files, so a skipped
+# tier would hide a broken setup behind a green rc. Fail collection instead.
+fail_strict_missing()
 
 # Only the ephemeris tier skips: the protocol tier is meant to run without the files.
 needs_ephe = pytest.mark.skipif(not HAS_EPHE, reason=EPHE_REASON)

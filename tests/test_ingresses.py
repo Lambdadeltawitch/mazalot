@@ -5,26 +5,15 @@ the sign and retrograde flags pinned exactly, since the flags are what the 1-day
 walk exists to get right. All bodies are ephemeris answers, no chart data. Runs
 wherever the ephemeris files are fetched (the wrapper and .claude/cloud/setup.sh
 both do it); skips, with the reason named, where they are not."""
-import os
 from datetime import date
 
 import pytest
 import swisseph as swe
 
 import engine as E
+from conftest import gate_module
 
-HAS_EPHE = E.ephe_ready()
-
-EPHE_REASON = ("ephemeris files missing from ~/.local/share/swisseph (seas_18.se1): "
-               "run ./transits once, its first step fetches them")
-
-if os.environ.get("MAZALOT_EPHE_REQUIRED") == "1":
-    # The cloud run: .claude/cloud/setup.sh guarantees these files, so a skipped
-    # tier would hide a broken setup behind a green rc. Fail collection instead.
-    if not HAS_EPHE:
-        pytest.fail(EPHE_REASON + " MAZALOT_EPHE_REQUIRED=1 forbids skipping.")
-else:
-    pytestmark = pytest.mark.skipif(not HAS_EPHE, reason=EPHE_REASON)
+gate_module(globals())
 
 JD0_2027 = swe.julday(2027, 1, 1, 0.0)
 YEAR_DAYS = (date(2028, 1, 1) - date(2027, 1, 1)).days   # 365, calendar length
