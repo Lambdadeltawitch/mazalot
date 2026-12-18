@@ -54,28 +54,28 @@ history is in git.)
   null"); base JSON-RPC allows null. Name MCP in handle()'s docstring
   (mcp_server.py:504-507) and test_invalid_id_is_invalid_request's
   (tests/test_mcp_server.py:281) so a later reader doesn't "fix" the null case back in.
-- PR #38 round 2 (ephe scripts): the `ephe_url` and the sha256 pins are written twice
-  (`.claude/cloud/setup.sh` and `wrapper-common.sh`) with nothing checking the copies
-  match — a one-file refresh goes unnoticed (CI runs only setup.sh and stays green while
-  local `./transits` users hit `ephe: FAILED`). Fix: a test asserting both copies are
-  equal, or single-source the pins.
-- PR #38 round 2 (ephe tests): no test reaches setup.sh's fetch logic — the per-file
-  loop and `ast1_fetch` (branch-first, then scryr) are untested; CI runs setup.sh once,
-  happy path only. The pin duplication lets the two copies drift in behaviour as well.
-- PR #38 round 2 (README): the ephemeris paragraph says a pin change makes the next run
-  "deletes and re-fetches the affected files" — the code never deletes a cached file; it
-  replaces it only when the re-fetch verifies (`test_failed_refetch_leaves_cache_untouched`
-  pins that). Reword to "re-fetches and replaces". (The same review's three PR-body
-  staleness claims were checked against the merged body and are stale — it already says
-  commit-pinned, untouched-final-path and the 3.10–3.11 bounds.)
-- PR #38 round 2 (CI): the orrery rebuild-freshness check in ci.yml runs once per Python
-  matrix leg, before pytest — a stale page fails both legs before the tests start and
-  hides the results for an unrelated Python change. Move it to its own small job (no
-  matrix) so its result is reported separately.
-- PR #38 round 2 (cloud setup): `uv venv --clear` needs a recent uv — older releases fail
-  the reuse path with `venv: FAILED (uv)` even when python3.11 is installed and the next
-  branch would have worked. Try `--clear`, then fall through to the python3.11 branch, or
-  note the minimum uv version.
+- PR #39 round 1 (ephe tests): the scryr arm's verify step is never run — every ast1 test
+  stubs curl to exit 1, so the branch arm always wins and the scryr arm's sha256-verify +
+  mv never executes; reverting that arm to move unverified bytes leaves the tests green
+  (the round's mutation canary only reverted the branch arm). Add a case where the stub
+  curl writes bad bytes and exits 0 with the branch fetch failing; assert an existing
+  final file is untouched and no `*.tmp.*` file is left.
+- PR #39 round 1 (ephe tests): `_run_setup_ast1`'s git fixture can fail on the developer's
+  global git config — `commit.gpgsign=true` (or a signing `gpg.format`) makes the fixture
+  commit fail or prompt. Add `-c commit.gpgsign=false`; `GIT_CONFIG_GLOBAL=/dev/null` +
+  `GIT_CONFIG_NOSYSTEM=1` in the subprocess env also shield it from global hooks and
+  templates.
+- PR #39 round 1 (ephe tests): the parity test compares `ephe_url` and the five hashes
+  but not the hard-coded scryr ast1 URL (`https://ephe.scryr.io/ephe/ast1/se01181s.se1`)
+  that both scripts carry — a one-file move drifts with CI green, the exact failure mode
+  the test prevents; extract and assert equality.
+- PR #39 round 1 (cloud setup): with uv present but failing and no python3.11, the chain
+  exits `venv: FAILED (uv)` and never tries the plain-python3 fallback that uv-missing
+  gets. Deliberate or not, say which in a one-line comment so a later reader doesn't
+  treat it as an oversight.
+- PR #39 round 1 (ephe tests, nit): the venv stubs ignore their arguments — a broken
+  fallback (`python3.11 -m venv` without `--clear`, or the wrong target) still passes;
+  have the stubs echo `"$@"` and assert the command line.
 - TASK-15 worker round 1 (orrery): other click targets stay keyboard-unreachable because
   they are not rows — the Inspector element-card header `<div class="h click" data-key>`
   (orrery/build/src/ui.js:804) and the SVG wheel groups `g.pt[data-key]` (:297, :541),
@@ -118,4 +118,6 @@ round 1's five pages-workflow lows (the deployed-staleness freshness check — t
 pages job's own check at base and ci.yml's rebuild-freshness step in the round-1
 commit; the push paths scoping — shipped at base, widened to `orrery/**` in round
 1; the permissions split; `persist-credentials: false`; the full v4 pin comments)
-— shipped in PR #38.)
+— shipped in PR #38; PR #38 round 2's five ephe lows (the pin-parity test, the setup.sh
+fetch tests with the ast1 verify-before-move contract fix, the README reword, the
+orrery-fresh job, the old-uv fall-through) — shipped in PR #39.)
