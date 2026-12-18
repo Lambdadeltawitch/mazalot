@@ -14,15 +14,16 @@ from conftest import gate_module, made_up_chart
 gate_module(globals())
 
 NOTE = "made-up planetary-hour failure, no dot"
+NOTE_MULTILINE = "made-up note line one\nline two!"
 
 
-def run_natal_with_hora_failure(tmp_path, monkeypatch, capsys):
+def run_natal_with_hora_failure(tmp_path, monkeypatch, capsys, note=NOTE):
     """natal.main()'s stdout when E.hora raises a dot-less ChartError; everything
     else (sky_data, birth_sensitivity, the whole report) is the real machinery."""
     monkeypatch.setattr(sys, "argv", ["natal", "--chart", made_up_chart(tmp_path)])
 
     def boom(chart, ut):
-        raise E.ChartError(NOTE)
+        raise E.ChartError(note)
 
     monkeypatch.setattr(E, "hora", boom)
     natal.main()
@@ -45,3 +46,12 @@ def test_day_hour_line_supplies_the_period(tmp_path, monkeypatch, capsys):
     out = run_natal_with_hora_failure(tmp_path, monkeypatch, capsys)
     assert f"{NOTE}. The calendar says" in out          # the printer adds the boundary
     assert f"{NOTE} The calendar says" not in out       # it never relies on the engine's
+
+
+def test_multiline_exclamation_note_is_collapsed(tmp_path, monkeypatch, capsys):
+    # an embedded newline must not split the day/hour bullet, and a note that
+    # already ends in terminal punctuation keeps it (no doubled period)
+    out = run_natal_with_hora_failure(tmp_path, monkeypatch, capsys, note=NOTE_MULTILINE)
+    assert "line one line two!" in out                  # the newline is collapsed away
+    assert "line one\nline two" not in out              # the raw newline never reaches stdout
+    assert "line two! The calendar says" in out         # '!' is terminal: no appended period

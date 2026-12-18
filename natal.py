@@ -201,8 +201,8 @@ def main():
           f"(Jetsu's ephemeris, good to about ±0.2 days), so "
           f"{'at full brightness' if sd.algol_bright else 'in or near eclipse'}.")
     if sd.hora_note:
-        note = sd.hora_note.strip()
-        if not note.endswith("."):
+        note = " ".join(sd.hora_note.split())
+        if not note.endswith((".", "!", "?")):
             note += "."
         print(f"- **Day and hour:** the planetary day and hour have no answer here: "
               f"{note} The calendar says {weekdays[sd.civil_weekday]}.")

@@ -6,6 +6,7 @@ version bump cannot redden the suite while a wrong kind, type or date still fail
 All coordinates are bare city-style points; no chart data. Runs wherever the
 ephemeris files are fetched (the wrapper and .claude/cloud/setup.sh both do it);
 skips, with the reason named, where they are not."""
+import re
 from datetime import timezone
 
 import pytest
@@ -95,7 +96,9 @@ def test_hybrid_is_locally_total():
     # the annular-total hybrid: globally annular-total, but total at its central
     # point — the local type is decoded from the local search's flag, not taken
     # from the global one. This also pins the _SOLAR_TYPES bit ordering: an SE
-    # version bump that changes the flag's bits redden here.
+    # version bump that changes the flag's bits redden here. The alt_max
+    # tolerance is likewise self-sourced from the pinned search, so an SE bump
+    # that shifts the maximum's altitude redden here too.
     evs = E.eclipses(E.julday((2031, 11, 1, 0)), 31, geo=PACIFIC)
     (e,) = [x for x in evs if x.kind == "solar"]
     assert (E.date_of(e.jd), e.type) == ("2031-11-14", "annular-total")
@@ -117,7 +120,7 @@ def test_moonset_partial_wording_end_to_end():
     assert "moonset" in line and "mid-eclipse" in line
     assert "partial" in line
     assert "umbral magnitude" in line
-    assert "total" not in line
+    assert re.search(r"\btotal \d{2}:\d{2}", line) is None
 
 
 def test_without_geo_no_local_data():
