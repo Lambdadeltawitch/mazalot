@@ -17,8 +17,10 @@ function, and a stub curl (exit 1) sits first on PATH in every ast1 test so
 the scryr fallback can never reach the network.
 """
 
+import base64
 import hashlib
 import json
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -133,6 +135,21 @@ def test_parity_setup_sh_pins_match_wrapper_common():
     assert len(wpins) == 5, f"wrapper-common.sh should yield 5 pins, found {len(wpins)}"
     assert len(spins) == 5, f"setup.sh should yield 5 pins, found {len(spins)}"
     assert wpins == spins, f"pinned hashes differ between the two files: {wpins} vs {spins}"
+    # The scryr ast1 URL is hard-coded on both sides (the wrapper's ephe_get line and
+    # setup.sh's ast1 curl); parity must cover it too.
+    wurls = re.findall(r'^ephe_get\s+(\S+)\s+[0-9a-f]{64}\s+"([^"]+)"$', wtext, re.MULTILINE)
+    ast1_w = [u for name, u in wurls if name.startswith("ast1/")]
+    assert len(ast1_w) == 1, (
+        f"wrapper-common.sh should carry exactly one ast1 ephe_get line, found {len(ast1_w)}"
+    )
+    surls = re.findall(r'curl\s+-fsSL\s+-o\s+"\$tmp"\s+"([^"]+)"', stext)
+    ast1_s = [u for u in surls if "ast1" in u]
+    assert len(ast1_s) == 1, (
+        f"setup.sh should carry exactly one ast1 curl line, found {len(ast1_s)}"
+    )
+    assert ast1_w[0] == ast1_s[0], (
+        f"the scryr ast1 URL differs between the two files: {ast1_w[0]} vs {ast1_s[0]}"
+    )
 
 
 # --- F2a: setup.sh per-file loop ---------------------------------------------
@@ -266,37 +283,70 @@ def _swap_ast1_sha(block: str, sha: str) -> str:
     return "".join(lines)
 
 
+GIT_SHIELD = {
+    "GIT_CONFIG_GLOBAL": "/dev/null",
+    "GIT_CONFIG_SYSTEM": "/dev/null",
+    "GIT_CONFIG_NOSYSTEM": "1",
+}
+
+
 def _git(*args: str, cwd: Path) -> None:
-    subprocess.run(["git", *args], cwd=str(cwd), check=True, capture_output=True, text=True)
+    env = {**os.environ, **GIT_SHIELD}
+    subprocess.run(["git", *args], cwd=str(cwd), check=True, capture_output=True,
+                   text=True, env=env)
+
+
+def _write_curl_stub(stub: Path, payload: bytes | None) -> None:
+    """None keeps the exit-1 stub (the scryr fallback can never reach a network);
+    bytes makes the stub serve those bytes from its -o target and exit 0."""
+    if payload is None:
+        stub.write_text("#!/bin/sh\nexit 1\n")
+    else:
+        b64 = base64.b64encode(payload).decode()
+        stub.write_text(
+            "#!/bin/sh\n"
+            'out=""\n'
+            'while [ $# -gt 0 ]; do\n'
+            '  [ "$1" = "-o" ] && out="$2"\n'
+            "  shift\n"
+            "done\n"
+            f'printf %s "{b64}" | base64 -d > "$out"\n'
+            "exit 0\n"
+        )
+    stub.chmod(0o755)
 
 
 def _run_setup_ast1(
-    tmp_path: Path, branch_bytes: bytes, pre_final: bytes | None, swap_sha: bool
+    tmp_path: Path, branch_bytes: bytes, pre_final: bytes | None, swap_sha: bool,
+    with_branch: bool = True, curl_bytes: bytes | None = None,
 ) -> subprocess.CompletedProcess:
     """Run setup.sh's ast1 block against a local git fixture. swap_sha=True pins
     the verification hash to GOOD_SHA (so GOOD branch bytes verify); False keeps
     setup.sh's real pinned hash, which GOOD fixture bytes deliberately do not
-    match, forcing the repair path. A stub curl (exit 1) first on PATH keeps the
-    scryr fallback off the network."""
+    match, forcing the repair path. with_branch=False leaves the origin
+    branchless (no ephe-ast1 branch, no commits), so the block's branch fetch
+    genuinely fails and only the scryr fallback can answer; curl_bytes=None
+    keeps the exit-1 stub curl first on PATH (no network), bytes makes the stub
+    serve those bytes and exit 0."""
     ephe = tmp_path / "ephe"
     ephe.mkdir()
     origin = tmp_path / "origin"
     origin.mkdir()
-    (origin / "se01181s.se1").write_bytes(branch_bytes)
     _git("init", cwd=origin)
-    _git("checkout", "-b", "ephe-ast1", cwd=origin)
-    _git("add", "se01181s.se1", cwd=origin)
-    _git("-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid",
-         "commit", "-m", "fixture ephe bytes", cwd=origin)
+    if with_branch:
+        (origin / "se01181s.se1").write_bytes(branch_bytes)
+        _git("checkout", "-b", "ephe-ast1", cwd=origin)
+        _git("add", "se01181s.se1", cwd=origin)
+        _git("-c", "commit.gpgsign=false", "-c", "user.name=fixture",
+             "-c", "user.email=fixture@example.invalid",
+             "commit", "-m", "fixture ephe bytes", cwd=origin)
     clone = tmp_path / "clone"
     clone.mkdir()
     _git("init", cwd=clone)
     _git("remote", "add", "origin", str(origin), cwd=clone)
     stubdir = tmp_path / "stub"
     stubdir.mkdir()
-    stub = stubdir / "curl"
-    stub.write_text("#!/bin/sh\nexit 1\n")
-    stub.chmod(0o755)
+    _write_curl_stub(stubdir / "curl", curl_bytes)
     if pre_final is not None:
         (ephe / "ast1").mkdir()
         (ephe / "ast1" / "se01181s.se1").write_bytes(pre_final)
@@ -312,7 +362,11 @@ def _run_setup_ast1(
         + block
         + "echo RC=$rc\n"
     )
-    return subprocess.run(["bash", "-c", script], capture_output=True, text=True, cwd=str(tmp_path))
+    # The block's git fetch runs in this subprocess: shield it from the
+    # developer's global/system git config the same way the fixture is shielded.
+    env = {**os.environ, **GIT_SHIELD}
+    return subprocess.run(["bash", "-c", script], capture_output=True, text=True,
+                          cwd=str(tmp_path), env=env)
 
 
 def test_setup_ast1_good_bytes_from_branch(tmp_path):
@@ -334,6 +388,31 @@ def test_setup_ast1_failed_fetch_leaves_final_path_absent(tmp_path):
 
 def test_setup_ast1_failed_fetch_leaves_existing_file_untouched(tmp_path):
     result = _run_setup_ast1(tmp_path, BAD, pre_final=GOOD, swap_sha=False)
+    assert result.returncode == 0, result.stderr
+    assert "RC=1" in result.stdout and "FAILED ast1" in result.stdout
+    assert (tmp_path / "ephe" / AST1_NAME).read_bytes() == GOOD
+    assert list((tmp_path / "ephe").rglob("*.tmp.*")) == []
+
+
+def test_setup_ast1_scryr_fallback_installs_verified_bytes(tmp_path):
+    """The branch arm fails (an origin without the ephe-ast1 branch) and the scryr
+    fallback's curl serves bytes matching the pinned hash: the fallback's verify
+    passes and the move installs the fetched bytes."""
+    result = _run_setup_ast1(tmp_path, GOOD, pre_final=None, swap_sha=True,
+                             with_branch=False, curl_bytes=GOOD)
+    assert result.returncode == 0, result.stderr
+    assert result.stderr == ""
+    assert "RC=0" in result.stdout and "ephe: fetched ast1" in result.stdout
+    assert (tmp_path / "ephe" / AST1_NAME).read_bytes() == GOOD
+    assert list((tmp_path / "ephe").rglob("*.tmp.*")) == []
+
+
+def test_setup_ast1_scryr_verify_failure_leaves_cache_untouched(tmp_path):
+    """The branch arm fails and the scryr fallback's curl serves bytes that fail
+    the pinned-hash verify AFTER the download: rc=1, the pre-seeded final file
+    stays byte-identical and no temp file is left behind."""
+    result = _run_setup_ast1(tmp_path, BAD, pre_final=GOOD, swap_sha=False,
+                             with_branch=False, curl_bytes=BAD)
     assert result.returncode == 0, result.stderr
     assert "RC=1" in result.stdout and "FAILED ast1" in result.stdout
     assert (tmp_path / "ephe" / AST1_NAME).read_bytes() == GOOD
@@ -367,15 +446,17 @@ def _extract_setup_venv_chain() -> str:
 
 def _run_venv_chain(tmp_path: Path, uv_exit: int, with_py311: bool) -> subprocess.CompletedProcess:
     """Run setup.sh's venv chain with PATH holding only test stubs: uv exits
-    uv_exit, python3.11 (when present) prints MARKER311. Stubs create nothing."""
+    uv_exit, python3.11 (when present) prints MARKER311. Both stubs echo their
+    arguments (the chain tests pin the command lines they received) and create
+    nothing."""
     stubdir = tmp_path / "stub"
     stubdir.mkdir()
     uv = stubdir / "uv"
-    uv.write_text(f"#!/bin/sh\nexit {uv_exit}\n")
+    uv.write_text(f'#!/bin/sh\necho "$@"\nexit {uv_exit}\n')
     uv.chmod(0o755)
     if with_py311:
         py = stubdir / "python3.11"
-        py.write_text("#!/bin/sh\necho MARKER311\nexit 0\n")
+        py.write_text('#!/bin/sh\necho "$@"\necho MARKER311\nexit 0\n')
         py.chmod(0o755)
     script = (
         "set -euo pipefail\n"
@@ -392,6 +473,8 @@ def test_venv_chain_uv_success_needs_no_python311(tmp_path):
     assert "RC_OK" in result.stdout
     assert "MARKER311" not in result.stdout
     assert "FAILED" not in result.stdout
+    # The stubs echo their arguments, so the chain's command line is pinned.
+    assert "venv --managed-python --python 3.11 --seed --clear .venv" in result.stdout
 
 
 def test_venv_chain_failed_uv_falls_through_to_python311(tmp_path):
@@ -400,9 +483,11 @@ def test_venv_chain_failed_uv_falls_through_to_python311(tmp_path):
     assert "RC_OK" in result.stdout
     assert "MARKER311" in result.stdout
     assert "FAILED (uv)" not in result.stdout + result.stderr
+    assert "-m venv --clear .venv" in result.stdout
 
 
 def test_venv_chain_failed_uv_without_python311_fails(tmp_path):
     result = _run_venv_chain(tmp_path, uv_exit=2, with_py311=False)
     assert result.returncode == 1
     assert "venv: FAILED (uv)" in result.stdout + result.stderr
+    assert "venv --managed-python --python 3.11 --seed --clear .venv" in result.stdout

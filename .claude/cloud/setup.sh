@@ -44,6 +44,7 @@ elif command -v uv >/dev/null 2>&1; then
     echo "venv: uv attempt failed; using python3.11"
     python3.11 -m venv --clear .venv || { echo "venv: FAILED (python3.11 -m venv)"; exit 1; }
   else
+    # uv present but failed and no python3.11: a broken uv is a setup fault worth surfacing, and falling through would hand the run to the bare-python3 fallback that rebuilds from source on every setup run.
     echo "venv: FAILED (uv)"; exit 1
   fi
 elif command -v python3.11 >/dev/null 2>&1; then
