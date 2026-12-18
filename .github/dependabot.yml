@@ -1,7 +1,7 @@
 version: 2
 updates:
   # GitHub Actions pins (checkout, setup-python, cache): weekly bumps keep the
-  # repo on the latest action version. Same schedule as the fleet's other repos.
+  # repo on the latest action version.
   - package-ecosystem: 'github-actions'
     directory: '/'
     schedule:
@@ -11,8 +11,8 @@ updates:
       timezone: 'America/New_York'
     open-pull-requests-limit: 5
     # Wait out the days in which a hijacked release is usually caught (security
-    # updates ignore the cooldown). Merging on green checks needs the fleet
-    # automerge job, which lands with the fleet CI/review template PRs, not here.
+    # updates ignore the cooldown). Merging on green checks is the automerge job's
+    # work (see .github/workflows/claude-code-review.yml).
     cooldown:
       default-days: 3
     # One PR for every action bump: separate PRs that rewrite the same workflow file collide,

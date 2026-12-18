@@ -11,7 +11,7 @@ name: Claude Code Review
 # The review lane comes from the CLAUDE_REVIEW_LANE Actions variable: auto (the
 # default) reviews on Anthropic and falls back to z.ai (glm-5.4) only when the
 # Anthropic run failed with a quota-shaped error and ZAI_AUTH_TOKEN is set (a Claude-authored
-# PR's z.ai review is labelled same-family-risk; Lila 12-15, TASK-900);
+# PR's z.ai review is labelled same-family-risk);
 # anthropic never falls back; zai never touches Anthropic. The variable is
 # repo-admin-writable, so PR authors cannot flip it.
 
@@ -199,10 +199,10 @@ jobs:
         if: ${{ !cancelled() && steps.lane.outcome == 'success' && (steps.lane.outputs.lane == 'zai' || steps.zai-fallback-gate.outputs.fallback == 'true') }}
         run: rm -f "$RUNNER_TEMP/claude-execution-output.json"
 
-      # Lila 12-15 (TASK-900, option C; reverses TASK-199 for CI reviews only): the z.ai fallback
-      # stays on a Claude-authored PR, but its review comment is labelled same-family-risk so a
-      # cross-family pass can be queued. The commits' Co-Authored-By trailers are the author
-      # signal; if they cannot be read the label is applied anyway (the safe side).
+      # CI reviews only: the z.ai fallback stays on a Claude-authored PR, but its review comment
+      # is labelled same-family-risk so a cross-family pass can be queued. The commits'
+      # Co-Authored-By trailers are the author signal; if they cannot be read the label is
+      # applied anyway (the safe side).
       - name: Check the PR author family for the z.ai review label
         id: author-family
         if: ${{ !cancelled() && steps.lane.outcome == 'success' && (steps.lane.outputs.lane == 'zai' || steps.zai-fallback-gate.outputs.fallback == 'true') }}
