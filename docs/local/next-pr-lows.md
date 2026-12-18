@@ -23,15 +23,10 @@ history is in git.)
 - PR #21 round 3 (engine): ingresses() doesn't split steps at stations the way scan_events
   does — a station within one step's motion of a boundary can cross and return unreported
   (documented); fix is ~one extra position() call per step.
-- PR #21 round 3 (engine): `_sid`'s `% 360` can yield exactly 360.0, giving sign index 12
-  and a spurious non-adjacent ChartError; one-line fix `int(x // 30) % 12`.
 - PR #21 round 3 (year): --fast floods the Ingresses section with ~160 Moon rows; leave the
   Moon out of ingresses or say in the help that the flag affects ingresses.
 - PR #21 round 3 (year): Lilith(true)'s oscillations print noisy "retrogrades back into"
   lines; node-style wording or exclusion like scan_events' station exclusion.
-- PR #21 round 3 (printers): the three `fmt = E.fmt` aliases leave two names per module;
-  call sites could use E.fmt directly.
-- PR #21 round 2 sweep (natal): a fourth fmt copy at natal.py:24 dedupes to E.fmt.
 - PR #21 round 3 (tests): no ChartError-path test for year.main()'s report wrap or
   eclipses.py's E.eclipses wrap; cheap monkeypatch tests, no ephemeris needed.
 - PR #22 round 1 (engine): a partial file set (seas_18.se1 present, sepl/semo missing)
@@ -49,7 +44,17 @@ history is in git.)
 - PR #24 round 1 (tests): the "skip unless strict, then fail in-body" pair
   (requires_ephe + the pytest.fail guard) repeats across test files; a shared
   conftest.py marker/helper would put it in one place.
+- PR #26 round 1 (engine): the 360→0 normalization now lives in four copies in two styles
+  (NatalChart.sid walrus, `_sid` two-line, one-line `if`s in year/eclipses); pull into one
+  `norm360` engine helper (drops the E701s, covers the printer sites via the engine pin),
+  note the ingresses `% 12` guards as redundant belt-and-braces, reword the karakamsa
+  fixture comment to stand without PR #25's history. Vehicle: TASK-5's engine PR.
+- PR #25 round 1 (engine): karakamsa_cotenants' `"true"` substring filter could be an
+  explicit `{"N.Node (true)", "Lilith (true)"}` set — a future point whose name merely
+  contains "true" would be dropped silently today.
 
 (Folded from this list: PR #15's scan_events dedupe key, docstring touch caveat and the
 polar-houses value pin — shipped in the TASK-10 PR; PR #20 round 2's eclipses-CLI wraps —
-shipped in PR #21, all four CLIs parse arguments before the ephemeris gate.)
+shipped in PR #21, all four CLIs parse arguments before the ephemeris gate; PR #21 round
+3's fmt aliases and the `_sid` 360.0 fix — shipped in PRs #25/#26 (TASK-14), the
+natal.py:24 fmt dedupe declined there (roundings differ by design).)

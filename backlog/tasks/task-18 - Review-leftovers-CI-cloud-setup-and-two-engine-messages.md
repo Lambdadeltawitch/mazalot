@@ -4,7 +4,7 @@ title: 'Review leftovers: CI, cloud setup and two engine messages'
 status: In Progress
 assignee: []
 created_date: '2026-12-17T20:11:00Z'
-updated_date: '2026-12-17T21:49:00Z'
+updated_date: '2026-12-18T01:06:00Z'
 labels:
   - review-lows
 dependencies: []
@@ -33,11 +33,11 @@ How to use it: a PR that touches one of these areas can take any of its lines. T
 - [ ] engine tests: test_scan_events_stops_at_the_last_full_step's calls[-1] < jd0 + 1 assert is redundant once the exact list equality passes, and the explanatory comment is split awkwardly around the assert — drop the assert or move the comment above it (PR #19 round 2, cosmetic).
 - [x] eclipses CLI: ChartError/ValueError from with_tz, --date parsing and E.eclipses surface as tracebacks; wrap them the way load_chart is wrapped; transits.py carries the same pattern, fix both CLIs together (PR #20 round 2) — shipped in PR #21: --tz/--date/--year exit with messages in all four tools, each argument parsed before the ephemeris gate; PR #21's round-2 review verified the pattern and the smoke pins.
 - [ ] engine: ingresses() does not split steps at stations the way scan_events bisects the speed flip — a body stationing within one step's motion of a boundary can cross and return unreported (documented limit); the fix is about one extra position() call per step, and year's docstring promises "every sidereal sign entry" (PR #21 round 3).
-- [ ] engine: `_sid`'s `% 360` can yield exactly 360.0 from a hair below a multiple (e.g. −1e-17), making the walk sample sign index 12 and raise a spurious non-adjacent ChartError; one-line fix `int(x // 30) % 12` (PR #21 round 3).
+- [x] engine: `_sid`'s `% 360` can yield exactly 360.0 from a hair below a multiple (e.g. −1e-17), making the walk sample sign index 12 and raise a spurious non-adjacent ChartError; one-line fix `int(x // 30) % 12` (PR #21 round 3) — shipped in PR #25 (call-site `% 12` guards, red-first pin) and completed in PR #26 (the class closed at the four sidereal producers: NatalChart.sid, _sid and both eclipse lines normalize a float-mod 360.0 back to 0.0).
 - [ ] year: --fast adds the Moon to the Ingresses section (~160 rows bury the rest); leave the Moon out of the ingress list or state in the help that the flag affects ingresses too (PR #21 round 3).
 - [ ] year: Lilith(true)'s osculating motion prints noisy "retrogrades back into" lines; give it the node wording treatment or exclude it from ingresses the way scan_events excludes N.Node/Lilith(mean) stations (PR #21 round 3).
-- [ ] printers: the three `fmt = E.fmt` module aliases leave two names per module for one function; call sites could use E.fmt directly (PR #21 round 3).
-- [ ] natal printer: a fourth fmt copy at natal.py:24 dedupes to E.fmt like the other three printers (PR #21 round 2 sweep, priority low).
+- [x] printers: the three `fmt = E.fmt` module aliases leave two names per module for one function; call sites could use E.fmt directly (PR #21 round 3) — shipped in PR #25: all three aliases dropped, call sites on E.fmt.
+- [x] natal printer: a fourth fmt copy at natal.py:24 dedupes to E.fmt like the other three printers (PR #21 round 2 sweep, priority low) — declined in TASK-14: natal's fmt rounds to arcminutes while E.fmt truncates; they differ by design (TASK-14's own description) and the natal table's display depends on the rounding.
 - [ ] tests: no test drives a ChartError out of year.main()'s report-body wrap or eclipses.py's E.eclipses wrap; each is a cheap monkeypatch test needing no ephemeris (PR #21 round 3).
 - [ ] eclipses printer: when the eclipse maximum sits below the horizon (rise/set mid-eclipse after max), the line still reads "visible here: max HH:MM … −N° up at max"; reword to "max below the horizon (−N°)" (PR #20 round 2).
 - [ ] eclipses engine/printer: a hybrid's local central phase is labelled with the global type ("annular-total 10:00–10:03" even where it is purely total or annular); _matched_local drops sol_eclipse_when_loc's local-type flag — carry it through (PR #20 round 2).
@@ -47,4 +47,6 @@ How to use it: a PR that touches one of these areas can take any of its lines. T
 - [ ] engine: MAZALOT_EPHE_PATH is used literally — wrap the env read in os.path.expanduser so a quoted '~/eph' (or a .env/systemd-set value) works (PR #22 round 1).
 - [ ] tests: test_natal_exits_cleanly_without_ephe rebuilds the env dict run_py already builds; extract an _env(eph_path) helper (PR #22 round 1).
 - [ ] tests: the "skip unless strict, then fail in-body" pair (requires_ephe marker + the `if not HAS_EPHE: pytest.fail(...)` guard) repeats across test files (test_transits_cli.py, test_chiron_range.py); a shared conftest.py marker/helper would put it in one place so a new smoke test can't forget the in-body half (PR #24 round 1).
+- [ ] engine/printer: the 360→0 normalization now lives in four copies in two styles (the NatalChart.sid walrus comprehension, `_sid`'s two-line form, and the one-line `if` statements in year.py and eclipses.py); pull them into one `norm360` engine helper — it drops the PEP 8 E701 compound-ifs, gives the two printer sites indirect coverage through the engine pin, and future `% 360` producers reuse it; while there, note beside the ingresses `% 12` guards that they are redundant belt-and-braces with the producer normalization, and reword the karakamsa fixture comment so it stands without PR #25's history (PR #26 round 1 review). Natural vehicle: the next engine-touching PR (TASK-5's altitude()/eclipse_local() additions).
+- [ ] engine: karakamsa_cotenants' `"true"` substring filter could be an explicit `{"N.Node (true)", "Lilith (true)"}` set — a future point whose name merely contains "true" would be dropped silently today (PR #25 round 1 review, reviewer-optional).
 <!-- SECTION:DESCRIPTION:END -->

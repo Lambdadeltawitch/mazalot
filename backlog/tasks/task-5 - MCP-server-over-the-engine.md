@@ -4,7 +4,7 @@ title: MCP server over the engine
 status: To Do
 assignee: []
 created_date: '2026-12-17T17:03:00Z'
-updated_date: '2026-12-17T23:15:00Z'
+updated_date: '2026-12-18T01:06:00Z'
 labels:
   - mcp
 dependencies:
@@ -32,7 +32,7 @@ loud raise honest.
 
 ## Implementation notes
 <!-- SECTION:NOTES:BEGIN -->
-HELD (Lila 12-17 18:12, relayed by Deck via relay-ruling): do not start until the shared Seyag `mcp-server` skill lands — build against it so nothing needs rework. Deck pings this session when it merges.
+UNHELD (Deck 12-17, cross-session message): the shared Seyag `mcp-server` skill landed — seyag PR #783, `a7b05fcf` on seyag main. Build against `plugins/seyag/skills/mcp-server/SKILL.md` + `references/python.md` so nothing needs rework; cite the skill in the task's PR. Re-read the skill if a 6-nit follow-up PR lands there while this is open.
 
 Grounding from the 12-17 spec pass, standard-independent parts preserved for whoever picks it up:
 - **Eclipse local-view bound (the PR #20 note):** the years-long forward run happens INSIDE one `swe.*_when_loc` call, so a "stop at jd_max + tolerance" cap cannot work. Shape: engine gains a public `altitude(jd, body, geo)` (extracted from sky_data's azalt lambda at engine.py:1106, same `[1]` index) and a public `eclipse_local(ev, geo)` dispatching to the `_solar_local`/`_lunar_local` pair; the MCP layer pre-checks the eclipsed body's altitude at maximum and skips when_loc only below **-60°** (a body ≥60° under the horizon needs ≥4h at the maximal ~15.5°/h diurnal rate to reach it, past any eclipse phase's ≤3.5h half-span from maximum). A wrong-direction skip would decide visibility wrongly, so any doubt runs the full search; the loud range-end raise stays for the searches that do run.
