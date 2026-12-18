@@ -1,7 +1,6 @@
 """One shared ephemeris gate for the suite: HAS_EPHE, the skip reason text, the
-requires_ephe marker, the strict-mode guards and the shared made-up chart. Test
-modules import these by name (no __init__.py in tests/, and pytest imports this
-file before them).
+strict-mode guards and the shared made-up chart. Test modules import these by
+name (no __init__.py in tests/, and pytest imports this file before them).
 
 Those by-name imports rely on pytest's default `prepend` import mode — there is
 no pytest config in the rootdir and no tests/__init__.py; switching to
@@ -16,15 +15,15 @@ import engine as E
 HAS_EPHE = E.ephe_ready()
 
 EPHE_REASON = (f"ephemeris files missing from {E.EPHE_PATH} (seas_18.se1, sepl_18.se1, "
-               "semo_18.se1): run ./transits once, its first step fetches them")
-
-requires_ephe = pytest.mark.skipif(not HAS_EPHE and os.environ.get("MAZALOT_EPHE_REQUIRED") != "1",
-                                   reason=EPHE_REASON)
+               "semo_18.se1, sefstars.txt): run ./transits once, its first step fetches them")
 
 
 def require_ephe():
-    """In-body guard: under MAZALOT_EPHE_REQUIRED=1 a skip would hide a broken
-    setup, so fail; otherwise plain-skip with the shared reason."""
+    """In-body guard for literal callers: when the files are missing, skip —
+    or, under MAZALOT_EPHE_REQUIRED=1, fail (a skip would hide a broken setup) —
+    and return normally when they are present."""
+    if HAS_EPHE:
+        return
     if os.environ.get("MAZALOT_EPHE_REQUIRED") == "1":
         pytest.fail(EPHE_REASON + " MAZALOT_EPHE_REQUIRED=1 forbids skipping.")
     pytest.skip(EPHE_REASON)

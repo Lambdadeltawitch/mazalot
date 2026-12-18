@@ -12,7 +12,7 @@ import engine as E
 import natal
 import transits
 import year
-from conftest import HAS_EPHE, made_up_chart, require_ephe
+from conftest import made_up_chart, require_ephe
 
 
 def test_cli_rejects_days_out_of_range(monkeypatch):
@@ -92,8 +92,7 @@ def test_bad_year_exits_with_message(monkeypatch, tmp_path):
 
 
 def test_year_main_smoke(monkeypatch, tmp_path, capsys):
-    if not HAS_EPHE:
-        require_ephe()
+    require_ephe()
     chart = made_up_chart(tmp_path)
     monkeypatch.delenv("MAZALOT_CHART", raising=False)
     monkeypatch.setattr(sys, "argv", ["year", "--chart", chart, "--year", "2027",

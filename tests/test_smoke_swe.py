@@ -13,25 +13,37 @@ import eclipses
 import engine as E
 import natal
 import transits
+from conftest import EPHE_REASON as _SHARED_EPHE_REASON, fail_strict_missing
 
 REPO = Path(__file__).resolve().parent.parent
 EXAMPLE = REPO / "examples" / "chart.example.json"
 
-HAS_EPHE = (E.ephe_ready()
-            and os.path.exists(os.path.join(E.EPHE_PATH, "sefstars.txt"))
-            and os.path.exists(os.path.join(E.EPHE_PATH, "ast1", "se01181s.se1")))
+_AST1_PATH = os.path.join(E.EPHE_PATH, "ast1", "se01181s.se1")
+HAS_EPHE = E.ephe_ready() and os.path.exists(_AST1_PATH)
 
-EPHE_REASON = ("ephemeris files missing from ~/.local/share/swisseph (seas_18.se1, "
-               "sefstars.txt, ast1/se01181s.se1): run ./transits once, its first step "
-               "fetches them")
+SMOKE_EPHE_EXTRA = (" The smoke tier additionally needs ast1/se01181s.se1"
+                    " (asteroid 1181), which the shared gate does not cover.")
+EPHE_REASON = _SHARED_EPHE_REASON + SMOKE_EPHE_EXTRA
 
 if os.environ.get("MAZALOT_EPHE_REQUIRED") == "1":
     # The cloud run: .claude/cloud/setup.sh guarantees these files, so a skipped smoke
-    # tier would hide a broken setup behind a green rc. Fail collection instead.
-    if not HAS_EPHE:
+    # tier would hide a broken setup behind a green rc. Fail collection instead —
+    # conftest's guard for the shared four-file gate, then the ast1 file the smoke
+    # tier needs beyond it.
+    fail_strict_missing()
+    if not os.path.exists(_AST1_PATH):
         pytest.fail(EPHE_REASON + " MAZALOT_EPHE_REQUIRED=1 forbids skipping.")
 else:
     pytestmark = pytest.mark.skipif(not HAS_EPHE, reason=EPHE_REASON)
+
+
+def test_smoke_reason_composes_shared_gate_text_and_ast1_extra():
+    """The smoke tier's skip reason is the shared conftest gate text plus the
+    smoke tier's one extra file (ast1), not a second copy of the file list."""
+    from conftest import EPHE_REASON as SHARED_EPHE_REASON
+    assert EPHE_REASON == (SHARED_EPHE_REASON
+                           + " The smoke tier additionally needs ast1/se01181s.se1"
+                             " (asteroid 1181), which the shared gate does not cover.")
 
 
 # Charter: no person's chart data enters this repo. The example file is labelled

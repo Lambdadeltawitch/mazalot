@@ -26,16 +26,24 @@ def fake_natal_chart():
     every longitude made up — enough for natal's pure printer helpers, so the
     tests below reach the mid-report wraps without ephemeris files."""
     body_pts = [(n, 7.0 * (i + 1)) for i, (n, _) in enumerate(E.POINTS)]
-    node = dict(body_pts)["N.Node (mean)"]
-    body_pts.insert(12, ("S.Node (mean)", (node + 180.0) % 360.0))
-    return E.NatalChart(0.0, tuple(30.0 * i for i in range(12)),
-                        [("Ascendant", 120.0), ("Midheaven", 30.0)] + body_pts, node)
+    node_idx = next(i for i, (n, _) in enumerate(body_pts) if n == "N.Node (mean)")
+    node = body_pts[node_idx][1]
+    body_pts.insert(node_idx + 1, ("S.Node (mean)", (node + 180.0) % 360.0))
+    return E.NatalChart(ayan=0.0,
+                        cusps=tuple(30.0 * i for i in range(12)),
+                        points=[("Ascendant", 120.0), ("Midheaven", 30.0)] + body_pts,
+                        mean_node=node)
 
 
 def fake_sky_data():
     """A synthetic SkyData: every field made up, shapes only."""
-    return E.SkyData(0.0, 30.0, 1.0, "Sun", 5.0, 2.0, 2.96, True, "Moon", "Mars",
-                     0, 10.0, True, 2451545.0, 30.0, [("Sun", 30.0)], None)
+    return E.SkyData(algol_lon=0.0, algol_alt=30.0, algol_peak_h=1.0,
+                     algol_nearest="Sun", algol_nearest_sep=5.0,
+                     algol_phase_days=2.0, algol_period_days=2.96,
+                     algol_bright=True, day_ruler="Moon", hour_ruler="Mars",
+                     civil_weekday=0, venus_elong=10.0, venus_superior=True,
+                     venus_conj_jd=2451545.0, venus_days_since_conj=30.0,
+                     above_horizon=[("Sun", 30.0)], hora_note=None)
 
 
 def test_natal_chart_failure_wrapped(tmp_path, monkeypatch):

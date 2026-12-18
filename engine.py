@@ -339,11 +339,11 @@ def with_tz(chart, tz) -> Chart:
 
 
 def ephe_ready() -> bool:
-    """True when the files natal_chart and the transits loop read are in place
-    (the wrapper fetches them; a partial set fails the printers' gates instead
-    of dying mid-report)."""
+    """True when the files natal_chart, the transits loop and sky_data's fixstars
+    read are in place (the wrapper fetches them; a partial set fails the printers'
+    gates instead of dying mid-report)."""
     return all(os.path.exists(os.path.join(EPHE_PATH, f))
-               for f in ("seas_18.se1", "sepl_18.se1", "semo_18.se1"))
+               for f in ("seas_18.se1", "sepl_18.se1", "semo_18.se1", "sefstars.txt"))
 
 
 # ---------------------------------------------------------------- time and angles

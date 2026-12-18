@@ -63,6 +63,19 @@ def test_ephe_ready_follows_override(tmp_path):
     assert r.stdout.strip() == "True"
 
 
+def test_ephe_ready_needs_sefstars(tmp_path):
+    """sky_data always reads the fixstars file (Algol), so sefstars.txt is part
+    of the gate: seas/sepl/semo without it must not count as ready."""
+    partial = tmp_path / "no-sefstars"
+    partial.mkdir()
+    for name in ("seas_18.se1", "sepl_18.se1", "semo_18.se1"):
+        (partial / name).write_bytes(b"made-up bytes; existence is all the gate reads")
+    r = run_py("import engine as e; print(e.ephe_ready())", partial)
+    assert r.returncode == 0, r.stderr
+    # Red-first: the three-file gate answers True here.
+    assert r.stdout.strip() == "False"
+
+
 def test_position_raises_on_moshier_fallback(tmp_path):
     empty = empty_ephe(tmp_path)
     probe = (
