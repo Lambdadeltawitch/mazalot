@@ -62,7 +62,8 @@ history is in git.)
 - TASK-15 worker round 1 (repo): licence label inconsistency — package.json says
   `AGPL-3.0-only`, the orrery page footer and orrery/README say `AGPL-3.0`; align the
   forms (SPDX expression vs bare name) before the repo goes public. PR #29 round 1
-  seconded it: use the SPDX form `AGPL-3.0-only` in the footer.
+  seconded it: use the SPDX form `AGPL-3.0-only` in the footer. → SHIPPED in the
+  TASK-15 scrub PR: footer, orrery/README and the built page all say `AGPL-3.0-only`.
 - PR #29 round 1 (orrery a11y): focusable rows read as plain table rows to screen readers —
   no role or name says "activatable", and `role="button"` on a `tr` would break table
   semantics; options are a real `<button>` in the first cell or an `aria-describedby` hint
@@ -83,6 +84,15 @@ history is in git.)
   on the Source link (orrery/build/src/ui.js:952) and both GeoNames links (:949, :1165);
   harmless, consistent with existing usage; drop it or add the target when touched.
   Sweep: `git grep -n 'rel="noopener"' orrery/build/src/ui.js` → 3 sites, 3 harmless.
+  → SHIPPED in the TASK-15 scrub PR: the attribute is dropped at all three sites
+  (zero behavior change; the Source label also moved to the SPDX `AGPL-3.0-only` form).
+- Scrub PR round 1 review (backlog voice): backlog/tasks/task-6:28 and task-7:25 still
+  narrate session mechanics ("batched worker dispatch", "the worker also caught a
+  regression in my own round-1 spec", "one cloud green stamp on the exact tree") —
+  reword to the facts when either file is next touched; the same class likely sits in
+  other task files (doc-lint exempts task trackers, so gates do not catch it). Filed
+  from the scrub unit's cross-family review round; task-5's instance shipped in the
+  same PR.
 
 (Folded from this list: PR #15's scan_events dedupe key, docstring touch caveat and the
 polar-houses value pin — shipped in the TASK-10 PR; PR #20 round 2's eclipses-CLI wraps —
@@ -92,4 +102,5 @@ natal.py:24 fmt dedupe declined there (roundings differ by design); PR #26 round
 norm360 consolidation (with the `% 12` note and fixture-comment reword) and PR #25
 round 1's karakamsa explicit set — shipped in PR #27 (TASK-5); PR #27 round 1's seven
 code findings (F1–F7) — shipped in PR #28 (TASK-5 follow-up), F4's allowlist decision
-recorded in its PR body.)
+recorded in its PR body; the TASK-15 worker round 1 licence-label low and PR #29 round
+1's noopener nit — shipped in the TASK-15 scrub PR.)
