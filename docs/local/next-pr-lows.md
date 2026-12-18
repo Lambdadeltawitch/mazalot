@@ -76,26 +76,6 @@ history is in git.)
   live only in scratch gates — extend `orrery/check/` (which already holds the
   ephemeris-comparison scripts) with a small static check script so a regression (font
   link returns, an untabbed row added) goes red.
-- PR #33 round 1 (pages workflow): the deployed page can go stale against its sources —
-  `orrery/orrery.html` is a committed build output of `orrery/build/build.js`
-  (`src/*`), and nothing checks a fresh `node build/build.js` reproduces the committed
-  file; after this PR a forgotten rebuild would quietly serve the old page publicly.
-  Add a freshness check (build + diff) in ci.yml or before the copy in the pages job.
-- PR #33 round 1 (pages workflow): the deploy fires on every push to `main`, including
-  Python/docs/backlog-only changes — harmless but noisy; scope the push trigger with
-  `paths: [orrery/orrery.html, .github/workflows/pages.yml]`, keep workflow_dispatch
-  for manual redeploys.
-- PR #33 round 1 (pages workflow): write-scoped permissions (`pages: write`,
-  `id-token: write`) sit at workflow level; move them under `jobs.deploy.permissions`
-  and keep workflow level at `contents: read` (ci.yml's style), so a job added later
-  cannot inherit OIDC and Pages write.
-- PR #33 round 1 (pages workflow): `actions/checkout` keeps its token in `.git/config`;
-  `persist-credentials: false` is cheap hardening (no later step needs git auth; the
-  upload action only tars `_pages`, so the token is not exposed today).
-- PR #33 round 1 (pages workflow): the pin comments say `# v4` where the SHAs are
-  exactly `v4.0.0` (upload-pages-artifact) and `v4.0.5` (deploy-pages); write the full
-  versions like ci.yml's `# v7.0.1` so the comments stay auditable and Dependabot's
-  rewrites precise.
 
 (Folded from this list: PR #15's scan_events dedupe key, docstring touch caveat and the
 polar-houses value pin — shipped in the TASK-10 PR; PR #20 round 2's eclipses-CLI wraps —
@@ -111,4 +91,9 @@ ui.js `:804` ref in TASK-18 and here, the ragged wrap, the task-9:29 backlog voi
 shipped in PR #36; the scrub PR's backlog-voice low — task-6/7 in PR #34, the
 cloud-run-label class in task-5/9/10/14 in PR #35 — closed: the 2026-12-18 sweep across
 backlog/tasks for the mechanics phrases (structured ask, owner picked, batched, green
-stamp, worker dispatch, "the worker also") found no remaining instances.)
+stamp, worker dispatch, "the worker also") found no remaining instances; PR #33
+round 1's five pages-workflow lows (the deployed-staleness freshness check — the
+pages job's own check at base and ci.yml's rebuild-freshness step in the round-1
+commit; the push paths scoping — shipped at base, widened to `orrery/**` in round
+1; the permissions split; `persist-credentials: false`; the full v4 pin comments)
+— shipped in PR #38.)

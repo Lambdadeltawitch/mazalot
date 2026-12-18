@@ -9,7 +9,7 @@ name: Pages
 on:
   push:
     branches: [main]
-    paths: [orrery/orrery.html, .github/workflows/pages.yml]
+    paths: [orrery/**, .github/workflows/pages.yml]
   workflow_dispatch:
 
 permissions:
