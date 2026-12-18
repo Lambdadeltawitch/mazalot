@@ -61,7 +61,28 @@ history is in git.)
   tabindex; the SVG groups need their own pattern.
 - TASK-15 worker round 1 (repo): licence label inconsistency — package.json says
   `AGPL-3.0-only`, the orrery page footer and orrery/README say `AGPL-3.0`; align the
-  forms (SPDX expression vs bare name) before the repo goes public.
+  forms (SPDX expression vs bare name) before the repo goes public. PR #29 round 1
+  seconded it: use the SPDX form `AGPL-3.0-only` in the footer.
+- PR #29 round 1 (orrery a11y): focusable rows read as plain table rows to screen readers —
+  no role or name says "activatable", and `role="button"` on a `tr` would break table
+  semantics; options are a real `<button>` in the first cell or an `aria-describedby` hint
+  ("Enter opens details") (orrery/build/src/ui.js:634,665,671,678,679).
+- PR #29 round 1 (orrery): no `if (ev.repeat) return;` in the row keydown bridge
+  (orrery/build/src/ui.js:990) — holding Enter activates the row, focus lands on the
+  card's Back button, the next auto-repeat targets that button and fires it, bouncing back
+  to the list. Sweep: `git grep -n "addEventListener('keydown'" orrery/build/src/ui.js` →
+  3 sites, 1 defective (the Escape handler :1056 is idempotent under repeat; the search
+  handler :1257 closes its list on first Enter and its arrow repeats are wanted).
+- PR #29 round 1 (orrery a11y): ~30 Tab stops on the aspects tab; a roving tabindex with
+  arrow-key navigation inside each row table would keep Tab moving between regions.
+- PR #29 round 1 (orrery checks): the pre-public guarantees (no external `<link href>` /
+  `<script src>` in the page, `tabindex` on every `class="click"` row, repo URL present)
+  live only in scratch gates — commit a small static check script under `orrery/check/`
+  so a regression (font link returns, an untabbed row added) goes red.
+- PR #29 round 1 (orrery nit): `rel="noopener"` without `target="_blank"` does nothing —
+  on the Source link (orrery/build/src/ui.js:952) and both GeoNames links (:949, :1165);
+  harmless, consistent with existing usage; drop it or add the target when touched.
+  Sweep: `git grep -n 'rel="noopener"' orrery/build/src/ui.js` → 3 sites, 3 harmless.
 
 (Folded from this list: PR #15's scan_events dedupe key, docstring touch caveat and the
 polar-houses value pin — shipped in the TASK-10 PR; PR #20 round 2's eclipses-CLI wraps —
