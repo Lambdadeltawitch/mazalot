@@ -1,32 +1,18 @@
 """The transits, eclipses and year CLIs' argument error paths: --days checks exit
 before any chart file or ephemeris access, so those need no fixtures — if the
 check ever moved below load_chart, these would fail with a chart error instead of
-SystemExit. The --tz/--date/--year wraps need a valid chart file, built here as
-made-up JSON (field shape of examples/chart.example.json)."""
-import json
+SystemExit. The --tz/--date/--year wraps need a valid chart file: conftest's
+made_up_chart (field shape of examples/chart.example.json)."""
 import sys
 
 import pytest
 
 import eclipses
 import engine as E
+import natal
 import transits
 import year
-from conftest import HAS_EPHE, require_ephe, requires_ephe
-
-
-def made_up_chart(tmp_path):
-    """A made-up chart file: the example chart's field shape, synthetic values."""
-    p = tmp_path / "made-up.json"
-    p.write_text(json.dumps({
-        "name": "Made-up chart (made-up data)",
-        "datetime_utc": "2000-01-01T12:00",
-        "lat": 51.4779,
-        "lon": 0.0,
-        "house_system": "P",
-        "tz": "UTC",
-    }))
-    return str(p)
+from conftest import HAS_EPHE, made_up_chart, require_ephe
 
 
 def test_cli_rejects_days_out_of_range(monkeypatch):
@@ -61,7 +47,8 @@ def test_bad_tz_exits_with_message(monkeypatch, tmp_path):
     chart = made_up_chart(tmp_path)
     for mod, argv in ((transits, ["transits", "--chart", chart, "--tz", "Not/AZone"]),
                       (eclipses, ["eclipses", "--chart", chart, "--tz", "Not/AZone"]),
-                      (year, ["year", "--chart", chart, "--tz", "Not/AZone"])):
+                      (year, ["year", "--chart", chart, "--tz", "Not/AZone"]),
+                      (natal, ["natal", "--chart", chart, "--tz", "Not/AZone"])):
         monkeypatch.delenv("MAZALOT_CHART", raising=False)
         monkeypatch.setattr(sys, "argv", argv)
         with pytest.raises(SystemExit) as e:
@@ -104,7 +91,6 @@ def test_bad_year_exits_with_message(monkeypatch, tmp_path):
         assert str(y) in str(e.value.code), y
 
 
-@requires_ephe
 def test_year_main_smoke(monkeypatch, tmp_path, capsys):
     if not HAS_EPHE:
         require_ephe()

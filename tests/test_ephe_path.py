@@ -14,6 +14,7 @@ import pytest
 import swisseph as swe
 
 import engine as E
+from conftest import made_up_chart
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VENV_PY = sys.executable  # the suite runs under the shared .venv
@@ -108,27 +109,13 @@ def test_natal_exits_cleanly_without_ephe(tmp_path):
     assert "./natal" in r.stderr
 
 
-def made_up_chart_file(tmp_path):
-    """A made-up chart file: the example chart's field shape, synthetic values."""
-    chart = tmp_path / "made-up.json"
-    chart.write_text(json.dumps({
-        "name": "Made-up chart (made-up data)",
-        "datetime_utc": "2000-01-01T12:00",
-        "lat": 51.4779,
-        "lon": 0.0,
-        "house_system": "P",
-        "tz": "UTC",
-    }))
-    return chart
-
-
 def test_natal_exits_cleanly_on_partial_ephe_set(tmp_path):
     """A partial set (seas present, sepl/semo missing) must fail the printers'
     gate with the missing-files message, not pass it and die mid-report."""
     partial = tmp_path / "partial-ephe"
     partial.mkdir()
     (partial / "seas_18.se1").write_bytes(b"made-up bytes; existence is all the gate reads")
-    chart = made_up_chart_file(tmp_path)
+    chart = made_up_chart(tmp_path)
     r = subprocess.run([VENV_PY, "natal.py", "--chart", str(chart)],
                        capture_output=True, text=True, env=_env(partial),
                        cwd=REPO, timeout=180)
