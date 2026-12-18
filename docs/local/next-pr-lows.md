@@ -7,43 +7,6 @@ history is in git.)
 
 ## Open
 
-- PR #39 round 1 (ephe tests): the scryr arm's verify step is never run — every ast1 test
-  stubs curl to exit 1, so the branch arm always wins and the scryr arm's sha256-verify +
-  mv never executes; reverting that arm to move unverified bytes leaves the tests green
-  (the round's mutation canary only reverted the branch arm). Add a case where the stub
-  curl writes bad bytes and exits 0 with the branch fetch failing; assert an existing
-  final file is untouched and no `*.tmp.*` file is left.
-- PR #39 round 1 (ephe tests): `_run_setup_ast1`'s git fixture can fail on the developer's
-  global git config — `commit.gpgsign=true` (or a signing `gpg.format`) makes the fixture
-  commit fail or prompt. Add `-c commit.gpgsign=false`; `GIT_CONFIG_GLOBAL=/dev/null` +
-  `GIT_CONFIG_NOSYSTEM=1` in the subprocess env also shield it from global hooks and
-  templates.
-- PR #39 round 1 (ephe tests): the parity test compares `ephe_url` and the five hashes
-  but not the hard-coded scryr ast1 URL (`https://ephe.scryr.io/ephe/ast1/se01181s.se1`)
-  that both scripts carry — a one-file move drifts with CI green, the exact failure mode
-  the test prevents; extract and assert equality.
-- PR #39 round 1 (cloud setup): with uv present but failing and no python3.11, the chain
-  exits `venv: FAILED (uv)` and never tries the plain-python3 fallback that uv-missing
-  gets. Deliberate or not, say which in a one-line comment so a later reader doesn't
-  treat it as an oversight.
-- PR #39 round 1 (ephe tests, nit): the venv stubs ignore their arguments — a broken
-  fallback (`python3.11 -m venv` without `--clear`, or the wrong target) still passes;
-  have the stubs echo `"$@"` and assert the command line.
-- PR #40 round 2 (conftest): `requires_ephe` is dead code — no test imports it anymore;
-  delete it or make it the single gate and drop the in-body
-  `if not HAS_EPHE: require_ephe()` pairs.
-- PR #40 round 2 (conftest): `require_ephe()` never checks `HAS_EPHE` — it always fails
-  or skips, only safe behind the caller's guard; move the check inside and call it bare.
-- PR #40 round 2 (engine/tests): `sefstars.txt` is not in `ephe_ready()` — with fixstars
-  missing, natal exits cleanly mid-report through the sky_data wrap; add it to the gate
-  (also lets test_smoke_swe fold onto the shared gate) or narrow the gate claim; no test
-  covers a missing `sefstars.txt`.
-- PR #40 round 2 (tests, nit): `fake_sky_data`'s 17 positional args and
-  `fake_natal_chart`'s index-11 insert depend on field order; keyword/named-field
-  construction breaks loudly on a reorder.
-- PR #40 round 2 (tests): test_smoke_swe.py:24 hard-codes the default ephe dir in its
-  reason text while the shared `EPHE_REASON` interpolates `E.EPHE_PATH` — wrong
-  directory named when `MAZALOT_EPHE_PATH` is set.
 - PR #42 round 1 (eclipses printer): `round(loc.alt_max)` is computed twice per branch and
   the result is formatted through `:.0f` — `round()` already returns an int, so binding
   `alt = round(loc.alt_max)` once per branch and printing `{alt}°` prints the same digits
@@ -91,6 +54,19 @@ history is in git.)
   the file's longest line by far; wrap it onto two lines above the "ingresses" entry.
 - PR #44 round 1 (mcp tests, optional): no eclipses far-edge test (start=9999-12-31 at
   midnight in Etc/GMT+12 should be ACCEPTED) — a cheap pin that eclipses kept hour 0.
+- PR #46 round 1 (conftest tests): test_conftest_gates.py pins three of the four gate states
+  but not strict + missing (HAS_EPHE=False, MAZALOT_EPHE_REQUIRED=1 → pytest.fail) — the
+  branch CI and the cloud suite depend on that one, and PR #46 rearranged it by adding the
+  early return; add the fourth test asserting pytest.fail.Exception with the reason and the
+  "forbids skipping" text.
+- PR #46 round 1 (smoke tests): test_smoke_reason_composes_shared_gate_text_and_ast1_extra is
+  circular — it compares EPHE_REASON with the same literal that builds SMOKE_EPHE_EXTRA — and
+  sits under the module's pytestmark skip, so it cannot run on exactly the machines the skip
+  reason matters for (no ephemeris files); assert EPHE_REASON.startswith(conftest.EPHE_REASON)
+  and that it contains ast1/se01181s.se1, and move it to a gate-free module or drop it.
+- PR #46 round 1 (ephe tests, optional nit): the curl stub depends on `base64 -d` (GNU
+  coreutils; macOS 13+, older BSD userlands use -D); writing the payload to a fixture file
+  the stub `cp`s to the -o target removes the dependency — matters only off Linux/distrobox.
 - TASK-15 worker round 1 (orrery): other click targets stay keyboard-unreachable because
   they are not rows — the Inspector element-card header `<div class="h click" data-key>`
   (orrery/build/src/ui.js:804) and the SVG wheel groups `g.pt[data-key]` (:297, :541),
@@ -155,4 +131,11 @@ its ingresses (movers() filters it); PR #43's three carried lows (the ingresses
 station split, the year --fast Moon flood, the sky_data Moshier routing) — shipped
 in PR #43, whose round-1 review's four remaining lows are the new Open lines above,
 and whose stale Open bullet for the PR #21 round-3 ChartError-path tests (already
-cited above as shipped in PRs #40/#41) is dropped here.)
+cited above as shipped in PRs #40/#41) is dropped here; PR #39 round 1's five
+ephe-test/setup lows and PR #40 round 2's five conftest/engine/tests lows (the
+scryr-arm verify coverage, the git-fixture shielding, the URL parity, the uv-chain
+comment, the stub args; requires_ephe deleted, require_ephe self-checking with bare
+callers, the sefstars gate with the smoke-gate fold, the fakes' named-field
+construction) — shipped in PR #46, whose round-1 review's three lows are the new
+Open lines above, and whose process low (tick the shipped TASK-18 rows) is resolved
+by the bookkeeping commit landing with this fold.)
