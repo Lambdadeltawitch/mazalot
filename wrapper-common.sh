@@ -1,23 +1,29 @@
 # Setup shared by the mazalot wrappers (transits, mcp-server): fetch the ephemeris files
 # and build the Python environment, repairing either when a piece goes missing. Sourced,
 # never run: a wrapper sets here, venv, ephe, uv and box first, then sources this file.
-# Every ephemeris file is verified by sha256, cached or fresh: an existing file is
-# verified; a failed verification or missing file is fetched once more and verified;
-# any failure after that deletes the bad bytes, prints why and exits 1 (this file is
-# sourced under the caller's set -euo pipefail — nothing dies silently). Each pin must
-# match the bytes its URL serves (cross-check against the GitHub blob sha); if upstream
-# re-exports a file, update the pin — a mismatch is a stale pin.
-ephe_url="https://raw.githubusercontent.com/aloistr/swisseph/master/ephe"
+# Every ephemeris file is verified by sha256, cached and freshly fetched alike, so a
+# truncated or corrupted download is rejected before use. One flow per file: an existing
+# file is verified; a failed verification or missing file is re-fetched once into a temp
+# file, verified, and moved into place atomically; any failure after that leaves the
+# final path untouched and fails the script (this file is sourced under the caller's
+# set -euo pipefail — nothing dies silently; ephe_get prints nothing to stdout on
+# success — ./mcp-server's client speaks protocol on stdout). A crashed run may leave a
+# .tmp.$$ file behind: inert litter the next run ignores. Each pin must match the bytes
+# its URL serves; the fetch URL pins an upstream commit, so upstream drift cannot break
+# fresh setups (a refresh bumps the commit and the hashes together in one change —
+# cross-check each new hash against the bytes the new commit serves; the GitHub blob sha
+# is the second channel).
+ephe_url="https://raw.githubusercontent.com/aloistr/swisseph/06678c788c5e944fae05c808113d55b88ece3733/ephe"
 # ephe_get <name> <sha> <url>: verify-or-refetch once; silent on success.
 ephe_get() {
   if [ -s "$ephe/$1" ] && echo "$2  $ephe/$1" | sha256sum -c - >/dev/null 2>&1; then
     return 0
   fi
-  rm -f "$ephe/$1"
-  if curl -fsSL -o "$ephe/$1" "$3" && echo "$2  $ephe/$1" | sha256sum -c - >/dev/null 2>&1; then
+  local tmp="$ephe/$1.tmp.$$"
+  if curl -fsSL -o "$tmp" "$3" && echo "$2  $tmp" | sha256sum -c - >/dev/null 2>&1 && mv -fT "$tmp" "$ephe/$1"; then
     return 0
   fi
-  rm -f "$ephe/$1"
+  rm -f "$tmp"
   echo "ephe: FAILED $1 (sha256 mismatch or fetch failed; if upstream re-exported the file, update the pinned hash)" >&2
   exit 1
 }

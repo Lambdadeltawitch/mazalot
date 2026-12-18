@@ -2,9 +2,10 @@ name: CI
 
 on:
   push:
-    # main only: PR branches run the suite via pull_request, so a push there
-    # used to trigger the same run twice (TASK-18).
-    branches: [ main ]
+    # main and contrib only: PR branches run the suite via pull_request, so a push
+    # there used to trigger the same run twice (TASK-18). contrib keeps direct-push
+    # coverage; PRs into it run the pull_request leg.
+    branches: [ main, contrib ]
   pull_request:
     branches: [ main, contrib ]
 
@@ -28,6 +29,14 @@ jobs:
 
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+    - name: Check the committed orrery page rebuilds byte-identical
+      run: |
+        node orrery/build/build.js
+        git diff --exit-code -- orrery/orrery.html || {
+          echo "::error::orrery/orrery.html is stale: a rebuild differs from the committed page. Run 'node orrery/build/build.js' locally and commit the result."
+          exit 1
+        }
 
     - name: Set up Python ${{ matrix.python-version }}
       uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
