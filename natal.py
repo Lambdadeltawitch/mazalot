@@ -52,7 +52,10 @@ def main():
     if not E.ephe_ready():
         sys.exit(f"Ephemeris files missing in {E.EPHE_PATH}: run the wrapper (./natal), it fetches them.")
 
-    nc = E.natal_chart(chart)
+    try:
+        nc = E.natal_chart(chart)
+    except E.ChartError as e:
+        sys.exit(str(e))
     ayan, cusps, pts, node = nc
     p = dict(pts)
     sid = nc.sid

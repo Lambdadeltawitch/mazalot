@@ -4,7 +4,6 @@ check ever moved below load_chart, these would fail with a chart error instead o
 SystemExit. The --tz/--date/--year wraps need a valid chart file, built here as
 made-up JSON (field shape of examples/chart.example.json)."""
 import json
-import os
 import sys
 
 import pytest
@@ -13,11 +12,7 @@ import eclipses
 import engine as E
 import transits
 import year
-
-HAS_EPHE = E.ephe_ready()
-
-EPHE_REASON = ("ephemeris files missing from ~/.local/share/swisseph (seas_18.se1): "
-               "run ./transits once, its first step fetches them")
+from conftest import HAS_EPHE, require_ephe, requires_ephe
 
 
 def made_up_chart(tmp_path):
@@ -109,11 +104,10 @@ def test_bad_year_exits_with_message(monkeypatch, tmp_path):
         assert str(y) in str(e.value.code), y
 
 
-@pytest.mark.skipif(not HAS_EPHE and os.environ.get("MAZALOT_EPHE_REQUIRED") != "1",
-                    reason=EPHE_REASON)
+@requires_ephe
 def test_year_main_smoke(monkeypatch, tmp_path, capsys):
     if not HAS_EPHE:
-        pytest.fail(EPHE_REASON + " MAZALOT_EPHE_REQUIRED=1 forbids skipping.")
+        require_ephe()
     chart = made_up_chart(tmp_path)
     monkeypatch.delenv("MAZALOT_CHART", raising=False)
     monkeypatch.setattr(sys, "argv", ["year", "--chart", chart, "--year", "2027",

@@ -16,10 +16,13 @@ from zoneinfo import ZoneInfo
 
 import swisseph as swe
 
-# The ephemeris files' directory; MAZALOT_EPHE_PATH moves it. Read once at import, so
-# set it in the environment before Python starts — changing it after engine is
-# imported does nothing (the path is already handed to Swiss Ephemeris below).
-EPHE_PATH = os.environ.get("MAZALOT_EPHE_PATH") or os.path.expanduser("~/.local/share/swisseph")
+# The ephemeris files' directory; MAZALOT_EPHE_PATH moves it (a leading ~ is
+# expanded). Read once at import, so set it in the environment before Python
+# starts — changing it after engine is imported does nothing (the path is already
+# handed to Swiss Ephemeris below).
+EPHE_PATH = os.path.expanduser(
+    os.environ.get("MAZALOT_EPHE_PATH") or "~/.local/share/swisseph"
+)
 swe.set_ephe_path(EPHE_PATH)
 # Every ayanamsa in mazalot is Lahiri, so the sidereal mode is set once here rather than
 # threaded through every call. Change it here if a chart ever needs another zodiac.
@@ -336,8 +339,11 @@ def with_tz(chart, tz) -> Chart:
 
 
 def ephe_ready() -> bool:
-    """True when the main ephemeris file is in place (the wrapper fetches them)."""
-    return os.path.exists(os.path.join(EPHE_PATH, "seas_18.se1"))
+    """True when the files natal_chart and the transits loop read are in place
+    (the wrapper fetches them; a partial set fails the printers' gates instead
+    of dying mid-report)."""
+    return all(os.path.exists(os.path.join(EPHE_PATH, f))
+               for f in ("seas_18.se1", "sepl_18.se1", "semo_18.se1"))
 
 
 # ---------------------------------------------------------------- time and angles

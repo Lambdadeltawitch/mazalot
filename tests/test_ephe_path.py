@@ -19,14 +19,20 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VENV_PY = sys.executable  # the suite runs under the shared .venv
 
 
-def run_py(code, eph_path):
-    """A venv subprocess with MAZALOT_EPHE_PATH set (an import-time read)."""
+def _env(eph_path):
+    """The subprocess env: the chart variable popped, MAZALOT_EPHE_PATH set (an
+    import-time read) and the repo importable."""
     env = dict(os.environ)
     env.pop("MAZALOT_CHART", None)
     env["MAZALOT_EPHE_PATH"] = str(eph_path)
     env["PYTHONPATH"] = REPO
+    return env
+
+
+def run_py(code, eph_path):
+    """A venv subprocess with MAZALOT_EPHE_PATH set (an import-time read)."""
     return subprocess.run([VENV_PY, "-c", code], capture_output=True, text=True,
-                          env=env, cwd=REPO, timeout=120)
+                          env=_env(eph_path), cwd=REPO, timeout=120)
 
 
 def empty_ephe(tmp_path):
@@ -91,10 +97,7 @@ def test_natal_exits_cleanly_without_ephe(tmp_path):
         "house_system": "P",
         "tz": "UTC",
     }))
-    env = dict(os.environ)
-    env.pop("MAZALOT_CHART", None)
-    env["MAZALOT_EPHE_PATH"] = str(empty)
-    env["PYTHONPATH"] = REPO
+    env = _env(empty)
     r = subprocess.run([VENV_PY, "natal.py", "--chart", str(chart)],
                        capture_output=True, text=True, env=env, cwd=REPO, timeout=180)
     # Red-first: the unguarded natal.py crashes with a bare traceback instead.
@@ -103,3 +106,48 @@ def test_natal_exits_cleanly_without_ephe(tmp_path):
     assert "Ephemeris files missing in" in r.stderr
     assert str(empty) in r.stderr
     assert "./natal" in r.stderr
+
+
+def made_up_chart_file(tmp_path):
+    """A made-up chart file: the example chart's field shape, synthetic values."""
+    chart = tmp_path / "made-up.json"
+    chart.write_text(json.dumps({
+        "name": "Made-up chart (made-up data)",
+        "datetime_utc": "2000-01-01T12:00",
+        "lat": 51.4779,
+        "lon": 0.0,
+        "house_system": "P",
+        "tz": "UTC",
+    }))
+    return chart
+
+
+def test_natal_exits_cleanly_on_partial_ephe_set(tmp_path):
+    """A partial set (seas present, sepl/semo missing) must fail the printers'
+    gate with the missing-files message, not pass it and die mid-report."""
+    partial = tmp_path / "partial-ephe"
+    partial.mkdir()
+    (partial / "seas_18.se1").write_bytes(b"made-up bytes; existence is all the gate reads")
+    chart = made_up_chart_file(tmp_path)
+    r = subprocess.run([VENV_PY, "natal.py", "--chart", str(chart)],
+                       capture_output=True, text=True, env=_env(partial),
+                       cwd=REPO, timeout=180)
+    # Red-first: base passes the seas-only gate and dies in a bare traceback.
+    assert "Traceback" not in r.stderr, r.stderr
+    assert r.returncode == 1
+    assert "Ephemeris files missing in" in r.stderr
+    assert str(partial) in r.stderr
+
+
+def test_ephe_path_env_tilde_expanded(tmp_path):
+    """A ~ in MAZALOT_EPHE_PATH expands against the subprocess's HOME."""
+    home = tmp_path / "home"
+    eph = home / "mazalot-test-eph"
+    eph.mkdir(parents=True)
+    env = _env("~/mazalot-test-eph")
+    env["HOME"] = str(home)
+    r = subprocess.run([VENV_PY, "-c", "import engine; print(engine.EPHE_PATH)"],
+                       capture_output=True, text=True, env=env, cwd=REPO, timeout=120)
+    assert r.returncode == 0, r.stderr
+    # Red-first: base prints the literal ~/ value.
+    assert r.stdout.strip() == str(eph)

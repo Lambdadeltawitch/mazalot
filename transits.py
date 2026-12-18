@@ -60,9 +60,12 @@ def main():
           f"{E.HOUSE_NAMES.get(chart.house_system, chart.house_system)})")
     print("\nPositions")
     angles = dict(natal)
-    for name, body in E.BODIES:
-        lon, speed = E.position(jd0, body)
-        print(f"  {name:13s} {E.fmt(lon)} {'R' if speed < 0 else ' '}    natal {E.fmt(angles[name])}")
+    try:
+        for name, body in E.BODIES:
+            lon, speed = E.position(jd0, body)
+            print(f"  {name:13s} {E.fmt(lon)} {'R' if speed < 0 else ' '}    natal {E.fmt(angles[name])}")
+    except E.ChartError as e:
+        sys.exit(str(e))
     print(f"  {'natal angles':13s} Asc {E.fmt(angles['Asc'])}, MC {E.fmt(angles['MC'])}")
 
     print(f"\nIn orb now (within {args.orb}°)")
