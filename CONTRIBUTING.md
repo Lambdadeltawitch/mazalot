@@ -16,7 +16,7 @@ removed.
 
 ## Licence
 
-Mazalot is free software under [AGPL-3.0-or-later](LICENSE). By opening a pull
+Mazalot is free software under [AGPL-3.0-only](LICENSE). By opening a pull
 request you license your contribution under the same licence. If you run a
 modified version as a network service, the AGPL's section 13 requires you to
 offer that version's source to the people using it.
@@ -38,10 +38,11 @@ project uses it under its AGPL option. Its terms are in
 
 ## Submitting a change
 
-1. Fork the repository and branch off `main`.
+1. Fork the repository and branch off `contrib`.
 2. Open your pull request **against the `contrib` branch** — the staging branch
    for external contributions — not against `main`. The maintainer reviews
-   pull requests there and merges `contrib` into `main` once it is ready.
+   pull requests there and lands `contrib` onto `main` (rebase merge, like
+   every branch) once it is ready.
 3. Leave your branch open to maintainer edits (on forks this is the default
    "allow edits by maintainers" setting), so small fixes can land without
    another round trip.
@@ -50,7 +51,8 @@ project uses it under its AGPL option. Its terms are in
 
 ## Development setup
 
-Requires Python 3.10 or newer.
+Requires Python 3.10 or 3.11 (3.12+ needs a C compiler to build pyswisseph
+from source).
 
 ```
 python -m venv .venv
@@ -58,10 +60,11 @@ python -m venv .venv
 .venv/bin/python -m pytest tests/ -q
 ```
 
-The smoke-test tier needs Swiss Ephemeris data files. The first run of
-`./transits` fetches them into `~/.local/share/swisseph`. Setting
-`MAZALOT_EPHE_REQUIRED=1` makes a missing-ephemeris skip fail instead of pass —
-this is how CI runs the suite.
+The smoke-test tier needs Swiss Ephemeris data files. `bash
+.claude/cloud/setup.sh` fetches them into `~/.local/share/swisseph`. (The
+`./transits`-style wrappers assume a `tools` distrobox — see README if your
+setup differs.) Setting `MAZALOT_EPHE_REQUIRED=1` makes a missing-ephemeris
+skip fail instead of pass — this is how CI runs the suite.
 
 ## Reporting bugs
 
