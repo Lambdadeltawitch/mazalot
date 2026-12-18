@@ -54,6 +54,14 @@ history is in git.)
   null"); base JSON-RPC allows null. Name MCP in handle()'s docstring
   (mcp_server.py:504-508) and test_invalid_id_is_invalid_request's (:281) so a later
   reader doesn't "fix" the null case back in.
+- TASK-15 worker round 1 (orrery): other click targets stay keyboard-unreachable because
+  they are not rows — the Inspector element-card header `<div class="h click" data-key>`
+  (orrery/build/src/ui.js ~805) and the SVG wheel groups `g.pt[data-key]` /
+  `g.hn[data-house]` (~479, ~524); the keydown bridge would serve the div once it has a
+  tabindex; the SVG groups need their own pattern.
+- TASK-15 worker round 1 (repo): licence label inconsistency — package.json says
+  `AGPL-3.0-only`, the orrery page footer and orrery/README say `AGPL-3.0`; align the
+  forms (SPDX expression vs bare name) before the repo goes public.
 
 (Folded from this list: PR #15's scan_events dedupe key, docstring touch caveat and the
 polar-houses value pin — shipped in the TASK-10 PR; PR #20 round 2's eclipses-CLI wraps —
