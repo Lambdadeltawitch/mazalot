@@ -4,7 +4,7 @@ title: Engine domain error type
 status: Done
 assignee: []
 created_date: '2026-12-17T17:03:00Z'
-updated_date: '2026-12-17T18:27:18Z'
+updated_date: '2026-12-18T22:10:05Z'
 labels:
   - engine
   - mcp
@@ -21,11 +21,11 @@ Give engine calculations a domain error type so callers can distinguish bad char
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 engine.py defines ChartError(ValueError); everything the construction seam raises (chart_from_args/load_chart/with_tz) is a ChartError, so existing except-ValueError callers keep working
-- [ ] #2 every swisseph call in the engine's public calculations (position, natal_points, natal_chart, hora, sky_data, birth_sensitivity) wraps swe.Error into a ChartError naming the failing call, via one shared helper
-- [ ] #3 a polar chart (lat 80, Placidus, made-up data) produces a user-facing ChartError instead of a raw swisseph.Error traceback (the TASK-16 probe case)
-- [ ] #4 printers need no change: transits.py/natal.py already catch ValueError at their entry
-- [ ] #5 tests pin the wrapping per call site class (houses, calc/rise_trans, fixstar) with made-up data only
+- [x] #1 engine.py defines ChartError(ValueError); everything the construction seam raises (chart_from_args/load_chart/with_tz) is a ChartError, so existing except-ValueError callers keep working (PR #12; ChartError(ValueError) at engine.py:32 on main)
+- [x] #2 every swisseph call in the engine's public calculations (position, natal_points, natal_chart, hora, sky_data, birth_sensitivity) wraps swe.Error into a ChartError naming the failing call, via one shared helper (PR #12; the shared wrap at engine.py:51)
+- [x] #3 a polar chart (lat 80, Placidus, made-up data) produces a user-facing ChartError instead of a raw swisseph.Error traceback (the TASK-16 probe case) (PR #12's wrap; the seam-rejection refinement in PR #16)
+- [x] #4 printers need no change: transits.py/natal.py already catch ValueError at their entry (PR #12; later PRs #40/#41 extended the wraps without changing this contract)
+- [x] #5 tests pin the wrapping per call site class (houses, calc/rise_trans, fixstar) with made-up data only (PR #12; suite green on main)
 <!-- AC:END -->
 
 ## Implementation Notes

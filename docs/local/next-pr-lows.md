@@ -67,28 +67,6 @@ history is in git.)
 - PR #46 round 1 (ephe tests, optional nit): the curl stub depends on `base64 -d` (GNU
   coreutils; macOS 13+, older BSD userlands use -D); writing the payload to a fixture file
   the stub `cp`s to the -o target removes the dependency — matters only off Linux/distrobox.
-- TASK-15 worker round 1 (orrery): other click targets stay keyboard-unreachable because
-  they are not rows — the Inspector element-card header `<div class="h click" data-key>`
-  (orrery/build/src/ui.js:804) and the SVG wheel groups `g.pt[data-key]` (:297, :541),
-  `g.hn[data-house]` (:479) and `polygon.hn[data-house]` (:524); the keydown bridge would
-  serve the div once it has a tabindex; the SVG groups need their own pattern.
-- PR #29 round 1 (orrery a11y): focusable rows read as plain table rows to screen readers —
-  no role or name says "activatable", and `role="button"` on a `tr` would break table
-  semantics; options are a real `<button>` in the first cell or an `aria-describedby` hint
-  ("Enter opens details") (orrery/build/src/ui.js:634,665,671,678,679).
-- PR #29 round 1 (orrery): no `if (ev.repeat) return;` in the row keydown bridge
-  (orrery/build/src/ui.js:990) — holding Enter activates the row, focus lands on the
-  card's Back button, the next auto-repeat targets that button and fires it, bouncing back
-  to the list. Sweep: `git grep -n "addEventListener('keydown'" orrery/build/src/ui.js` →
-  3 sites, 1 defective (the Escape handler :1056 is idempotent under repeat; the search
-  handler :1257 closes its list on first Enter and its arrow repeats are wanted).
-- PR #29 round 1 (orrery a11y): ~30 Tab stops on the aspects tab; a roving tabindex with
-  arrow-key navigation inside each row table would keep Tab moving between regions.
-- PR #29 round 1 (orrery checks): the pre-public guarantees (no external `<link href>` /
-  `<script src>` in the page, `tabindex` on every `class="click"` row, repo URL present)
-  live only in scratch gates — extend `orrery/check/` (which already holds the
-  ephemeris-comparison scripts) with a small static check script so a regression (font
-  link returns, an untabbed row added) goes red.
 
 (Folded from this list: PR #15's scan_events dedupe key, docstring touch caveat and the
 polar-houses value pin — shipped in the TASK-10 PR; PR #20 round 2's eclipses-CLI wraps —
@@ -138,4 +116,10 @@ comment, the stub args; requires_ephe deleted, require_ephe self-checking with b
 callers, the sefstars gate with the smoke-gate fold, the fakes' named-field
 construction) — shipped in PR #46, whose round-1 review's three lows are the new
 Open lines above, and whose process low (tick the shipped TASK-18 rows) is resolved
-by the bookkeeping commit landing with this fold.)
+by the bookkeeping commit landing with this fold; TASK-15 worker round 1's non-row
+keyboard-target low and PR #29 round 1's four orrery lows (the row semantics hint,
+the ev.repeat guard with its sweep, the roving tabindex, the static check script)
+— shipped in PR #45, whose round-2 review's four new lows (the SVG focus ring,
+the hint's missing Space, the kb-hint browse-mode reading, Home/End) plus its two
+re-raised round-1 items (runtime bridge test coverage, wheel tab-stop grouping)
+ride backlog TASK-19, deferred there with its promotion trigger.)
