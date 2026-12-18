@@ -4,7 +4,7 @@ title: 'Review leftovers: CI, cloud setup and two engine messages'
 status: In Progress
 assignee: []
 created_date: '2026-12-17T20:11:00Z'
-updated_date: '2026-12-18T17:54:00Z'
+updated_date: '2026-12-18T18:18:00Z'
 labels:
   - review-lows
 dependencies: []
@@ -81,4 +81,5 @@ How to use it: a PR that touches one of these areas can take any of its lines. T
 - [ ] ephe tests: the parity test compares ephe_url and the five hashes but not the hard-coded scryr ast1 URL (https://ephe.scryr.io/ephe/ast1/se01181s.se1) that both scripts carry — a one-file move drifts with CI green, the exact failure mode the test prevents; extract and assert equality (PR #39 round 1).
 - [ ] cloud setup: with uv present but failing and no python3.11, the chain exits venv: FAILED (uv) and never tries the plain-python3 fallback that uv-missing gets — deliberate or not, say which in a one-line comment so a later reader doesn't treat it as an oversight (PR #39 round 1).
 - [ ] ephe tests: the venv stubs ignore their arguments — a broken fallback (python3.11 -m venv without --clear, or the wrong target) still passes; have the stubs echo "$@" and assert -m venv --clear .venv (PR #39 round 1).
+- [ ] mcp tests: test_stderr_never_carries_arguments false-fails when MAZALOT_EPHE_PATH points at a path containing any asserted-absent substring — the ephe-missing start log carries EPHE_PATH by design (mcp_server.py:539) and a probe path whose UUID contained "999" tripped it; the value-free property itself holds (runtime-probed: no argument values in stderr, the -32602 message is value-free, and a UUID-free ephe path passes the test) — tighten the assertion to argument-value shapes or scope it to the response (found in PR #40's driver probes; rides the mcp PR).
 <!-- SECTION:DESCRIPTION:END -->
