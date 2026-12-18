@@ -10,7 +10,9 @@ the environment variable MAZALOT_CHART to its path.
 Prints, for one calendar year: every exact transit hit and station, every sidereal
 sign entry of the tracked bodies (retrograde re-entries included), and every eclipse
 with what is observable from the chart's place. Full eclipse contact tables: ./eclipses.
-Sun, Moon, Mercury and Venus are left out unless --fast is given.
+Sun, Moon, Mercury and Venus are left out unless --fast is given. The Moon is the one
+exception to the Ingresses promise even under --fast: its sidereal sign changes every
+~2.5 days, and ~160 rows would bury the rest of the list.
 """
 import argparse
 import sys
@@ -82,7 +84,9 @@ def main():
     ap.add_argument("--chart", help="natal chart JSON file (default: $MAZALOT_CHART)")
     ap.add_argument("--year", type=int, help="calendar year to report (default: the current year, on the chart's clock)")
     ap.add_argument("--tz", help="IANA zone for displayed times (default: the chart's tz, else UTC)")
-    ap.add_argument("--fast", action="store_true", help="include Sun, Moon, Mercury, Venus transits")
+    ap.add_argument("--fast", action="store_true",
+                    help="include Sun, Moon, Mercury, Venus transits (the Transits "
+                         "section only — the Moon stays out of Ingresses)")
     args = ap.parse_args()
     try:
         chart = E.load_chart(args.chart)
@@ -104,11 +108,14 @@ def main():
         sys.exit(f"Ephemeris files missing in {E.EPHE_PATH}: run the wrapper (./year), it fetches them.")
 
     moving = E.movers(args.fast)
+    # The Moon only reaches `moving` under --fast, and a sidereal sign change every
+    # ~2.5 days buries the Ingresses list — leave `moving` itself untouched for scan_events.
+    ing_moving = [(n, b) for n, b in moving if n != "Moon"]
 
     try:
         natal = E.natal_points(chart)
         transits = E.scan_events(jd0, moving, natal, days)
-        ings = E.ingresses(jd0, moving, days)
+        ings = E.ingresses(jd0, ing_moving, days)
         evs = E.eclipses(jd0, days, geo=chart.geo)
     except E.ChartError as e:
         sys.exit(str(e))

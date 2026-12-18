@@ -103,3 +103,29 @@ def test_year_main_smoke(monkeypatch, tmp_path, capsys):
     assert "Year events for 2027 (2027-01-01 to 2028-01-01)" in out
     for title in ("Transits", "Ingresses", "Eclipses"):
         assert f"\n{title}\n" in out, title
+
+
+def test_year_fast_ingresses_exclude_moon(monkeypatch, tmp_path, capsys):
+    """Under --fast the Moon joins the Transits section but stays out of Ingresses:
+    a sidereal sign change every ~2.5 days would bury the rest of the list. Positive
+    control first: the Moon really is in movers(True), so the filter has something
+    to remove."""
+    assert "Moon" in [n for n, b in E.movers(True)]
+    chart = made_up_chart(tmp_path)
+    monkeypatch.delenv("MAZALOT_CHART", raising=False)
+    monkeypatch.setattr(sys, "argv", ["year", "--chart", chart, "--year", "2027", "--fast"])
+    monkeypatch.setattr(E, "ephe_ready", lambda: True)
+    monkeypatch.setattr(E, "natal_points", lambda chart: [])
+    monkeypatch.setattr(E, "scan_events", lambda *args, **kwargs: [])
+    monkeypatch.setattr(E, "eclipses", lambda *args, **kwargs: [])
+    seen = []
+
+    def fake_ingresses(jd0, moving, days):
+        seen.append(list(moving))
+        return []
+    monkeypatch.setattr(E, "ingresses", fake_ingresses)
+    year.main()
+    assert seen, "ingresses was never called"
+    assert "Moon" not in [n for n, b in seen[0]]
+    out = capsys.readouterr().out
+    assert "\nIngresses\n  nothing" in out

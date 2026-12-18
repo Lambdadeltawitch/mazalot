@@ -562,20 +562,24 @@ def check_scan_window(days):
 def scan_events(jd0, moving, natal, days, step=0.25) -> list:
     """Exact hits and stations in the `days` after Julian day `jd0`.
 
-    Walks forward in `step`-day increments and bisects each crossing — the resolution the
-    CLI has always used. The walk covers `int(days / step)` full steps: a window `step`
-    does not divide exactly (in floating point — 0.1 into 0.3 truncates to 2) ends
-    early, and the guards compare exactly too, so a step an ulp over `days` is refused.
-    The CLI's integer days over 0.25-day steps always divide. A step that contains a
-    station is split at the station time
-    before the aspect scan: the approach and the retreat can each cross an aspect angle
-    while the step's endpoints sit on the same side, which the endpoint test alone would
-    miss. A touch exactly at the station turns into a shared boundary zero — but only
-    when the station's distance to the angle is exactly 0.0 in floating point; a station
-    an ulp off the angle reports no exact there. The station time itself is known only to
-    bisect's precision, so a crossing inside that gap of the station may land in the
-    neighbouring half — inside the dedupe window, so no output changes. Assumes at most
-    one station per step. Ordered by body, then time; sort by jd for display.
+    Walks forward in `step`-day increments and bisects each crossing — the resolution
+    the CLI has always used. The walk covers `int(days / step)` full steps: a window
+    `step` does not divide exactly (in floating point — 0.1 into 0.3 truncates to 2)
+    ends early, and the guards compare exactly too, so a step an ulp over `days` is
+    refused. The CLI's integer days over 0.25-day steps always divide.
+
+    A step that contains a station is split at the station time before the aspect
+    scan: the approach and the retreat can each cross an aspect angle while the
+    step's endpoints sit on the same side, which the endpoint test alone would miss.
+    Assumes at most one station per step.
+
+    A touch exactly at the station turns into a shared boundary zero — but only when
+    the station's distance to the angle is exactly 0.0 in floating point; a station
+    an ulp off the angle reports no exact there. The station time itself is known
+    only to bisect's precision, so a crossing inside that gap of the station may
+    land in the neighbouring half — inside the dedupe window, so no output changes.
+
+    Ordered by body, then time; sort by jd for display.
     """
     check_scan_window(days)
     if not step > 0:
@@ -622,19 +626,29 @@ def scan_events(jd0, moving, natal, days, step=0.25) -> list:
     return events
 
 
+def _sid_speed(jd, body):
+    """(Sidereal longitude, speed) of `body` at Julian day jd: position() plus the
+    same ayanamsa frame math _sid applies — the engine-wide frame (position minus
+    the Lahiri ayanamsa), the one the printers convert with."""
+    lon, speed = position(jd, body)
+    return norm360((lon - ayanamsa(jd)) % 360), speed
+
+
 def _sid(jd, body):
     """Sidereal longitude of `body` at Julian day jd: the engine-wide frame
     (position minus the Lahiri ayanamsa), the one the printers convert with."""
-    return norm360((position(jd, body)[0] - ayanamsa(jd)) % 360)
+    return _sid_speed(jd, body)[0]
 
 
 def ingresses(jd0, moving, days) -> list:
     """Sidereal sign ingresses of `moving` in the `days` after Julian day `jd0`.
 
-    Walks each body one INGRESS_WALK_STEP at a time and bisects every boundary the
-    step's endpoints straddle. The step is fixed, not a parameter — see the
-    INGRESS_WALK_STEP comment for the measured rationale and the near-station
-    single-step limit; the one-line consequence: no step knob is offered, and a
+    Walks each body one INGRESS_WALK_STEP at a time, splits each step at a speed
+    flip the way scan_events splits a station step (a body can cross a boundary
+    and return inside one step), and bisects every boundary a sub-window's
+    endpoints straddle. The step is fixed, not a parameter — see the
+    INGRESS_WALK_STEP comment for the measured rationale, the station split and
+    what remains; the one-line consequence: no step knob is offered, and a
     supplied step could skip or double-cross a boundary silently. The frame is the
     engine-wide sidereal one, position() minus ayanamsa() (Lahiri),
     deliberately not FLG_SIDEREAL, which differs by 2.9-3.7e-3 degrees in 2027
@@ -657,28 +671,48 @@ def ingresses(jd0, moving, days) -> list:
     check_scan_window(days)
     events = []
     n = int(days / INGRESS_WALK_STEP)
+
+    def crossing(name, body, fa, fb, lo, hi):
+        # One window's boundary test — the fa/fb shape: adjacency check, forward or
+        # backward target, bisect on the signed sidereal distance, a retro flag
+        # derived from the walked direction, never from the speed.
+        if fa == fb:
+            return
+        if fb == (fa + 1) % 12:          # forward crossing
+            target = 30.0 * (fa + 1)
+        elif fb == (fa - 1) % 12:        # backward crossing
+            target = 30.0 * fa
+        else:
+            raise ChartError(f"{name} moved from sign {fa} to sign {fb} inside one "
+                             f"{INGRESS_WALK_STEP}-day ingresses step; the walk would "
+                             f"misreport it — INGRESS_WALK_STEP needs re-measuring.")
+        t = bisect(lambda x: diff(_sid(x, body), target % 360.0), lo, hi)
+        events.append(Ingress(jd=t, body=name, retro=fb == (fa - 1) % 12,
+                              from_sign=fa, to_sign=fb))
+
     for name, body in moving:
         # The % 12 guards are belt-and-braces: redundant with the producer normalization
-        # (_sid's norm360 keeps 360.0 out), kept for the walk's samples.
-        fa = int(_sid(jd0, body) // 30) % 12
+        # (_sid_speed's norm360 keeps 360.0 out), kept for the walk's samples.
+        fa_sid, prev_speed = _sid_speed(jd0, body)
+        fa = int(fa_sid // 30) % 12
         for i in range(1, n + 1):
             jd = jd0 + i * INGRESS_WALK_STEP
-            fb = int(_sid(jd, body) // 30) % 12
-            if fb == fa:
+            fb_sid, speed = _sid_speed(jd, body)
+            fb = int(fb_sid // 30) % 12
+            split = ((speed > 0) != (prev_speed > 0)
+                     and name not in (NODE_NAME, "Lilith(mean)"))
+            if fb == fa and not split:
+                prev_speed = speed
                 continue
-            if fb == (fa + 1) % 12:          # forward crossing
-                target = 30.0 * (fa + 1)
-            elif fb == (fa - 1) % 12:        # backward crossing
-                target = 30.0 * fa
+            if split:
+                t = bisect(lambda x: position(x, body)[1], jd - INGRESS_WALK_STEP, jd)
+                fs = int(_sid_speed(t, body)[0] // 30) % 12
+                crossing(name, body, fa, fs, jd - INGRESS_WALK_STEP, t)
+                crossing(name, body, fs, fb, t, jd)
             else:
-                raise ChartError(f"{name} moved from sign {fa} to sign {fb} inside one "
-                                 f"{INGRESS_WALK_STEP}-day ingresses step; the walk would "
-                                 f"misreport it — INGRESS_WALK_STEP needs re-measuring.")
-            t = bisect(lambda x: diff(_sid(x, body), target % 360.0),
-                       jd - INGRESS_WALK_STEP, jd)
-            events.append(Ingress(jd=t, body=name, retro=fb == (fa - 1) % 12,
-                                  from_sign=fa, to_sign=fb))
+                crossing(name, body, fa, fb, jd - INGRESS_WALK_STEP, jd)
             fa = fb
+            prev_speed = speed
     return events
 
 
@@ -695,10 +729,15 @@ ECLIPSE_WALK_STEP = 1.0
 # deg/day over a full-2027 walk (measured) and signs are 30 degrees wide, so a
 # 1-day step cannot skip or double-cross a boundary; a caller-supplied step would
 # silently break that guarantee, so none is offered (ingresses() still raises if a
-# future motion change ever breaks it). The honest limit: a body that stations
-# within one step's motion of a boundary can cross and return inside a single
-# step — both endpoints then sit back on the same side and the brief incursion
-# goes unreported; the loud ChartError covers only multi-sign jumps.
+# future motion change ever breaks it). A step whose endpoints' speeds flip sign
+# is split at the station time the way scan_events splits a station step, so a
+# body that crosses a boundary and returns inside one step reports both crossings.
+# What remains: the walk assumes at most one station per step (same as
+# scan_events), and a touch whose penetration sits inside bisect's precision of
+# the station time reports no ingress — the station time itself is known only to
+# bisect's precision, so an incursion entirely inside that gap leaves both
+# sub-windows' endpoints on the same sign; the loud ChartError covers only
+# multi-sign jumps.
 INGRESS_WALK_STEP = 1.0
 
 
@@ -1203,7 +1242,7 @@ def sky_data(chart) -> SkyData:
                                       "Algol", jd + m / 1440, 0)[0], jd + m / 1440))
     phase = (jd - ALGOL_EPOCH) % ALGOL_PERIOD
     from_min = min(phase, ALGOL_PERIOD - phase)
-    trop = {n: _swe("Computing a planet position", swe.calc_ut, jd, b)[0] for n, b in POINTS[:10]}
+    trop = {n: _position_full(jd, b) for n, b in POINTS[:10]}
     near, sep = min(((n, abs((xx[0] - star[0] + 180) % 360 - 180)) for n, xx in trop.items()),
                     key=lambda t: t[1])
     day, hour, note = _rulers(chart, chart.birth_ut)   # note set only when hora failed non-circumpolarly
@@ -1213,13 +1252,12 @@ def sky_data(chart) -> SkyData:
     elong = (venus[0] - sun[0] + 180) % 360 - 180
 
     def venus_sun(t):
-        return (_swe("Computing a planet position", swe.calc_ut, t, swe.VENUS)[0][0]
-                - _swe("Computing a planet position", swe.calc_ut, t, swe.SUN)[0][0])
+        return _position_full(t, swe.VENUS)[0][0] - _position_full(t, swe.SUN)[0][0]
 
     t = jd
     while ((venus_sun(t) + 180) % 360 - 180) * elong > 0:
         t -= 1
-    superior = _swe("Computing a planet position", swe.calc_ut, t, swe.VENUS)[0][2] > 1
+    superior = _position_full(t, swe.VENUS)[0][2] > 1
     up = sorted(((n, alt(xx)) for n, xx in trop.items() if alt(xx) > 0), key=lambda t: -t[1])
     return SkyData(star[0], alt(star), peak / 60, near, sep, phase, ALGOL_PERIOD, from_min > 0.25,
                    day, hour, civil, elong, superior, t, jd - t, up, note)
