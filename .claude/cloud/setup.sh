@@ -25,15 +25,24 @@ echo "uv: $(command -v uv || echo MISSING)"
 echo "curl: $(command -v curl || echo MISSING)"
 
 echo "== venv"
-if [ -x .venv/bin/python ]; then
+# The venv uses python 3.11 on purpose: pyswisseph publishes prebuilt wheels only
+# for CPython <= 3.11, so 3.11 installs without a compiler (see requirements-dev.txt).
+# Reuse accepts <= 3.11 (the CI matrix legs build 3.10 venvs first); anything newer
+# or an unprobeable interpreter is rebuilt through the same create chain below
+# (--clear wipes the stale venv without a bare rm of repo paths).
+if [ -x .venv/bin/python ] && \
+    .venv/bin/python -c 'import sys; sys.exit(0 if sys.version_info[:2] <= (3, 11) else 1)' 2>/dev/null; then
   echo "venv exists; reusing"
 elif command -v uv >/dev/null 2>&1; then
-  uv venv --managed-python --python 3.11 --seed .venv || { echo "venv: FAILED (uv)"; exit 1; }
+  [ -x .venv/bin/python ] && echo "venv: rebuilding; the existing interpreter is $(.venv/bin/python --version 2>&1 || echo broken), need <= 3.11"
+  uv venv --managed-python --python 3.11 --seed --clear .venv || { echo "venv: FAILED (uv)"; exit 1; }
 elif command -v python3.11 >/dev/null 2>&1; then
-  python3.11 -m venv .venv || { echo "venv: FAILED (python3.11 -m venv)"; exit 1; }
+  [ -x .venv/bin/python ] && echo "venv: rebuilding; the existing interpreter is $(.venv/bin/python --version 2>&1 || echo broken), need <= 3.11"
+  python3.11 -m venv --clear .venv || { echo "venv: FAILED (python3.11 -m venv)"; exit 1; }
 else
   echo "venv: python3.11 not found, falling back to $(python3 --version 2>&1); pyswisseph will build from source and needs a C compiler"
-  python3 -m venv .venv || { echo "venv: FAILED (python3 -m venv)"; exit 1; }
+  [ -x .venv/bin/python ] && echo "venv: rebuilding; the existing interpreter is $(.venv/bin/python --version 2>&1 || echo broken), need <= 3.11"
+  python3 -m venv --clear .venv || { echo "venv: FAILED (python3 -m venv)"; exit 1; }
 fi
 # uv-created venvs carry no pip; drive installs through uv when it exists (as the
 # ./transits wrapper does), plain pip otherwise (python3 -m venv always seeds it).
@@ -50,44 +59,62 @@ echo "== ephemeris"
 ephe="$HOME/.local/share/swisseph"
 mkdir -p "$ephe"
 rc=0
+# Every ephemeris file is verified by sha256 — cached and freshly fetched alike — so a
+# truncated download can never pass again. One flow per file: an existing file is
+# verified; a failed verification or a missing file is re-fetched once and verified
+# again; any failure after that deletes the bad bytes and fails the script.
+# Each hash must match the bytes the fetch URL serves (cross-check a pin against
+# the GitHub blob sha). If upstream re-exports a file, update the pin —
+# a mismatch is a stale pin, not a code bug.
+ephe_url="https://raw.githubusercontent.com/aloistr/swisseph/master/ephe"
 for f in sepl_18.se1 semo_18.se1 seas_18.se1 sefstars.txt; do
-  if [ -s "$ephe/$f" ]; then
+  case "$f" in
+    sepl_18.se1)  sha=9f057b316b1890a7f9340d0bf92db96edbab4939dbcc54762b62f6a70a059eb0 ;;
+    semo_18.se1)  sha=1ca07bd67c24374d77226180c20a4f9996cba013697894810518e7eb582ca4f7 ;;
+    seas_18.se1)  sha=911a60ed2d706049dab426c03ebc58978fbef20ffd22f9ad957daa2a721e7d89 ;;
+    sefstars.txt) sha=a9e3fbc1ac121f36458e2829848b41913d5d13b90c2b8c905bfb3811cea55599 ;;
+  esac
+  if [ -s "$ephe/$f" ] && echo "$sha  $ephe/$f" | sha256sum -c - >/dev/null 2>&1; then
     echo "ephe: ok (existing $f)"
-  elif command -v curl >/dev/null 2>&1 && curl -fsSL -o "$ephe/$f" \
-      "https://raw.githubusercontent.com/aloistr/swisseph/master/ephe/$f" && [ -s "$ephe/$f" ]; then
-    echo "ephe: fetched $f"
   else
-    echo "ephe: FAILED $f (curl missing or download failed)"
-    rc=1
+    rm -f "$ephe/$f"
+    if command -v curl >/dev/null 2>&1 && curl -fsSL -o "$ephe/$f" "$ephe_url/$f" \
+        && echo "$sha  $ephe/$f" | sha256sum -c - >/dev/null 2>&1; then
+      echo "ephe: fetched $f (sha256 ok)"
+    else
+      rm -f "$ephe/$f"
+      echo "ephe: FAILED $f (sha256 mismatch or fetch failed; if upstream re-exported the file, update the pinned hash)"
+      rc=1
+    fi
   fi
 done
 # Asteroid 1181 (Lilith) is in engine.POINTS, so natal_chart needs it; aloistr's
 # GitHub does not carry the ast1 files, and ephe.scryr.io (engine.py's named source)
 # 403s datacenter IPs. First choice is this repo's own ephe-ast1 branch (the VM's
-# clone is already authenticated); scryr is the fallback for machines it serves.
-# Either way the downloaded bytes must match the hash recorded on that branch.
+# clone is already authenticated; the branch-first choice is load-bearing); scryr is
+# the fallback for machines it serves. Either way the bytes must match the pinned hash.
 ast1="$ephe/ast1/se01181s.se1"
 ast1_sha=cbc77938627e92358320f4fb3cd260f9d08585e41a559ce490a6f9d10f034dd6
 mkdir -p "$ephe/ast1"
-if [ -s "$ast1" ]; then
+ast1_fetch() {
+  if git fetch --depth 1 origin ephe-ast1 >/dev/null 2>&1 && git show FETCH_HEAD:se01181s.se1 > "$ast1"; then
+    ast1_src="from origin branch ephe-ast1"; return 0
+  fi
+  if command -v curl >/dev/null 2>&1 && curl -fsSL -o "$ast1" "https://ephe.scryr.io/ephe/ast1/se01181s.se1"; then
+    ast1_src="from ephe.scryr.io"; return 0
+  fi
+  return 1
+}
+if [ -s "$ast1" ] && echo "$ast1_sha  $ast1" | sha256sum -c - >/dev/null 2>&1; then
   echo "ephe: ok (existing ast1/se01181s.se1)"
 else
-  got=""
-  if git fetch --depth 1 origin ephe-ast1 >/dev/null 2>&1 && git show FETCH_HEAD:se01181s.se1 > "$ast1"; then
-    got="from origin branch ephe-ast1"
-  elif command -v curl >/dev/null 2>&1 && curl -fsSL -o "$ast1" \
-      "https://ephe.scryr.io/ephe/ast1/se01181s.se1"; then
-    got="from ephe.scryr.io"
-  fi
-  if [ -n "$got" ]; then
-    if echo "$ast1_sha  $ast1" | sha256sum -c - >/dev/null 2>&1; then
-      echo "ephe: fetched ast1/se01181s.se1 $got (sha256 ok)"
-    else
-      echo "ephe: FAILED ast1/se01181s.se1 (sha256 mismatch)"
-      rc=1
-    fi
+  rm -f "$ast1"
+  ast1_src=""
+  if ast1_fetch && echo "$ast1_sha  $ast1" | sha256sum -c - >/dev/null 2>&1; then
+    echo "ephe: fetched ast1/se01181s.se1 $ast1_src (sha256 ok)"
   else
-    echo "ephe: FAILED ast1/se01181s.se1 (origin fetch and scryr both unreachable)"
+    rm -f "$ast1"
+    echo "ephe: FAILED ast1/se01181s.se1 (sha256 mismatch or fetch failed; if upstream changed the file, update the pinned hash)"
     rc=1
   fi
 fi
