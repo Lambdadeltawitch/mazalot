@@ -44,17 +44,11 @@ history is in git.)
 - PR #24 round 1 (tests): the "skip unless strict, then fail in-body" pair
   (requires_ephe + the pytest.fail guard) repeats across test files; a shared
   conftest.py marker/helper would put it in one place.
-- PR #26 round 1 (engine): the 360→0 normalization now lives in four copies in two styles
-  (NatalChart.sid walrus, `_sid` two-line, one-line `if`s in year/eclipses); pull into one
-  `norm360` engine helper (drops the E701s, covers the printer sites via the engine pin),
-  note the ingresses `% 12` guards as redundant belt-and-braces, reword the karakamsa
-  fixture comment to stand without PR #25's history. Vehicle: TASK-5's engine PR.
-- PR #25 round 1 (engine): karakamsa_cotenants' `"true"` substring filter could be an
-  explicit `{"N.Node (true)", "Lilith (true)"}` set — a future point whose name merely
-  contains "true" would be dropped silently today.
 
 (Folded from this list: PR #15's scan_events dedupe key, docstring touch caveat and the
 polar-houses value pin — shipped in the TASK-10 PR; PR #20 round 2's eclipses-CLI wraps —
 shipped in PR #21, all four CLIs parse arguments before the ephemeris gate; PR #21 round
 3's fmt aliases and the `_sid` 360.0 fix — shipped in PRs #25/#26 (TASK-14), the
-natal.py:24 fmt dedupe declined there (roundings differ by design).)
+natal.py:24 fmt dedupe declined there (roundings differ by design); PR #26 round 1's
+norm360 consolidation (with the `% 12` note and fixture-comment reword) and PR #25
+round 1's karakamsa explicit set — shipped in PR #27 (TASK-5).)

@@ -4,7 +4,7 @@ title: 'Review leftovers: CI, cloud setup and two engine messages'
 status: In Progress
 assignee: []
 created_date: '2026-12-17T20:11:00Z'
-updated_date: '2026-12-18T01:06:00Z'
+updated_date: '2026-12-18T02:21:02Z'
 labels:
   - review-lows
 dependencies: []
@@ -47,6 +47,6 @@ How to use it: a PR that touches one of these areas can take any of its lines. T
 - [ ] engine: MAZALOT_EPHE_PATH is used literally — wrap the env read in os.path.expanduser so a quoted '~/eph' (or a .env/systemd-set value) works (PR #22 round 1).
 - [ ] tests: test_natal_exits_cleanly_without_ephe rebuilds the env dict run_py already builds; extract an _env(eph_path) helper (PR #22 round 1).
 - [ ] tests: the "skip unless strict, then fail in-body" pair (requires_ephe marker + the `if not HAS_EPHE: pytest.fail(...)` guard) repeats across test files (test_transits_cli.py, test_chiron_range.py); a shared conftest.py marker/helper would put it in one place so a new smoke test can't forget the in-body half (PR #24 round 1).
-- [ ] engine/printer: the 360→0 normalization now lives in four copies in two styles (the NatalChart.sid walrus comprehension, `_sid`'s two-line form, and the one-line `if` statements in year.py and eclipses.py); pull them into one `norm360` engine helper — it drops the PEP 8 E701 compound-ifs, gives the two printer sites indirect coverage through the engine pin, and future `% 360` producers reuse it; while there, note beside the ingresses `% 12` guards that they are redundant belt-and-braces with the producer normalization, and reword the karakamsa fixture comment so it stands without PR #25's history (PR #26 round 1 review). Natural vehicle: the next engine-touching PR (TASK-5's altitude()/eclipse_local() additions).
-- [ ] engine: karakamsa_cotenants' `"true"` substring filter could be an explicit `{"N.Node (true)", "Lilith (true)"}` set — a future point whose name merely contains "true" would be dropped silently today (PR #25 round 1 review, reviewer-optional).
+- [ ] engine/printer: the 360→0 normalization now lives in four copies in two styles (the NatalChart.sid walrus comprehension, `_sid`'s two-line form, and the one-line `if` statements in year.py and eclipses.py); pull them into one `norm360` engine helper — it drops the PEP 8 E701 compound-ifs, gives the two printer sites indirect coverage through the engine pin, and future `% 360` producers reuse it; while there, note beside the ingresses `% 12` guards that they are redundant belt-and-braces with the producer normalization, and reword the karakamsa fixture comment so it stands without PR #25's history (PR #26 round 1 review) — shipped in PR #27: one `norm360` helper at all five producer sites, the `% 12` guards annotated as redundant belt-and-braces, the karakamsa fixture comment reworded to stand alone.
+- [ ] engine: karakamsa_cotenants' `"true"` substring filter could be an explicit `{"N.Node (true)", "Lilith (true)"}` set — a future point whose name merely contains "true" would be dropped silently today (PR #25 round 1 review, reviewer-optional) — shipped in PR #27: explicit `{"N.Node (true)", "Lilith (true)"}` set.
 <!-- SECTION:DESCRIPTION:END -->
