@@ -204,9 +204,9 @@ def test_scan_events_stops_at_the_last_full_step(monkeypatch):
 
     monkeypatch.setattr(E, "position", fake_position)
     assert E.scan_events(jd0, [("Mars", swe.MARS)], [("Sun", 95.0)], days=1, step=0.3) == []
-    assert calls == [jd0 + i * 0.3 for i in range(4)]   # exact: the walk computes the
-    # same jd0 + i * step expression, so the truncated endpoint is pinned to the bit
-    assert calls[-1] < jd0 + 1
+    # exact: the walk computes the same jd0 + i * step expression, so the truncated
+    # endpoint is pinned to the bit
+    assert calls == [jd0 + i * 0.3 for i in range(4)]
 
 
 def test_scan_events_accepts_the_steps_cap_boundary(monkeypatch):
@@ -288,3 +288,50 @@ def test_sid_returns_normalized_not_360(monkeypatch):
     monkeypatch.setattr(E, "ayanamsa", lambda jd: 0.0)
     monkeypatch.setattr(E, "position", lambda jd, body: (-1e-16, 0.0))
     assert E._sid(2460000.0, swe.SUN) == 0.0
+
+
+def test_ingresses_reports_a_station_split_step(monkeypatch):
+    """A body that crosses a boundary in and back out inside one step — both
+    endpoints sit in sign 2 (longitude 88) while the mid-step station peaks at 93
+    (sign 3) — used to return zero events: the endpoint test saw no sign change.
+    The station split bisects the speed flip and reports both crossings: forward
+    2 -> 3, then the retrograde re-entry 3 -> 2, both times inside the step."""
+    jd0 = 2460000.0
+    monkeypatch.setattr(E, "ayanamsa", lambda jd: 0.0)
+    monkeypatch.setattr(E, "position", lambda jd, body:
+                        (88.0 + 20.0 * (jd - jd0) - 20.0 * (jd - jd0) ** 2,
+                         20.0 - 40.0 * (jd - jd0)))
+    events = E.ingresses(jd0, [("Sun", swe.SUN)], 1)
+    assert [(e.from_sign, e.to_sign, e.retro) for e in events] == [(2, 3, False), (3, 2, True)]
+    for e in events:
+        assert jd0 < e.jd < jd0 + 1, e.jd
+
+
+def test_ingresses_ignores_speed_flips_of_node_and_mean_lilith(monkeypatch):
+    """The mean node and mean Lilith have speed-sign flips that are not stations in
+    the station sense (their mean motion never really reverses like a planet's), so
+    ingresses() must not split their steps at a flip: a monotonic crossing with a
+    fake mid-step speed flip yields exactly the plain forward crossing, and a touch
+    that crosses in and back out with both endpoints on the same side yields
+    nothing."""
+    jd0 = 2460000.0
+    monkeypatch.setattr(E, "ayanamsa", lambda jd: 0.0)
+
+    def fake_position(jd, body):
+        u = jd - jd0
+        speed = 10.0 if u < 0.5 else -10.0
+        return 88.0 + 10.0 * u, speed   # longitude rises monotonically 88 -> 98
+
+    monkeypatch.setattr(E, "position", fake_position)
+    for name in ("N.Node", "Lilith(mean)"):
+        events = E.ingresses(jd0, [(name, swe.SUN)], 1)
+        assert [(e.from_sign, e.to_sign, e.retro) for e in events] == [(2, 3, False)], name
+    # Same-sign endpoints with a mid-step flip, but a touch that peaks inside sign 3
+    # (90.05 at the flip): a non-excluded body would split this step and report two
+    # crossings, so the pin discriminates the exclusion instead of passing vacuously.
+    def touch_flip(jd, body):
+        u = jd - jd0
+        return 88.0 + 8.2 * u - 8.2 * u * u, 8.2 - 16.4 * u
+    monkeypatch.setattr(E, "position", touch_flip)
+    for name in ("N.Node", "Lilith(mean)"):
+        assert E.ingresses(jd0, [(name, swe.SUN)], 1) == [], name

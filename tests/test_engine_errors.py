@@ -287,3 +287,19 @@ def test_sky_data_wraps_azalt(monkeypatch):
     monkeypatch.setattr(swe, "azalt", boom)
     with pytest.raises(E.ChartError, match="Computing an altitude"):
         E.sky_data(chart(0.0))
+
+
+def test_sky_data_raises_on_moshier_fallback(monkeypatch):
+    """calc_ut falling back to Swiss Ephemeris's built-in Moshier ephemeris (retflag
+    without FLG_SWIEPH) raises ChartError out of sky_data like it does out of
+    position() — the planet-position sites there are routed through _position_full."""
+    fake_star = ([49.5, 10.0, 0.0], 0)
+    monkeypatch.setattr(swe, "fixstar2_ut", lambda *args: fake_star)
+
+    def fake_calc_ut(jd, body, flags=0):
+        if body == swe.ECL_NUT:   # the obliquity read: needs no ephemeris, pass it through
+            return (23.4, 0.0), 0
+        return (10.0, 0.0, 1.0, 0.0, 0.0, 0.0), flags & ~swe.FLG_SWIEPH
+    monkeypatch.setattr(swe, "calc_ut", fake_calc_ut)
+    with pytest.raises(E.ChartError, match="Moshier"):
+        E.sky_data(chart(0.0))
