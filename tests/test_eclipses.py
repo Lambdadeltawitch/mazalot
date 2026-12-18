@@ -6,14 +6,18 @@ version bump cannot redden the suite while a wrong kind, type or date still fail
 All coordinates are bare city-style points; no chart data. Runs wherever the
 ephemeris files are fetched (the wrapper and .claude/cloud/setup.sh both do it);
 skips, with the reason named, where they are not."""
+from datetime import timezone
+
 import pytest
 
+import eclipses
 import engine as E
 from conftest import gate_module
 
 gate_module(globals())
 
 LONDON = (0.0, 51.5, 0.0)   # bare coordinates, no chart data
+PACIFIC = (-137.666, -0.632, 0.0)   # bare coordinates on the hybrid's central path, no chart data
 
 
 def test_2027_eclipses_types_and_times():
@@ -85,6 +89,35 @@ def test_local_lunar_moonset_mid_eclipse():
     assert loc is not None
     assert loc.set > loc.max       # probed: the Moon sets mid-partial in London
     assert loc.end == 0.0          # so the partial's end stayed below the horizon
+
+
+def test_hybrid_is_locally_total():
+    # the annular-total hybrid: globally annular-total, but total at its central
+    # point — the local type is decoded from the local search's flag, not taken
+    # from the global one. This also pins the _SOLAR_TYPES bit ordering: an SE
+    # version bump that changes the flag's bits redden here.
+    evs = E.eclipses(E.julday((2031, 11, 1, 0)), 31, geo=PACIFIC)
+    (e,) = [x for x in evs if x.kind == "solar"]
+    assert (E.date_of(e.jd), e.type) == ("2031-11-14", "annular-total")
+    assert e.local is not None
+    assert e.local.ltype == "total"
+    assert abs(e.local.tot_begin - E.julday((2031, 11, 14, 21 + 5 / 60))) < 10 / 1440
+    assert abs(e.local.tot_end - E.julday((2031, 11, 14, 21 + 6 / 60))) < 10 / 1440
+    assert e.local.magnitude == pytest.approx(1.006, abs=0.01)
+    assert e.local.alt_max == pytest.approx(72, abs=3)
+
+
+def test_moonset_partial_wording_end_to_end():
+    # the London partial whose Moon sets mid-eclipse there, read through
+    # the printer: a partial span, the moonset cut and the umbral magnitude, and
+    # never a total span
+    evs = E.eclipses(E.julday((2026, 8, 1, 0)), 31, geo=LONDON)
+    (e,) = [x for x in evs if x.kind == "lunar"]
+    line = eclipses.visibility(e, timezone.utc)
+    assert "moonset" in line and "mid-eclipse" in line
+    assert "partial" in line
+    assert "umbral magnitude" in line
+    assert "total" not in line
 
 
 def test_without_geo_no_local_data():

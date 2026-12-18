@@ -201,8 +201,11 @@ def main():
           f"(Jetsu's ephemeris, good to about ±0.2 days), so "
           f"{'at full brightness' if sd.algol_bright else 'in or near eclipse'}.")
     if sd.hora_note:
+        note = sd.hora_note.strip()
+        if not note.endswith("."):
+            note += "."
         print(f"- **Day and hour:** the planetary day and hour have no answer here: "
-              f"{sd.hora_note} The calendar says {weekdays[sd.civil_weekday]}.")
+              f"{note} The calendar says {weekdays[sd.civil_weekday]}.")
     elif sd.day_ruler is None:
         print(f"- **Day and hour:** the Sun neither rises nor sets around this birth "
               f"(circumpolar), so the planetary day and hour have no answer; the calendar "
@@ -232,7 +235,7 @@ def main():
                           for yoga, planet, s, house in b.yogas) or "none"
         return (f"| {label} | {fmt(b.asc_tropical)} | {fmt(b.asc_sidereal)} {nak_str(b.asc_sidereal)} | "
                 f"{SIGNS[b.d9_lagna]} | {SIGNS[b.d20_sign]} ({b.d20_goddess}) | {yogas} | "
-                f"{b.hora_note or b.hour_ruler or 'no hour (circumpolar)'} |")
+                f"{'no hour (see note)' if b.hora_note else b.hour_ruler or 'no hour (circumpolar)'} |")
 
     print(row(chart.birth_ut, f"{hm(chart.birth_ut[3])} (chart)"))
     earlier = (*chart.birth_ut[:3], chart.birth_ut[3] - args.shift_minutes / 60)
