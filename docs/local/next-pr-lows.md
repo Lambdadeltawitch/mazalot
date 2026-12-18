@@ -76,6 +76,21 @@ history is in git.)
 - PR #39 round 1 (ephe tests, nit): the venv stubs ignore their arguments — a broken
   fallback (`python3.11 -m venv` without `--clear`, or the wrong target) still passes;
   have the stubs echo `"$@"` and assert the command line.
+- PR #40 round 2 (conftest): `requires_ephe` is dead code — no test imports it anymore;
+  delete it or make it the single gate and drop the in-body
+  `if not HAS_EPHE: require_ephe()` pairs.
+- PR #40 round 2 (conftest): `require_ephe()` never checks `HAS_EPHE` — it always fails
+  or skips, only safe behind the caller's guard; move the check inside and call it bare.
+- PR #40 round 2 (engine/tests): `sefstars.txt` is not in `ephe_ready()` — with fixstars
+  missing, natal exits cleanly mid-report through the sky_data wrap; add it to the gate
+  (also lets test_smoke_swe fold onto the shared gate) or narrow the gate claim; no test
+  covers a missing `sefstars.txt`.
+- PR #40 round 2 (tests, nit): `fake_sky_data`'s 17 positional args and
+  `fake_natal_chart`'s index-11 insert depend on field order; keyword/named-field
+  construction breaks loudly on a reorder.
+- PR #40 round 2 (tests): test_smoke_swe.py:24 hard-codes the default ephe dir in its
+  reason text while the shared `EPHE_REASON` interpolates `E.EPHE_PATH` — wrong
+  directory named when `MAZALOT_EPHE_PATH` is set.
 - TASK-15 worker round 1 (orrery): other click targets stay keyboard-unreachable because
   they are not rows — the Inspector element-card header `<div class="h click" data-key>`
   (orrery/build/src/ui.js:804) and the SVG wheel groups `g.pt[data-key]` (:297, :541),
@@ -120,4 +135,9 @@ commit; the push paths scoping — shipped at base, widened to `orrery/**` in ro
 1; the permissions split; `persist-credentials: false`; the full v4 pin comments)
 — shipped in PR #38; PR #38 round 2's five ephe lows (the pin-parity test, the setup.sh
 fetch tests with the ast1 verify-before-move contract fix, the README reword, the
-orrery-fresh job, the old-uv fall-through) — shipped in PR #39.)
+orrery-fresh job, the old-uv fall-through) — shipped in PR #39; PR #40 round 1's
+findings (the report-wide transits wrap, natal's with_tz/sky_data/birth_sensitivity
+wraps, the EPHE_REASON wording, the decorator-pair drops, the import-mode note, the
+~-expansion docs, the shared chart fixture — plus two same-class natal sites the
+driver's sweep added) — shipped in PR #40; its round-2 body-staleness low was fixed by
+refreshing the merged body.)
