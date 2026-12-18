@@ -44,6 +44,25 @@ history is in git.)
 - PR #24 round 1 (tests): the "skip unless strict, then fail in-body" pair
   (requires_ephe + the pytest.fail guard) repeats across test files; a shared
   conftest.py marker/helper would put it in one place.
+- PR #27 round 1 (mcp server): `tz`/`house_system` echo back through the engine's
+  rejection messages — README's "error messages never repeat an argument" is false
+  until the two validate up front with `_MSG_TZ`/`_MSG_HOUSE` (finding 1, review
+  low but the shipped claim needs it; natural vehicle: the follow-up PR).
+- PR #27 round 1 (mcp server): edge-of-calendar `year`/`start` in an east-of-UTC
+  zone → OverflowError → -32603 Internal error; mirror `datetime_utc`'s guard or
+  bound to the ephemeris range (finding 2).
+- PR #27 round 1 (mcp server): a request whose `id` is an object/array/null is
+  still executed; JSON-RPC 2.0 wants -32600 before dispatch (finding 3).
+- PR #27 round 1 (mcp server): `initialize` echoes any string `protocolVersion`;
+  an allowlist of supported legacy revisions is the honest negotiation (finding 4;
+  current echo is deliberate per the seyag skill — decide with its text in hand).
+- PR #27 round 1 (wrappers): first-run setup stdout goes to the caller's stream —
+  for `./mcp-server` the MCP protocol channel; add `>&2` to the two setup lines
+  (finding 5).
+- PR #27 round 1 (engine): `norm360`'s docstring says "A longitude mod 360…" but
+  the function doesn't apply the mod; reword or move the mod inside (finding 6).
+- PR #27 round 1 (mcp server): the ephemeris-missing `isError` text embeds the
+  absolute `EPHE_PATH`; "run ./mcp-server; it fetches them" suffices (finding 7).
 
 (Folded from this list: PR #15's scan_events dedupe key, docstring touch caveat and the
 polar-houses value pin — shipped in the TASK-10 PR; PR #20 round 2's eclipses-CLI wraps —
