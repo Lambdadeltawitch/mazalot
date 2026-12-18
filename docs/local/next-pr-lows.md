@@ -91,22 +91,21 @@ history is in git.)
 - PR #40 round 2 (tests): test_smoke_swe.py:24 hard-codes the default ephe dir in its
   reason text while the shared `EPHE_REASON` interpolates `E.EPHE_PATH` — wrong
   directory named when `MAZALOT_EPHE_PATH` is set.
-- PR #41 round 1 (eclipses printer): a hand-built row with `ltype=""` (the default) and
-  central spans set renders an empty label — `" 10:30–11:29"`; the three label sites use
-  `loc.ltype` with no fallback. Fix: `loc.ltype or ev.type` (eclipses.py:47-51).
-- PR #41 round 1 (eclipses printer): `alt_max` in (−0.5, 0) renders `-0°` — the check is
-  `< 0` but the format is `:.0f`; compare the rounded value and format through `round()`
-  so the branch and the printed number agree (eclipses.py:68-71, eclipses.py:90-93).
-- PR #41 round 1 (natal printer): the note normalization only appends a period — a note
-  ending in `?`/`!`/`:` gets one too, and an embedded newline still splits the day/hour
-  bullet; `" ".join(note.split())` plus punctuation-aware join (natal.py:204-207).
-- PR #41 round 1 (engine): the lunar `ltype` decode can raise on an unknown flag for a
-  field the printers never read (engine.py:807-819); deliberate either way — keep (the
-  global decode raises on the same principle) or drop, and say which in the docstring.
-- PR #41 round 1 (tests): `"total" not in line` substring asserts could trip on future
-  wording ("totality"); assert the span's absence precisely; no test pins the alt_max
-  boundary (exactly 0, and −0.5..0); the hybrid's `alt_max ≈ 72 ± 3` is self-sourced
-  from the probe — say so in its comment.
+- PR #42 round 1 (eclipses printer): `round(loc.alt_max)` is computed twice per branch and
+  the result is formatted through `:.0f` — `round()` already returns an int, so binding
+  `alt = round(loc.alt_max)` once per branch and printing `{alt}°` prints the same digits
+  with one value to reason about (eclipses.py:69,71,91,93).
+- PR #42 round 1 (eclipses tests): the differing boundary is [−0.5, 0), not the (−0.5, 0)
+  the test comment (tests/test_eclipses_printer.py:105) and PR #42's premise P1 claim —
+  probed: `round(-0.5)` is `0` while `f"{-0.5:.0f}"` is `"-0"`, so −0.5 itself also
+  flipped wording (was "-0° below", now "0° up"). Correct the comment and pin −0.5
+  exactly — the banker's-rounding sentinel a `floor(x+0.5)` rewrite would break.
+- PR #42 round 1 (natal printer, pre-existing): a whitespace-only `hora_note` passes the
+  truthy check but collapses to `""`, printing "…: . The calendar says…"; guard on the
+  collapsed note (`if sd.hora_note and sd.hora_note.strip():`) (natal.py:203-206).
+- PR #42 round 1 (eclipses tests): the empty-ltype fallback test pins only the both-spans
+  branch (eclipses.py:47); the `from` and `until` sites (eclipses.py:49, eclipses.py:51)
+  are unpinned — parametrize with `tot_end=0.0` / `tot_begin=0.0`.
 - TASK-15 worker round 1 (orrery): other click targets stay keyboard-unreachable because
   they are not rows — the Inspector element-card header `<div class="h click" data-key>`
   (orrery/build/src/ui.js:804) and the SVG wheel groups `g.pt[data-key]` (:297, :541),
@@ -156,4 +155,7 @@ findings (the report-wide transits wrap, natal's with_tz/sky_data/birth_sensitiv
 wraps, the EPHE_REASON wording, the decorator-pair drops, the import-mode note, the
 ~-expansion docs, the shared chart fixture — plus two same-class natal sites the
 driver's sweep added) — shipped in PR #40; its round-2 body-staleness low was fixed by
-refreshing the merged body.)
+refreshing the merged body; PR #41 round 1's five lows (the `ltype or ev.type` fallback,
+the rounded-altitude branch + all four degree formats, the note collapse + punctuation-aware
+period, the lunar-ltype keep-decision docstring, the `\btotal \d{2}:\d{2}` asserts + the
+self-sourced tolerance comment) — shipped in PR #42.)
