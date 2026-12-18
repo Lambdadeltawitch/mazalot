@@ -3,6 +3,7 @@ no ephemeris files and therefore no skip logic. The rows exercise the zero-conta
 shapes Swiss Ephemeris hands back when a place sees only part of an eclipse: a
 contact it cannot see comes back 0.0, and hm(0.0) would crash (revjul(0.0) is year
 -4712), which is what the visibility() branches guard against."""
+import re
 from datetime import timezone
 
 import engine as E
@@ -92,6 +93,41 @@ def test_lunar_total_spans():
     assert "partial from" not in out and "partial until" not in out
 
 
+def test_empty_ltype_falls_back_to_global_type():
+    # a hand-built row with the NamedTuple's default ltype="": the span labels
+    # fall back to the global type instead of rendering as bare times
+    ev = solar_total(type="annular-total", local=solar_local(ltype=""))
+    out = eclipses.visibility(ev, UTC)
+    assert "annular-total 10:30–11:29" in out
+
+
+def test_solar_alt_max_just_below_zero_reads_up():
+    # alt_max in (-0.5, 0): the branch must branch on the rounded value, so this
+    # reads as barely up, never "below the horizon" and never "-0°"
+    ev = solar_total(local=solar_local(alt_max=-0.3))
+    out = eclipses.visibility(ev, UTC)
+    assert "Sun 0° up at max" in out
+    assert "below the horizon" not in out
+    assert "-0°" not in out
+
+
+def test_solar_alt_max_below_minus_half_rounds_below_horizon():
+    # the far side of the same boundary: a rounded -1 keeps the below-horizon
+    # wording, so the branch change cannot flip this side
+    ev = solar_total(local=solar_local(alt_max=-0.6))
+    out = eclipses.visibility(ev, UTC)
+    assert "max below the horizon (-1°)" in out
+    assert "up at max" not in out
+
+
+def test_lunar_alt_max_just_below_zero_reads_up():
+    ev = lunar_total(local=lunar_total().local._replace(alt_max=-0.3))
+    out = eclipses.visibility(ev, UTC)
+    assert "Moon 0° up at max" in out
+    assert "below the horizon" not in out
+    assert "-0°" not in out
+
+
 def test_solar_below_horizon_wording():
     # the Sun is under the horizon at the local maximum: the degree stays, the
     # "up at max" claim must not
@@ -145,7 +181,7 @@ def test_lunar_partial_only_has_no_total_span():
     out = eclipses.visibility(ev, UTC)
     assert "partial" in out
     assert "umbral magnitude" in out
-    assert "total" not in out
+    assert re.search(r"\btotal \d{2}:\d{2}", out) is None
 
 
 def test_lunar_rise_and_set_mid_eclipse():

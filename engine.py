@@ -809,7 +809,10 @@ def _lunar_local(jd_max, geo) -> Optional[EclipseLocal]:
     _lunar_phases plus [8]/[9] moonrise/moonset during; attr: [0] umbral magnitude,
     [1] penumbral magnitude, [6] apparent lunar altitude — layout pinned on
     pyswisseph 2.10.03. The flag's type bits become ltype (the lunar printers label
-    their spans with the global type, so this field is informational only)."""
+    their spans with the global type, so this field is informational only). The
+    decode still raises on an unknown flag — the same loud contract the global
+    type's decode has: a flag mazalot cannot read must never silently label an
+    event, so the raise is by design, not an oversight."""
     got = _matched_local(jd_max, geo, swe.lun_eclipse_when_loc, "Searching for a visible lunar eclipse")
     if got is None:
         return None
