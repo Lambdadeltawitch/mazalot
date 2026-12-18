@@ -77,6 +77,20 @@ history is in git.)
   speed while the boundary test runs sidereal — the ayanamsa rate (~1.4e-4 °/day) nudges the
   turnaround by an amount bisect's precision already swallows (the "known only to bisect's
   precision" limit, engine.py:735); naming it there is optional, no output change.
+- PR #44 round 1 (mcp): the tool read hour is defined twice — `_validate`'s
+  `12 if tool == "mazalot_transits" else 0` (mcp_server.py:283) and the `hour=12`/`hour=0`
+  literals at the `_when`/year call sites (mcp_server.py:382, :399, :409) — a later change to
+  one tool's hour that misses the validator silently re-opens the −32603 bug; put the hour in
+  one table both read.
+- PR #44 round 1 (mcp, pre-existing): scan windows that run past the calendar's end still fail
+  as internal errors — the guard checks the start moment only; `start=9999-12-31 tz=UTC
+  days=60` scans past 9999-12-31 and any event found there raises through `dt_of`/`_iso`
+  (engine.py:363) as −32603 instead of a bad-argument refusal. (The reviewer asked for a
+  backlog task; it rides here as a same-area low.)
+- PR #44 round 1 (mcp, nit): the divergence comment at mcp_server.py:414 is 154 characters —
+  the file's longest line by far; wrap it onto two lines above the "ingresses" entry.
+- PR #44 round 1 (mcp tests, optional): no eclipses far-edge test (start=9999-12-31 at
+  midnight in Etc/GMT+12 should be ACCEPTED) — a cheap pin that eclipses kept hour 0.
 - TASK-15 worker round 1 (orrery): other click targets stay keyboard-unreachable because
   they are not rows — the Inspector element-card header `<div class="h click" data-key>`
   (orrery/build/src/ui.js:804) and the SVG wheel groups `g.pt[data-key]` (:297, :541),
