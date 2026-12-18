@@ -16,7 +16,7 @@ def solar_local(**kw):
     defaults = dict(begin=E.julday((2027, 8, 2, 9)), max=JD_MAX,
                     end=E.julday((2027, 8, 2, 12)), tot_begin=E.julday((2027, 8, 2, 10.5)),
                     tot_end=E.julday((2027, 8, 2, 11.5)), magnitude=1.0, obscuration=1.0,
-                    alt_max=30.0, rise=0.0, set=0.0)
+                    alt_max=30.0, rise=0.0, set=0.0, ltype="total")
     defaults.update(kw)
     return E.EclipseLocal(**defaults)
 
@@ -36,7 +36,7 @@ def lunar_total(**kw):
                     local=E.EclipseLocal(begin=JD_MAX - 2 / 24, max=JD_MAX, end=JD_MAX + 2 / 24,
                                          tot_begin=JD_MAX - 1 / 24, tot_end=JD_MAX + 1 / 24,
                                          magnitude=1.3, obscuration=0.0, alt_max=25.0,
-                                         rise=0.0, set=0.0))
+                                         rise=0.0, set=0.0, ltype="total"))
     defaults.update(kw)
     return E.Eclipse(**defaults)
 
@@ -90,3 +90,66 @@ def test_lunar_total_spans():
     assert "total" in out
     assert "umbral magnitude" in out
     assert "partial from" not in out and "partial until" not in out
+
+
+def test_solar_below_horizon_wording():
+    # the Sun is under the horizon at the local maximum: the degree stays, the
+    # "up at max" claim must not
+    ev = solar_total(local=solar_local(alt_max=-5.0))
+    out = eclipses.visibility(ev, UTC)
+    assert "max below the horizon (-5°)" in out
+    assert "up at max" not in out
+
+
+def test_lunar_below_horizon_wording():
+    ev = lunar_total(local=lunar_total().local._replace(alt_max=-5.0))
+    out = eclipses.visibility(ev, UTC)
+    assert "max below the horizon (-5°)" in out
+    assert "up at max" not in out
+
+
+def test_solar_central_spans_labelled_by_local_type():
+    # a hybrid is globally annular-total but locally total at its central point:
+    # the span labels come from the row's ltype, not the global type
+    ev = solar_total(type="annular-total", local=solar_local(ltype="total"))
+    out = eclipses.visibility(ev, UTC)
+    assert "total 10:30–11:29" in out
+    assert "annular-total" not in out
+
+
+def test_solar_partial_from_with_sunrise():
+    # the Sun rises mid-eclipse: totality never completes here, the partial's end
+    # stays below the horizon
+    ev = solar_total(local=solar_local(tot_begin=0.0, tot_end=0.0, end=0.0,
+                                       magnitude=0.55, obscuration=0.45,
+                                       rise=JD_MAX - 1 / 24))
+    out = eclipses.visibility(ev, UTC)
+    assert "partial from 09:00" in out
+    assert "sunrise 09:15 mid-eclipse" in out
+    assert "55% of the Sun's diameter covered" in out
+
+
+def test_lunar_penumbral_branch():
+    ev = lunar_total(type="penumbral", partial=(0.0, 0.0), totality=(0.0, 0.0),
+                     penumbral=(JD_MAX - 2 / 24, JD_MAX + 2 / 24),
+                     local=lunar_total().local._replace(tot_begin=0.0, tot_end=0.0,
+                                                        magnitude=0.0, obscuration=0.6))
+    out = eclipses.visibility(ev, UTC)
+    assert "penumbral 08:15–12:15" in out
+    assert "penumbral magnitude 0.60" in out
+
+
+def test_lunar_partial_only_has_no_total_span():
+    ev = lunar_total(type="partial", totality=(0.0, 0.0),
+                     local=lunar_total().local._replace(tot_begin=0.0, tot_end=0.0))
+    out = eclipses.visibility(ev, UTC)
+    assert "partial" in out
+    assert "umbral magnitude" in out
+    assert "total" not in out
+
+
+def test_lunar_rise_and_set_mid_eclipse():
+    loc = lunar_total().local._replace(rise=JD_MAX - 3 / 24, set=JD_MAX + 3 / 24)
+    out = eclipses.visibility(lunar_total(local=loc), UTC)
+    assert "moonrise 07:15 mid-eclipse" in out
+    assert "moonset 13:15 mid-eclipse" in out

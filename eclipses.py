@@ -44,11 +44,11 @@ def visibility(ev, tz):
     spans = []
     if ev.kind == "solar":
         if loc.tot_begin and loc.tot_end:
-            spans.append(f"{ev.type} {hm(loc.tot_begin, tz, day)}–{hm(loc.tot_end, tz, day)}")
+            spans.append(f"{loc.ltype} {hm(loc.tot_begin, tz, day)}–{hm(loc.tot_end, tz, day)}")
         elif loc.tot_begin:
-            spans.append(f"{ev.type} from {hm(loc.tot_begin, tz, day)}")
+            spans.append(f"{loc.ltype} from {hm(loc.tot_begin, tz, day)}")
         elif loc.tot_end:
-            spans.append(f"{ev.type} until {hm(loc.tot_end, tz, day)}")
+            spans.append(f"{loc.ltype} until {hm(loc.tot_end, tz, day)}")
         if loc.begin and loc.end:
             spans.append(f"partial {hm(loc.begin, tz, day)}–{hm(loc.end, tz, day)}")
         elif loc.begin:
@@ -65,7 +65,10 @@ def visibility(ev, tz):
             spans.append(f"{loc.magnitude:.0%} of the Sun's diameter covered")
             if loc.obscuration:
                 spans.append(f"{loc.obscuration:.0%} of the disc")
-        spans.append(f"Sun {loc.alt_max:.0f}° up at max")
+        if loc.alt_max < 0:
+            spans.append(f"max below the horizon ({loc.alt_max:.0f}°)")
+        else:
+            spans.append(f"Sun {loc.alt_max:.0f}° up at max")
     else:
         if ev.type == "penumbral":
             b, e = ev.penumbral
@@ -84,7 +87,10 @@ def visibility(ev, tz):
             spans.append(f"moonrise {hm(loc.rise, tz, day)} mid-eclipse")
         if loc.set:
             spans.append(f"moonset {hm(loc.set, tz, day)} mid-eclipse")
-        spans.append(f"Moon {loc.alt_max:.0f}° up at max")
+        if loc.alt_max < 0:
+            spans.append(f"max below the horizon ({loc.alt_max:.0f}°)")
+        else:
+            spans.append(f"Moon {loc.alt_max:.0f}° up at max")
     return f"visible here: max {hm(loc.max, tz, day)}, " + ", ".join(spans)
 
 
