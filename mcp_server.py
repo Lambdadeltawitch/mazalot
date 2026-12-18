@@ -273,24 +273,26 @@ def _validate(tool, args):
     # A date on the chart's clock has to survive the conversion to UT the tools open with
     # (jd_of): the first day of the calendar in a zone east of UTC lies before the first
     # representable moment there, and that OverflowError was answered as an internal one.
-    # Checked at hour 0, the earliest the tools read a date — eclipses' midnight.
-    # Transits read noon, strictly inside the day, so the edge cannot reach it; one rule
-    # serves both.
+    # Each date-bearing argument converts at the hour its tool reads it — transits' noon,
+    # eclipses' and year's midnight — so both edges reject exactly the calls the tool
+    # cannot open: noon in a zone twelve hours west of UTC lands past the calendar's end,
+    # midnight there does not.
     if "year" in rules and args.get("year") is not None:
         _need_ut_day(datetime(args["year"], 1, 1), args.get("tz"), _MSG_YEAR_TZ)
     elif "start" in rules and args.get("start") is not None:
-        _need_ut_day(datetime.strptime(args["start"], "%Y-%m-%d"), args.get("tz"), _MSG_START_TZ)
+        hour = 12 if tool == "mazalot_transits" else 0
+        _need_ut_day(datetime.strptime(args["start"], "%Y-%m-%d"), args.get("tz"), _MSG_START_TZ, hour)
 
 
-def _need_ut_day(naive, tz, message):
-    """A calendar day at hour 0 in zone `tz` (None meaning UTC) must convert to UT. The
-    zone was validated already; its construction is guarded anyway."""
+def _need_ut_day(naive, tz, message, hour=0):
+    """A calendar day at hour `hour` (0 by default) in zone `tz` (None meaning UTC) must
+    convert to UT. The zone was validated already; its construction is guarded anyway."""
     try:
         zone = ZoneInfo(tz or "UTC")
     except _ZONE_FAILURES:
         raise _Invalid(_MSG_TZ) from None
     try:
-        naive.replace(tzinfo=zone).astimezone(timezone.utc)
+        naive.replace(hour=hour, tzinfo=zone).astimezone(timezone.utc)
     except OverflowError:
         raise _Invalid(message) from None
 
@@ -409,6 +411,7 @@ def _tool_year(args):
     moving = E.movers(args.get("fast") or False)
     return {"year": year,
             "transits": _event_rows(E.scan_events(jd0, moving, E.natal_points(chart), days), tz),
+            # unlike year.py's --fast, the Moon stays in ingresses under fast: deliberate — the tool's description scopes fast's exclusion to the transits
             "ingresses": _event_rows(E.ingresses(jd0, moving, days), tz),
             "eclipses": [_eclipse_row(ev, chart) for ev in E.eclipses(jd0, days, geo=None)]}
 
@@ -503,8 +506,9 @@ def _dispatch(rid, method, params) -> dict:
 def handle(request):
     """The response for one parsed request, or None when nothing is due: a notification
     (no "id", or any notifications/* method) is never answered, whatever else is wrong
-    with it. A request that carries an id of any other type than string or number is an
-    Invalid Request — answered under id null, and never run."""
+    with it. JSON-RPC 2.0 lets an id be a string, a number or null; MCP forbids null, so
+    an id of any other type than string or number is an Invalid Request — answered under
+    id null, and never run."""
     if not isinstance(request, dict) or not isinstance(request.get("method"), str):
         return _error(None, -32600, _INVALID_REQUEST)
     if "id" not in request or request["method"].startswith("notifications/"):

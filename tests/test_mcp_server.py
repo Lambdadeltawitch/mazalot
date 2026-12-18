@@ -246,8 +246,10 @@ def test_calendar_edge_rejected_value_free(monkeypatch):
     the server had a bug. It is a bad argument, refused with a fixed text."""
     east = ("Asia/Kolkata", "Asia/Tokyo")
     year_edges = [("mazalot_year", {"year": 1, "tz": tz}) for tz in east]
-    start_edges = [(tool, {"start": "0001-01-01", "tz": tz})
-                   for tool in ("mazalot_eclipses", "mazalot_transits") for tz in east]
+    # transits reads its start at noon, so its min edge needs a zone far enough east of
+    # UTC that even noon lands before the first representable moment
+    start_edges = ([("mazalot_eclipses", {"start": "0001-01-01", "tz": tz}) for tz in east]
+                   + [("mazalot_transits", {"start": "0001-01-01", "tz": "Etc/GMT-14"})])
     for tool, extra in year_edges + start_edges:         # the real engine path: no stub
         response = call(tool, dict(EXAMPLE, **extra))
         assert "result" not in response and response["error"]["code"] == -32602, (tool, extra)
@@ -271,9 +273,46 @@ def test_calendar_edge_rejected_value_free(monkeypatch):
         assert "./mcp-server" in message_of(response)      # past validation: the missing files stopped it
 
 
+def test_transits_start_validates_at_noon_far_edge(monkeypatch):
+    """Transits reads its start at noon on the chart's clock, and noon in a zone twelve
+    hours west of UTC converts past the calendar's end, which jd_of answered as an
+    internal error. Validation reads the same noon the tool does, so the call is refused
+    as a bad argument before any engine call."""
+    monkeypatch.setattr(M.E, "ephe_ready", lambda: True)
+    response = call("mazalot_transits", dict(EXAMPLE, start="9999-12-31", tz="Etc/GMT+12", days=1))
+    assert "result" not in response and response["error"]["code"] == -32602
+    assert message_of(response) == M._MSG_START_TZ
+
+
+def test_transits_start_validates_at_noon_min_edge(monkeypatch):
+    """The mirror edge: a start on January 1 of year 1 in a zone five hours east of UTC
+    was refused at hour 0, though the noon the tool actually reads converts fine. The
+    noon check accepts it, and the call stops at the files, past validation."""
+    monkeypatch.setattr(M.E, "ephe_ready", lambda: False)   # an accepted call stops at the files
+    response = call("mazalot_transits", dict(EXAMPLE, start="0001-01-01", tz="Etc/GMT-5", days=1))
+    assert "error" not in response and response["result"]["isError"] is True
+    assert "./mcp-server" in message_of(response)
+
+
+def test_year_start_still_guards_at_midnight(monkeypatch):
+    """The year tool reads January 1 at midnight, so its guard stays at hour 0: year 1 in
+    a zone fourteen hours east of UTC still cannot convert, while the far edge of the
+    year's clock — midnight there, unlike transits' noon — stays inside the calendar."""
+    monkeypatch.setattr(M.E, "ephe_ready", lambda: False)   # an accepted call stops at the files
+    response = call("mazalot_year", dict(EXAMPLE, year=1, tz="Etc/GMT-14"))
+    assert "result" not in response and response["error"]["code"] == -32602
+    assert message_of(response) == M._MSG_YEAR_TZ
+    # midnight in that same zone is fourteen hours east of UTC: January 1 of the last
+    # year converts to the morning of December 31 of the one before, inside the calendar
+    response = call("mazalot_year", dict(EXAMPLE, year=9999, tz="Etc/GMT-14"))
+    assert "error" not in response and response["result"]["isError"] is True
+    assert "./mcp-server" in message_of(response)
+
+
 def test_invalid_id_is_invalid_request():
-    """JSON-RPC 2.0: an id is a string or a number. A request carrying any other id is
-    invalid — answered as such, under id null, and never run."""
+    """JSON-RPC 2.0 lets an id be a string, a number or null; MCP forbids null, so an id
+    of any other type than string or number is invalid — answered as such, under id
+    null, and never run."""
     for rid in (True, False, None, {}, [], [1], {"a": 1}):
         for method in ("ping", "tools/list", "mazalot_nothing"):
             response = M.handle({"jsonrpc": "2.0", "id": rid, "method": method})
@@ -441,7 +480,9 @@ def test_stderr_never_carries_arguments():
     assert rc == 0
     (response,) = [json.loads(line) for line in out.decode("utf-8").splitlines()]
     assert response["error"]["code"] == -32602
-    assert "not a date!!!" not in err and "999" not in err and "2000-01-01" not in err
+    # argument values never reach stderr; the start log's EPHE_PATH is environment, not
+    # an argument, and is exempt by design
+    assert "not a date!!!" not in err and "2000-01-01" not in err
     assert "tools/call" in err                           # method names (and durations) are logged
 
 
