@@ -1252,12 +1252,12 @@ def sky_data(chart) -> SkyData:
     elong = (venus[0] - sun[0] + 180) % 360 - 180
 
     def venus_sun(t):
-        return _position_full(t, swe.VENUS)[0][0] - _position_full(t, swe.SUN)[0][0]
+        return _position_full(t, swe.VENUS)[0] - _position_full(t, swe.SUN)[0]
 
     t = jd
     while ((venus_sun(t) + 180) % 360 - 180) * elong > 0:
         t -= 1
-    superior = _position_full(t, swe.VENUS)[0][2] > 1
+    superior = _position_full(t, swe.VENUS)[2] > 1
     up = sorted(((n, alt(xx)) for n, xx in trop.items() if alt(xx) > 0), key=lambda t: -t[1])
     return SkyData(star[0], alt(star), peak / 60, near, sep, phase, ALGOL_PERIOD, from_min > 0.25,
                    day, hour, civil, elong, superior, t, jd - t, up, note)
