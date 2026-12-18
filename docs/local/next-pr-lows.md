@@ -7,43 +7,17 @@ history is in git.)
 
 ## Open
 
-- PR #15 (natal printer tests): nothing runs `natal.main()` through the `hora_note`
-  day/hour line or the hour cell — only the circumpolar branch is smoked; add a unit test
-  monkeypatching `hora` to raise a plain `ChartError` and checking the note in both spots.
-- PR #15 (natal printer): the raw `ChartError` text sits in a Markdown table cell — a `|`
-  or newline breaks the table, the note repeats in every shifted row, and the day/hour line
-  assumes the note ends with a period; short cell ("no hour (see note)"), full reason once.
-- PR #20 round 2 (eclipses printer): reword the local line when the max is below the
-  horizon ("max below the horizon (−N°)"), not "visible here: max … −N° up at max".
-- PR #20 round 2 (eclipses engine/printer): a hybrid's local central phase is labelled with
-  the global type; carry sol_eclipse_when_loc's local-type flag through _matched_local.
-- PR #20 round 2 (eclipses tests): pin a hybrid solar type (2031-11-14); add printer cases
-  for lunar penumbral, partial-only lunar, moonrise/moonset, solar partial from/until +
-  sunrise, negative alt_max, and the end-to-end moonset wording.
 - PR #21 round 3 (engine): ingresses() doesn't split steps at stations the way scan_events
   does — a station within one step's motion of a boundary can cross and return unreported
   (documented); fix is ~one extra position() call per step.
 - PR #21 round 3 (year): --fast floods the Ingresses section with ~160 Moon rows; leave the
   Moon out of ingresses or say in the help that the flag affects ingresses.
-- PR #21 round 3 (year): Lilith(true)'s oscillations print noisy "retrogrades back into"
-  lines; node-style wording or exclusion like scan_events' station exclusion.
 - PR #21 round 3 (tests): no ChartError-path test for year.main()'s report wrap or
   eclipses.py's E.eclipses wrap; cheap monkeypatch tests, no ephemeris needed.
-- PR #22 round 1 (engine): a partial file set (seas_18.se1 present, sepl/semo missing)
-  passes ephe_ready() and still dies in a bare traceback at natal_chart (natal.py) or
-  transits.py's Positions loop; wrap the calls like eclipses.py/year.py, or extend
-  ephe_ready() to the planet/moon files.
 - PR #22 round 1 (engine): sky_data calls swe.calc_ut directly and bypasses position()'s
   Moshier check — unreachable from the CLIs today (natal_chart raises first) but a hole
   for public-API callers like the planned MCP server; route through position() or a
   shared retflag check.
-- PR #22 round 1 (engine): MAZALOT_EPHE_PATH is used literally; wrap the env read in
-  os.path.expanduser so a quoted '~/eph' (or a .env/systemd-set value) works.
-- PR #22 round 1 (tests): test_natal_exits_cleanly_without_ephe rebuilds the env dict
-  run_py already builds; extract an _env(eph_path) helper.
-- PR #24 round 1 (tests): the "skip unless strict, then fail in-body" pair
-  (requires_ephe + the pytest.fail guard) repeats across test files; a shared
-  conftest.py marker/helper would put it in one place.
 - PR #28 round 1 (mcp server): the calendar-edge guard checks hour 0 only, so transits'
   noon escapes as −32603 at the far edge (start=9999-12-31 in Etc/GMT+12 is midnight next
   UT day; runtime-probed). Fix hour-aware `_need_ut_day` (hour=12 transits, hour=0
@@ -158,4 +132,12 @@ driver's sweep added) — shipped in PR #40; its round-2 body-staleness low was 
 refreshing the merged body; PR #41 round 1's five lows (the `ltype or ev.type` fallback,
 the rounded-altitude branch + all four degree formats, the note collapse + punctuation-aware
 period, the lunar-ltype keep-decision docstring, the `\btotal \d{2}:\d{2}` asserts + the
-self-sourced tolerance comment) — shipped in PR #42.)
+self-sourced tolerance comment) — shipped in PR #42; PR #15's two natal-printer lows
+(the hora_note day/hour test, the table-cell shape), PR #20 round 2's three eclipses
+lows (the below-horizon reword, the local-type carry-through, the hybrid and
+printer-case pins), PR #21 round 3's ChartError-path tests, PR #22 round 1's three
+shipped engine/tests lows (the partial-file-set ephe_ready widening, the ~-expansion,
+the _env helper) and PR #24's shared-conftest low — shipped in PRs #40/#41; PR #21
+round 3's Lilith(true) yo-yo wording — not confirmed: Lilith(true) has been in
+UNTRACKED since the first shared-engine commit (75b752c), so no surface ever printed
+its ingresses (movers() filters it).)
