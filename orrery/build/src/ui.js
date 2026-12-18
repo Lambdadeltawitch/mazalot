@@ -294,7 +294,7 @@ function pointDisc(q, L, outer, X, Y, r, T, tickR, tickDir) {
   const st = S.threads.serpent && S.station ? (C.SERPENT_STATIONS || []).find(s => s.num === S.station) : null;
   let s = `<line x1="${f1(X(p.lon, tickR))}" y1="${f1(Y(p.lon, tickR))}" x2="${f1(X(p.lon, tickR + tickDir * 7))}" y2="${f1(Y(p.lon, tickR + tickDir * 7))}" stroke="${col}" stroke-width="1.4" pointer-events="none" opacity="${dim ? .3 : 1}"/>`;
   s += `<line x1="${f1(X(p.lon, tickR + tickDir * 7))}" y1="${f1(Y(p.lon, tickR + tickDir * 7))}" x2="${f1(x)}" y2="${f1(y)}" stroke="${col}" stroke-width=".6" opacity="${dim ? .15 : .45}" pointer-events="none"/>`;
-  s += `<g class="pt click" data-key="${p.key}" data-id="${p.id}" tabindex="0" style="cursor:pointer" opacity="${dim ? .3 : 1}"><title>${esc(p.name || nm(p.id))} ${posShort(p.lon)}</title>`;
+  s += `<g class="pt click" role="button" data-key="${p.key}" data-id="${p.id}" tabindex="0" style="cursor:pointer" opacity="${dim ? .3 : 1}"><title>${esc(p.name || nm(p.id))} ${posShort(p.lon)}</title>`;
   if (st && st.bodyIds.includes(p.id)) s += `<circle class="pulse" cx="${f1(x)}" cy="${f1(y)}" r="16.5" fill="none" stroke="var(--teal)" stroke-width="2.2"/>`;
   if (T.any && T.set.has(p.id)) { const tc = T.on.find(t => THREADS[t].ids.includes(p.id)); s += `<circle cx="${f1(x)}" cy="${f1(y)}" r="14.5" fill="none" stroke="var(--${tc === 'lilith' ? 'rose' : tc === 'serpent' ? 'teal' : 'violet'})" stroke-width="1.8"/>`; }
   s += `<circle class="hit" cx="${f1(x)}" cy="${f1(y)}" r="11.5" fill="${selected ? 'color-mix(in srgb, var(--gold) 28%, var(--panel))' : 'var(--panel)'}" stroke="${selected ? 'var(--gold)' : col}" stroke-width="${selected ? 2 : 1.1}"/>`;
@@ -476,7 +476,7 @@ function wheelSVG(L) {
       const angle = !L.whole && (i === 0 || i === 3 || i === 6 || i === 9);
       s += `<line x1="${f1(X(c, rAsp))}" y1="${f1(Y(c, rAsp))}" x2="${f1(X(c, bi ? rDiv : rZi))}" y2="${f1(Y(c, bi ? rDiv : rZi))}" stroke="${angle ? 'var(--gold2)' : 'var(--line2)'}" stroke-width="${angle ? 1.6 : .8}" ${L.whole ? 'stroke-dasharray="3 4"' : ''} pointer-events="none"/>`;
       const nx = L.cusps[(i + 1) % 12], mid = E.norm(c + E.norm(nx - c) / 2);
-      s += `<g class="hn click" data-house="${i + 1}" tabindex="0" style="cursor:pointer"><circle cx="${f1(X(mid, rHn))}" cy="${f1(Y(mid, rHn))}" r="10" fill="transparent"/><text x="${f1(X(mid, rHn))}" y="${f1(Y(mid, rHn))}" fill="var(--muted)" font-size="11" font-family="var(--mono)" text-anchor="middle" dominant-baseline="central">${i + 1}</text></g>`;
+      s += `<g class="hn click" role="button" aria-label="House ${i + 1}" data-house="${i + 1}" tabindex="0" style="cursor:pointer"><circle cx="${f1(X(mid, rHn))}" cy="${f1(Y(mid, rHn))}" r="10" fill="transparent"/><text x="${f1(X(mid, rHn))}" y="${f1(Y(mid, rHn))}" fill="var(--muted)" font-size="11" font-family="var(--mono)" text-anchor="middle" dominant-baseline="central">${i + 1}</text></g>`;
     });
     if (!L.whole) { const lab = (lon, t) => `<text x="${f1(X(lon, rAsp - 13))}" y="${f1(Y(lon, rAsp - 13))}" fill="var(--gold)" font-size="9" font-family="var(--mono)" font-weight="700" text-anchor="middle" dominant-baseline="central" pointer-events="none">${t}</text>`; s += lab(L.cusps[0], 'AC') + lab(L.cusps[9], 'MC') + lab(L.cusps[6], 'DC') + lab(L.cusps[3], 'IC'); }
   }
@@ -521,7 +521,7 @@ function diamondSVG(L) {
     const cen = [verts.reduce((m, v) => m + v[0], 0) / verts.length, verts.reduce((m, v) => m + v[1], 0) / verts.length];
     const sign = (lagSign + i) % 12, el = ELEM[sign % 4], house = i + 1;
     const selH = S.sel && S.sel.kind === 'house' && S.sel.n === house;
-    s += `<polygon ${L.whole ? `class="hn click" data-house="${house}" tabindex="0"` : ''} points="${verts.map(v => v.join(',')).join(' ')}" fill="${selH ? 'color-mix(in srgb, var(--gold) 12%, var(--panel))' : i % 3 === 0 ? 'var(--panel2)' : 'var(--panel)'}" stroke="var(--gold2)" stroke-width="1" style="${L.whole ? 'cursor:pointer' : ''}"/>`;
+    s += `<polygon ${L.whole ? `class="hn click" role="button" aria-label="House ${house}" data-house="${house}" tabindex="0"` : ''} points="${verts.map(v => v.join(',')).join(' ')}" fill="${selH ? 'color-mix(in srgb, var(--gold) 12%, var(--panel))' : i % 3 === 0 ? 'var(--panel2)' : 'var(--panel)'}" stroke="var(--gold2)" stroke-width="1" style="${L.whole ? 'cursor:pointer' : ''}"/>`;
     const lx = inner[0] + (cen[0] - inner[0]) * (hh.length === 5 ? .2 : .32), ly = inner[1] + (cen[1] - inner[1]) * (hh.length === 5 ? .2 : .32);
     s += `<text x="${f1(lx)}" y="${f1(ly)}" fill="var(--${el})" font-size="13" font-family="var(--mono)" font-weight="700" text-anchor="middle" dominant-baseline="central" pointer-events="none">${sign + 1}</text>`;
     s += `<text x="${f1(lx)}" y="${f1(ly + 14)}" fill="var(--${el})" font-size="11" text-anchor="middle" dominant-baseline="central" pointer-events="none" opacity=".8">${SG[sign]}︎</text>`;
@@ -538,7 +538,7 @@ function diamondSVG(L) {
       x = Math.max(16, Math.min(Sz - 16, x)); y = Math.max(16, Math.min(Sz - 16, y));
       const dim = T.any && !T.set.has(p.id), selected = S.sel && S.sel.kind === 'point' && S.sel.key === p.key, colr = ptColor(p, L, false);
       const g = GLYPH[p.id] || '•', isTxt = g.length > 1;
-      s += `<g class="pt click" data-key="${p.key}" data-id="${p.id}" tabindex="0" style="cursor:pointer" opacity="${dim ? .3 : 1}"><title>${esc(p.name || nm(p.id))} ${posShort(p.lon)}</title>`;
+      s += `<g class="pt click" role="button" data-key="${p.key}" data-id="${p.id}" tabindex="0" style="cursor:pointer" opacity="${dim ? .3 : 1}"><title>${esc(p.name || nm(p.id))} ${posShort(p.lon)}</title>`;
       if (st && st.bodyIds.includes(p.id)) s += `<circle class="pulse" cx="${f1(x)}" cy="${f1(y)}" r="17" fill="none" stroke="var(--teal)" stroke-width="2.2"/>`;
       if (T.any && T.set.has(p.id)) { const tc = T.on.find(t => THREADS[t].ids.includes(p.id)); s += `<circle cx="${f1(x)}" cy="${f1(y)}" r="15" fill="none" stroke="var(--${tc === 'lilith' ? 'rose' : tc === 'serpent' ? 'teal' : 'violet'})" stroke-width="1.8"/>`; }
       s += `<circle class="hit" cx="${f1(x)}" cy="${f1(y)}" r="12.5" fill="${selected ? 'color-mix(in srgb, var(--gold) 28%, var(--panel))' : 'var(--panel)'}" stroke="${selected ? 'var(--gold)' : colr}" stroke-width="${selected ? 2 : 1.1}"/>`;
@@ -801,7 +801,7 @@ function elementsFor(L) {
 }
 function elementHTML(e, L) {
   const tagH = e.tags.length ? ' · ' + e.tags.map(t => `<span class="pill ${/exalt|own|vargottama/.test(t) ? 's' : /debil/.test(t) ? 'c' : /knot/.test(t) ? 'vs' : ''}">${esc(t)}</span>`).join(' ') : '';
-  return `<div class="el"><div class="h click" data-key="${e.key}" data-id="${e.id}" tabindex="0" style="cursor:pointer">${glyphHTML(e.id)} ${esc(e.name)} <span class="tag">${SIGNS[e.sign]}${e.id === 'asc' && !['transits', 'progressed'].includes(L.name) ? '' : ' · house ' + e.house}</span>${tagH}</div><p class="small">${e.text}${e.extra.length ? ' ' + e.extra.join(' ') : ''}</p></div>`;
+  return `<div class="el"><div class="h click" role="button" data-key="${e.key}" data-id="${e.id}" tabindex="0" style="cursor:pointer">${glyphHTML(e.id)} ${esc(e.name)} <span class="tag">${SIGNS[e.sign]}${e.id === 'asc' && !['transits', 'progressed'].includes(L.name) ? '' : ' · house ' + e.house}</span>${tagH}</div><p class="small">${e.text}${e.extra.length ? ' ' + e.extra.join(' ') : ''}</p></div>`;
 }
 // interactions
 const ASPN = { Conjunction: 'conjunct', Opposition: 'opposite', Square: 'square', Trine: 'trine', Sextile: 'sextile', Quincunx: 'quincunx' };
@@ -996,17 +996,18 @@ document.addEventListener('keydown', ev => {
     // the click re-renders the page, which drops focus: focus what it produced. The row itself if it is still on the page;
     // selecting a row normally replaces the list with its card, so then the card's Back button, else its Close button.
     const attr = ROW_ATTRS.find(k => t.hasAttribute('data-' + k)), again = `${t.tagName.toLowerCase()}.click[data-${attr}="${CSS.escape(t.getAttribute('data-' + attr))}"]`;
-    ev.preventDefault(); t.click();
+    ev.preventDefault(); t.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); // click() is HTMLElement's; the SVG targets dispatch instead
     const to = document.querySelector(again) || document.querySelector('.pane [data-selback]') || document.querySelector('[data-selclose]');
     if (to) to.focus({ preventScroll: true }); // nothing to focus: focus stays where the render put it
   } else if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+    if (ev.altKey || ev.ctrlKey || ev.metaKey) return; // modified arrows keep their own meanings
     // roving focus across a row table: the rows share one Tab stop, so the arrows walk them
     const t = ev.target && ev.target.closest && ev.target.closest('tr.click');
     if (!t || ev.target.closest('a,button,input,select,textarea')) return;
     const body = t.closest('tbody'); if (!body) return;
     const rows = [...body.querySelectorAll('tr.click')], i = rows.indexOf(t);
     const to = rows[(i + (ev.key === 'ArrowDown' ? 1 : rows.length - 1)) % rows.length]; // wraps at both ends
-    if (to && to !== t) { ev.preventDefault(); to.focus({ preventScroll: true }); }
+    if (to && to !== t) { ev.preventDefault(); t.setAttribute('tabindex', '-1'); to.setAttribute('tabindex', '0'); to.focus(); } // roving tabindex moves with focus, and the page scrolls the row into view
   }
 });
 document.addEventListener('change', ev => {
