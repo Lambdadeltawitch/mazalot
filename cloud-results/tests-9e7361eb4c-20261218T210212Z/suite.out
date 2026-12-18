@@ -1,0 +1,17 @@
+........................................................................ [ 24%]
+........................................................................ [ 49%]
+........................................................................ [ 73%]
+........................................................................ [ 98%]
+....                                                                     [100%]
+============================= slowest 10 durations =============================
+1.94s call     tests/test_mcp_server.py::test_year_round_trip
+1.67s call     tests/test_transits_cli.py::test_year_main_smoke
+0.31s call     tests/test_mcp_server.py::test_transits_round_trip
+0.20s call     tests/test_ingresses.py::test_retro_matches_crossing_direction
+0.19s call     tests/test_ingresses.py::test_every_crossing_adjacent_signs
+0.12s call     tests/test_ephe_fetch.py::test_setup_ast1_failed_fetch_leaves_final_path_absent
+0.11s call     tests/test_ephe_fetch.py::test_setup_ast1_good_bytes_from_branch
+0.11s call     tests/test_ephe_fetch.py::test_setup_ast1_failed_fetch_leaves_existing_file_untouched
+0.09s call     tests/test_ingresses.py::test_jupiter_retrograde_back_into_cancer
+0.09s call     tests/test_ingresses.py::test_saturn_2027_forward_and_retro_pair
+292 passed in 6.68s
