@@ -4,10 +4,17 @@ name: Assign PR author
 
 on:
   pull_request:
-    types: [opened, reopened, ready_for_review]
+    # ready_for_review is dropped: every PR fires `opened` (drafts included), so
+    # the trigger only re-ran an idempotent assignment.
+    types: [opened, reopened]
 
 permissions:
   pull-requests: write
+
+# Last event wins; the assignment is idempotent.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
   assign:

@@ -2,7 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [ '**' ]  # Run on all branches
+    # main only: PR branches run the suite via pull_request, so a push there
+    # used to trigger the same run twice (TASK-18).
+    branches: [ main ]
   pull_request:
     branches: [ main, contrib ]
 
