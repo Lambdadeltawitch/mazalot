@@ -48,7 +48,10 @@ def main():
     except ValueError as e:
         sys.exit(str(e))
     if args.tz:
-        chart = E.with_tz(chart, args.tz)
+        try:
+            chart = E.with_tz(chart, args.tz)
+        except ValueError as e:
+            sys.exit(f"--tz: {e}")
     if not E.ephe_ready():
         sys.exit(f"Ephemeris files missing in {E.EPHE_PATH}: run the wrapper (./natal), it fetches them.")
 
@@ -185,7 +188,10 @@ def main():
     print(f"| Ketu in a moksha house of the D9 * | "
           f"{'Present' if lib.ketu_d9_house in (4, 8, 12) else 'Absent'}: Ketu in the {nth(lib.ketu_d9_house)} |")
 
-    sd = E.sky_data(chart)
+    try:
+        sd = E.sky_data(chart)
+    except E.ChartError as e:
+        sys.exit(str(e))
     print("\n## The sky at birth\n")
     weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
     print(f"- **Algol** (Beta Persei, the demon's head) at {fmt(sd.algol_lon).strip()}, {sd.algol_alt:.0f}° above the "
@@ -218,7 +224,10 @@ def main():
     hm = lambda h: "%02d:%02d" % divmod(round(h * 60) % 1440, 60)
 
     def row(ut, label):
-        b = E.birth_sensitivity(chart, ut)
+        try:
+            b = E.birth_sensitivity(chart, ut)
+        except E.ChartError as e:
+            sys.exit(str(e))
         yogas = ", ".join(f"{yoga} ({planet} in {SIGNS[s]}, house {house})"
                           for yoga, planet, s, house in b.yogas) or "none"
         return (f"| {label} | {fmt(b.asc_tropical)} | {fmt(b.asc_sidereal)} {nak_str(b.asc_sidereal)} | "

@@ -20,5 +20,5 @@ Let the ephemeris directory be overridden via an environment variable or Chart f
 
 ## Implementation notes
 <!-- SECTION:NOTES:BEGIN -->
-Shipped in PR #22 (rebase merge ded5c9e, 2026-12-17): MAZALOT_EPHE_PATH, read once at import (documented in the code comment + README), feeding swe.set_ephe_path and ephe_ready(). The `transits` wrapper still fetches to the default dir regardless (README says so); `~` in the value is not expanded — carried (PR #22 round 1). tests/test_ephe_path.py pins the override in subprocesses (an import-time read; setting it in the pytest process does nothing).
+Shipped in PR #22 (rebase merge ded5c9e, 2026-12-17): MAZALOT_EPHE_PATH, read once at import (documented in the code comment + README), feeding swe.set_ephe_path and ephe_ready(). The `transits` wrapper still fetches to the default dir regardless (README says so); `~` in the value is expanded (PR #40; closes PR #22 round 1's carried note). tests/test_ephe_path.py pins the override in subprocesses (an import-time read; setting it in the pytest process does nothing).
 <!-- SECTION:NOTES:END -->

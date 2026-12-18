@@ -52,25 +52,30 @@ def main():
         sys.exit(f"Ephemeris files missing in {E.EPHE_PATH}: run the wrapper (./transits), it fetches them.")
 
     jd0 = E.jd_of(when)
-    natal = E.natal_points(chart)
     moving = E.movers(args.fast)
+    try:
+        natal = E.natal_points(chart)
+        positions = []
+        for name, body in E.BODIES:
+            lon, speed = E.position(jd0, body)
+            positions.append((name, lon, speed))
+        hits = list(E.aspects_now(jd0, moving, natal, args.orb))
+        events = list(E.scan_events(jd0, moving, natal, args.days))
+    except E.ChartError as e:
+        sys.exit(str(e))
 
     print(f"Transits for {when:%Y-%m-%d %H:%M %Z}   (natal: {chart.name or 'chart'}, "
           f"{chart.birth_ut[0]:04d}-{chart.birth_ut[1]:02d}-{chart.birth_ut[2]:02d} UT {chart.birth_ut[3]:.2f}h, "
           f"{E.HOUSE_NAMES.get(chart.house_system, chart.house_system)})")
     print("\nPositions")
     angles = dict(natal)
-    try:
-        for name, body in E.BODIES:
-            lon, speed = E.position(jd0, body)
-            print(f"  {name:13s} {E.fmt(lon)} {'R' if speed < 0 else ' '}    natal {E.fmt(angles[name])}")
-    except E.ChartError as e:
-        sys.exit(str(e))
+    for name, lon, speed in positions:
+        print(f"  {name:13s} {E.fmt(lon)} {'R' if speed < 0 else ' '}    natal {E.fmt(angles[name])}")
     print(f"  {'natal angles':13s} Asc {E.fmt(angles['Asc'])}, MC {E.fmt(angles['MC'])}")
 
     print(f"\nIn orb now (within {args.orb}°)")
     rows = []
-    for hit in E.aspects_now(jd0, moving, natal, args.orb):
+    for hit in hits:
         line = (f"  {hit.mover:13s} {hit.aspect:5s} natal {hit.natal:13s} orb {hit.orb:4.2f}°  "
                 f"{'applying' if hit.applying else 'separating'}{'  (retrograde)' if hit.retro else ''}")
         rows.append((hit.orb, line))
@@ -81,7 +86,7 @@ def main():
 
     print(f"\nExact hits and stations, next {args.days} days")
     out = []
-    for ev in E.scan_events(jd0, moving, natal, args.days):
+    for ev in events:
         if ev.kind == "station":
             text = f"{ev.body} {'stations retrograde' if ev.retro else 'stations direct'} at {E.fmt(ev.lon)}"
         else:

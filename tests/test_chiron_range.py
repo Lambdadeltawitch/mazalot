@@ -8,7 +8,7 @@ import pytest
 import swisseph as swe
 
 import engine as E
-from conftest import HAS_EPHE, require_ephe, requires_ephe
+from conftest import HAS_EPHE, require_ephe
 
 
 def chiron(year):
@@ -26,7 +26,6 @@ def test_seed_range_raise():
         assert "restricted to JD" in str(e.value), year
 
 
-@requires_ephe
 def test_outside_fetched_file_raise():
     """Years inside the seed window but outside the fetched seas_18 file's
     coverage raise ChartError naming the missing seas_XX file."""
@@ -39,7 +38,6 @@ def test_outside_fetched_file_raise():
         assert missing in str(e.value), year
 
 
-@requires_ephe
 def test_in_range_positions():
     """Positive control: inside the fetched file's window Chiron positions
     compute — the pins above are not 'always raises'."""
