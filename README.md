@@ -17,7 +17,7 @@ Original orrery by Lammy / Nevae.
 
 ## Running transits, natal, eclipses and year
 
-All four need `pyswisseph`. The `transits` wrapper (`natal`, `eclipses` and `year` are symlinks to it) builds a Python environment in `.venv` and fetches the ephemeris files into `~/.local/share/swisseph` on first run; it runs inside a `tools` distrobox, so edit it if you have a different setup. The directory can be moved with `MAZALOT_EPHE_PATH` (read when the tools start); the wrapper itself always fetches to the default directory regardless of the variable, so the override is for pointing the tools at a set you maintain yourself; a missing or incomplete set fails loudly instead of silently lowering precision to the built-in Moshier ephemeris. Chiron is available roughly 1800–2400 with the fetched `seas_18.se1`; outside that the tools raise, naming the missing `seas_XX` file (or, outside 675–4650 CE, the seed data's JD limit).
+All four need `pyswisseph`. The `transits` wrapper (`natal`, `eclipses` and `year` are symlinks to it) builds a Python environment in `.venv` and fetches the ephemeris files into `~/.local/share/swisseph` on first run; the wrapper assumes a standard Python environment, so edit it if your setup differs. The directory can be moved with `MAZALOT_EPHE_PATH` (read when the tools start); the wrapper itself always fetches to the default directory regardless of the variable, so the override is for pointing the tools at a set you maintain yourself; a missing or incomplete set fails loudly instead of silently lowering precision to the built-in Moshier ephemeris. Chiron is available roughly 1800–2400 with the fetched `seas_18.se1`; outside that the tools raise, naming the missing `seas_XX` file (or, outside 675–4650 CE, the seed data's JD limit).
 
 Make a chart file (copy `examples/chart.example.json`; keep private ones in `charts/`, which git ignores):
 
@@ -62,7 +62,7 @@ Each tool takes the birth data as arguments (`datetime_utc`, `lat`, `lon`, optio
 .venv/bin/python -m pytest tests/ -q
 ```
 
-On the cloud VM the same suite runs from `.claude/cloud/suite.md` (setup: `.claude/cloud/setup.sh`); `cloud-test` drives it and records the green stamp.
+The same suite runs hosted from `.claude/cloud/suite.md` (setup: `.claude/cloud/setup.sh`); the `cloud-test` tool drives it and records the green stamp.
 
 ## License
 

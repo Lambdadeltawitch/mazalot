@@ -17,7 +17,7 @@ ordinal: 5000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Expose natal and transits to agent clients over stdio. Local only: the hosted variant (HTTP + container, Railway) is TASK-17, deferred until Tzurot's tool loop exists. Ordering (Deck 12-17, after Lila asked whether the MCP should go last): after the crash/correctness fixes (TASK-16, 8, 9, 10) and the reports (TASK-6, 7) — built then, it can offer the reports as tools from the start. Constraints: birth data arrives as tool arguments and is never stored or logged; error messages must not echo birth data; pyswisseph thread safety is unverified, so use a single worker or a lock; return structured facts, not interpretation.
+Expose natal and transits to agent clients over stdio. Local only: the hosted variant (HTTP + container, Railway) is TASK-17, deferred until Tzurot's tool loop exists. Ordering: after the crash/correctness fixes (TASK-16, 8, 9, 10) and the reports (TASK-6, 7) — built then, it can offer the reports as tools from the start. Constraints: birth data arrives as tool arguments and is never stored or logged; error messages must not echo birth data; pyswisseph thread safety is unverified, so use a single worker or a lock; return structured facts, not interpretation.
 
 Note (PR #20 round 2, engine._matched_local): each eclipse not observable from the place
 costs one *_when_loc search that runs forward to the next observable one — possibly years —
@@ -32,7 +32,7 @@ loud raise honest.
 
 ## Implementation notes
 <!-- SECTION:NOTES:BEGIN -->
-UNHELD (Deck 12-17, cross-session message): the shared Seyag `mcp-server` skill landed — seyag PR #783, `a7b05fcf` on seyag main. Build against `plugins/seyag/skills/mcp-server/SKILL.md` + `references/python.md` so nothing needs rework; cite the skill in the task's PR. Re-read the skill if a 6-nit follow-up PR lands there while this is open.
+UNHELD: the shared Seyag `mcp-server` skill landed — seyag PR #783, `a7b05fcf` on seyag main. Build against `plugins/seyag/skills/mcp-server/SKILL.md` + `references/python.md` so nothing needs rework; cite the skill in the task's PR. Re-read the skill if a 6-nit follow-up PR lands there while this is open.
 
 Grounding from the 12-17 spec pass, standard-independent parts preserved for whoever picks it up:
 - **Eclipse local-view bound (the PR #20 note):** the years-long forward run happens INSIDE one `swe.*_when_loc` call, so a "stop at jd_max + tolerance" cap cannot work. Shape: engine gains a public `altitude(jd, body, geo)` (extracted from sky_data's azalt lambda at engine.py:1106, same `[1]` index) and a public `eclipse_local(ev, geo)` dispatching to the `_solar_local`/`_lunar_local` pair; the MCP layer pre-checks the eclipsed body's altitude at maximum and skips when_loc only below **-60°** (a body ≥60° under the horizon needs ≥4h at the maximal ~15.5°/h diurnal rate to reach it, past any eclipse phase's ≤3.5h half-span from maximum). A wrong-direction skip would decide visibility wrongly, so any doubt runs the full search; the loud range-end raise stays for the searches that do run.

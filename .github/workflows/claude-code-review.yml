@@ -27,8 +27,9 @@ concurrency:
 jobs:
   claude-review:
     # The action rejects bot actors ("Workflow initiated by non-human actor"), so a
-    # dependabot PR would only show a red check; skip it instead.
-    if: github.event.pull_request.user.login != 'dependabot[bot]'
+    # dependabot PR would only show a red check; skip it instead. Fork PRs skip too:
+    # they receive no repo secrets, so the review could only fail.
+    if: github.event.pull_request.user.login != 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository
 
     runs-on: ubuntu-latest
     permissions:
