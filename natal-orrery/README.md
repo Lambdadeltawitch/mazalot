@@ -18,11 +18,14 @@ No frameworks and no dependencies: Node 18 or later is enough. The output is byt
 | `src/engine/` | Astronomy Engine by Don Cross (MIT), unchanged. |
 | `src/chart/` | Chart math (`window.Chart`): houses, ayanamsa, nakshatras, vargas, dashas, lots, Lilith, parans. |
 | `src/data/` | `content.js` (signs, planet names, reading texts) and `cities.js` (GeoNames towns, CC BY 4.0), each in its own script tag. Inside the main script, right after `app/00-start.js`: `alfonsine-constellations.js` (ALF_CONST), `alfonsine-stars.js` (ALF_STARS), `lunar-mansions.js` (MANS_INFO), `method-sources.js` (METHOD_SRC) and `acg-land.js` (ACG_LAND, Natural Earth 110m land, public domain). |
-| `src/app/` | State, chart loading, layers, the wheel, diamond and 3D views, tabs, render, events, the birth form and boot, the aspect figures, convergence halo, angle locks, hover highlighting and antiscia (`figures.js`, `convergence.js`, `angle-locks.js`, `hover-illuminate.js`, `antiscia.js`), and the deep-sky and orbital points (`deep-sky.js`: galactic points, planetary nodes, lunar perigee, prenatal syzygy and eclipses). |
+| `src/app/` | State, chart loading, layers, the wheel, diamond and 3D views, tabs, render, events, the birth form and boot, the aspect figures, convergence halo, angle locks, hover highlighting and antiscia (`figures.js`, `convergence.js`, `angle-locks.js`, `hover-illuminate.js`, `antiscia.js`), South and East Indian charts (`chart-styles.js`), the legend, the Shakta lens highlight, the profection ring and the paran log, and the deep-sky and orbital points (`deep-sky.js`: galactic points, planetary nodes, lunar perigee, prenatal syzygy and eclipses). |
 | `src/panels/` | One file per panel: inspector and threads, reading, Alfonsine, Pro math, asteroids, AI reading, astrocartography, Zodiacal Releasing and Chara dasha, eclipses and Saros series, graphical ephemeris, yoni koota, decans, image export, Tree of Life. |
-| `src/jyotish/` | The Jyotish tab, Your layer, chakras, the cross-system tally, and muhurta. |
+| `src/jyotish/` | The Jyotish tab, Your layer, muhurta, the v5 Jyotish panels (`v5-common.js` and one file each: yogas, panchanga, shadbala, varshaphal, tithi pravesha, Kalachakra, ayurdaya, deeper Vimshottari, body chakras, ayanamsa comparator, varga co-occupancy), the Shakta chakras panel (`chakras.js`) and the cross-system tally (`tally.js`). |
+| `src/world/` | The World tab and the outer-ring switcher: BaZi and Nayin, Tibetan elements, Maya Tzolk'in, manazil, Dendera decans, MUL.APIN paths, the 28 Xiu, the seven gates. |
 
 The files in `app/`, `panels/` and `jyotish/` are not ES modules. The build joins them, in the order listed in `src/index.html`, into one function scope, so they share names. Keep that order when adding a file.
+
+`check/static.js` checks the built page (keyboard access and other rules); `check/lens.mjs src` checks that the Shakta tables are read only through `lensDeity()`.
 
 ## Not built in
 
