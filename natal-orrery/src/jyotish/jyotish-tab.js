@@ -1,5 +1,5 @@
 // ---------- Jyotish tab (v4.3): Sudarsana, Ashtakavarga, Sarvatobhadra, Kota, Arudhas, Saturn, tridents, Tripataki ----------
-const JY_SUBS = [['sudarsana', 'Sudarsana'], ['ashtaka', 'Ashtakavarga'], ['sbc', 'Sarvatobhadra'], ['kota', 'Kota'], ['arudha', 'Arudhas & lagnas'], ['saturn', 'Saturn timeline'], ['trident', "Kali's trident"], ['tripataki', 'Tripataki year']];
+const JY_SUBS = [['sudarsana', 'Sudarsana'], ['ashtaka', 'Ashtakavarga'], ['sbc', 'Sarvatobhadra'], ['kota', 'Kota'], ['arudha', 'Arudhas & lagnas'], ['saturn', 'Saturn timeline'], Object.defineProperty(['trident', ''], 1, { get: () => tridentName() }), ['tripataki', 'Tripataki year']];
 const JY_EXTRA = {}; // panels added after v4.43 register here: JY_SUBS entry + JY_EXTRA[key] = pane function
 const JY_PL = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn', 'node_true', 'snode_true'];
 const JY_SHORT = { uranus: 'Ur', neptune: 'Ne', pluto: 'Pl', lilith_mean: 'Li', sun: 'Su', moon: 'Mo', mars: 'Ma', mercury: 'Me', jupiter: 'Ju', venus: 'Ve', saturn: 'Sa', node_true: 'Ra', snode_true: 'Ke', asc: 'La' };
@@ -379,9 +379,10 @@ function saturnPane() {
   return box('Saturn timeline', h);
 }
 
-// ----- 7. Shoola and Kalanala: Kali's trident -----
+// ----- 7. Shoola and Kalanala: the trident, Adi Devi's under the Shakta lens and Shiva's under the classical one -----
+const tridentName = () => `${lensDeity('trident')}'s trident`;
 const TRI_PART = k => [1, 2, 28].includes(k) ? 'tip' : [3, 4, 26, 27].includes(k) ? 'centre prong' : [5, 6, 7, 23, 24, 25].includes(k) ? 'cross-bar' : [8, 9, 10, 20, 21, 22].includes(k) ? 'side prong' : 'shaft';
-const KALANALA_RES = k => [1, 2, 28].includes(k) ? ['fear and anxiety', 'vs'] : [9, 21].includes(k) ? ['healing; illness lifts', 'm'] : k >= 11 && k <= 19 ? ['danger: the shaft where Kali grips', 'vs'] : ['gains in every field', 's'];
+const KALANALA_RES = k => [1, 2, 28].includes(k) ? ['fear and anxiety', 'vs'] : [9, 21].includes(k) ? ['healing; illness lifts', 'm'] : k >= 11 && k <= 19 ? [`danger: the shaft where ${lensDeity('trident')} grips`, 'vs'] : ['gains in every field', 's'];
 const PRONG_SHAKTI = k => [8, 9, 10].includes(k) ? 'the right prong, Kriya (action)' : [20, 21, 22].includes(k) ? 'the left prong, Ichchha (will)' : [1, 2, 28, 3, 4, 26, 27].includes(k) ? 'the centre prong, Jnana (knowing)' : '';
 function tridentXY(k) {
   const P = { 28: [-34, 34], 1: [0, 10], 2: [34, 34], 3: [34, 82], 4: [34, 128], 5: [80, 170], 6: [135, 170], 7: [190, 170], 8: [210, 130], 9: [210, 84], 10: [210, 38], 11: [34, 214], 12: [34, 262], 13: [34, 310], 14: [34, 358], 15: [0, 404], 16: [-34, 358], 17: [-34, 310], 18: [-34, 262], 19: [-34, 214], 20: [-210, 38], 21: [-210, 84], 22: [-210, 130], 23: [-190, 170], 24: [-135, 170], 25: [-80, 170], 26: [-34, 128], 27: [-34, 82] };
@@ -426,7 +427,7 @@ function tridentPane() {
   const mk = (start, withTr) => { const t = withTr ? trAt(start) : {}; return (k, nk) => ({ cls: (start + k - 1) % 28 === j28 ? 'janma' : '', txt: (t[k] || []).join(' ') }); };
   const kN = kOf(sunNat, j28), kT = kOf(sunNow, j28), kM = kOf(moonNow, j28);
   const res = k => { const [t, c] = KALANALA_RES(k); return `${tag(t, c)} on ${PRONG_SHAKTI(k) || 'the ' + TRI_PART(k)}`; };
-  let h = `<p class="lead">Kali's trident: the Sun's star stands at the centre point and the other 27 stars, Abhijit among them, run clockwise around the prongs, the cross-bar and the shaft. Where your birth star falls tells how the Sun's month treats you. The three prongs are read as the Devi's three powers: Ichchha (will), Jnana (knowing) and Kriya (action).</p>`;
+  let h = `<p class="lead">${tridentName()}: the Sun's star stands at the centre point and the other 27 stars, Abhijit among them, run clockwise around the prongs, the cross-bar and the shaft. Where your birth star falls tells how the Sun's month treats you. The three prongs are read as ${S.shakta ? 'the Devi' : 'Shiva'}'s three powers: Ichchha (will), Jnana (knowing) and Kriya (action).</p>`;
   h += `<div><div><h4>Kalanala now · Sun in ${esc(NAK28[sunNow])}</h4>${tridentSVG(sunNow, 'Kalanala trident from the transiting Sun', mk(sunNow, true))}<p>Your birth star (${esc(NAK28[j28])}) is <strong>${ORD(kT)}</strong> from the Sun: ${res(kT)}.</p></div>`;
   const sunB = V5.shoolaBase === 'moon' ? j28 : nak28(NAT.sun.sid), pts = JY_PL.concat(tu() ? [] : ['asc']), under = {};
   const SH = { sun: 'Su', moon: 'Mo', mars: 'Ma', mercury: 'Me', jupiter: 'Ju', venus: 'Ve', saturn: 'Sa', node_true: 'Ra', snode_true: 'Ke', asc: 'As' };
@@ -439,7 +440,7 @@ function tridentPane() {
   h += `<p class="tiny">Gold ring: your birth star. Letters beside a star: planets passing through it on ${fdate(S.date)}.</p>`;
   h += `<h4>The Kalanala readings by count from the Sun</h4>` + ul(['1st, 2nd and 28th (the point): fear and anxiety.', '3rd, 4th, 8th, 10th, 20th, 22nd, 26th, 27th, and the cross-bar 5th to 7th and 23rd to 25th: gains in every field.', '9th and 21st: illness lifts, healing.', '11th to 19th (the shaft): danger; the old texts say death only in the rarest cases.']);
   h += GUESS_S('trident', 'Kalanala follows the Surya Kalanala rules (Sun\'s star at number 1, 28 stars clockwise). The figure is a reconstruction: the source gives the readings by count, and their mirror pattern fixes the shape (point 1, shaft 11 to 19, cross-bar 5 to 7 and 23 to 25), but the exact star positions in the old diagram may differ. Shoola follows the Kundli tool\'s layout: the 28 stars counted from the base star (the birth Sun\'s) at the foot of the handle, each birth planet and the Lagna written under its star. That is one modern tool, not a classical text. The drawing and the position names match the tool\'s screenshot; the names for the inner side of each side prong and the two ends of the crossbar are named here by analogy, since its table does not show them. No readings yet, only positions. The Base switch can move the Shoola count to the birth star (the Moon\'s), as other teachers count it, with the 9th, 15th and 21st stars at the three tips; the layout is unchanged.');
-  return box("Shoola and Kalanala: Kali's trident", h);
+  return box(`Shoola and Kalanala: ${tridentName()}`, h);
 }
 
 // ----- 8. Tripataki year -----

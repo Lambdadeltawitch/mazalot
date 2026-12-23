@@ -9,8 +9,31 @@ function manazilPane() {
   const held = i => crIds().filter(id => mansionOf(NAT[id].trop) === i).map(id => GLYPH[id] ? `<span class="g" title="${esc(nm(id))}">${GLYPH[id]}&#xFE0E;</span>` : esc(nm(id))).join(' ');
   const xr = MANAZIL.map((m, i) => tr([`${i + 1}`, `<button type="button" class="linkbtn" data-mansag="${i}" title="Open on the ring of the 28 mansions">${esc(m[0])}</button><br><span lang="ar" dir="rtl" class="tiny">${MANAZIL_AR[i]}</span>`, `<b>${esc(MANSIONS[i])}</b>, ${esc(MANS_INFO[i][0])}<br><span class="tiny">${esc(MANS_INFO[i][1])}</span><br><span class="tiny muted">Image: ${esc(MANS_INFO[i][2])}</span>`, esc(PICATRIX_MANS[i][0]), esc(PICATRIX_MANS[i][1]), held(i)], `id="mans-row-${i + 1}"${i === mo ? ' class="cur"' : ''}`));
   const xh = `<h4 style="margin-top:16px">The 28 mansions: Arabic, Agrippa and Picatrix</h4>` + table(['#', 'Station', 'Agrippa (II.33, II.46)', 'Picatrix I.4 favours', 'Picatrix I.4 turned to', 'Here'], xr) + `<p class="tiny">Both books count the stations in equal parts from 0° Aries of the tropical zodiac; on the Sidereal frame the birth points move but the texts stay with the station number. Agrippa's list descends from the same Arabic sources as Picatrix, so the two often agree; where they differ, both are shown.</p>`;
-  return box('Arabic manazil: the 28 lunar stations', h + xh + cringMethod('manazil'));
+  return box('Arabic manazil: the 28 lunar stations', h + xh + cringMethod('manazil')) + starStationsBox();
 }
+// ---------- the stars the 28 stations are named after, and how the page keeps the sidereal sky ----------
+// [station index, star of the Alfonsine catalog]: only stars that the station list (MANAZIL) names
+const STATION_STARS = [[0, 'Sheratan'], [2, 'Pleiades'], [3, 'Aldebaran'], [5, 'Alhena'], [6, 'Castor'], [6, 'Pollux'], [7, 'Praesepe'], [9, 'Regulus'], [11, 'Denebola'], [12, 'Zavijava'], [13, 'Spica'], [15, 'Zubenelgenubi'], [16, 'Dschubba'], [17, 'Antares'], [18, 'Shaula'], [21, 'Dabih'], [23, 'Sadalsuud'], [25, 'Markab'], [26, 'Algenib'], [27, 'Mirach']];
+function starStationsBox() {
+  const w = 360 / 28, ay = ringAy(), yr = BIRTH.date.getUTCFullYear(), of = l => Math.floor(E.norm(l) / w);
+  const S28 = STATION_STARS.map(([i, n]) => { const st = ALF_NOW.find(x => x.n === n); return st && { i, st, t: of(st.lon), s: of(st.lon - ay) }; }).filter(Boolean);
+  const cell = (k, i) => k === i ? `<b class="teal">${k + 1}, its own</b>` : `${k + 1}, ${esc(MANAZIL[k][0])}`, cnt = f => S28.filter(x => x[f] === x.i).length;
+  const rows = S28.map(x => tr([`${x.i + 1}. ${esc(MANAZIL[x.i][0])}<br><span class="tiny muted">Agrippa: ${esc(MANSIONS[x.i])}</span>`, `${esc(x.st.n)} <span class="tiny muted">${esc(x.st.by)}</span>`, posShort(x.st.lon), cell(x.t, x.i), posShort(E.norm(x.st.lon - ay)), cell(x.s, x.i)]));
+  const deg = `${Math.floor(ay)}°${String(Math.floor(ay % 1 * 60)).padStart(2, '0')}′`;
+  const h = `<p>The Arabic manazil are named after real stars: al-Dabaran is Aldebaran, al-Qalb is Antares, the Scorpion's heart. Agrippa's 28 mansions are the same stations with Latin names. Both he and the Picatrix cut them as 28 equal parts from 0° Aries of the <b>tropical</b> zodiac, which begins at the spring equinox.</p>
+<p>The equinox moves back through the stars by about 1° in 72 years, so in a tropical count the stars slowly leave the sections that carry their names. In the <b>sidereal</b> zodiac they keep their places. The two zodiacs agreed around 285 CE by the Lahiri reckoning; at this birth (${yr}) they stand <b>${deg}</b> apart, nearly two whole stations.</p>
+<p class="lead">Of the ${S28.length} station stars below, <b>${cnt('s')}</b> stand in their own station by the sidereal count and <b>${cnt('t')}</b> by the tropical one.</p>
+<p>Tropical counts from the seasons, sidereal from the stars; this table tests only the star match.</p>`
+    + table(['Station', 'Its star', 'Tropical', 'Tropical station', 'Sidereal', 'Sidereal station'], rows)
+    + `<h4 style="margin-top:16px">How the page keeps the sidereal sky</h4>` + ul([
+      `<b>One offset.</b> Every sidereal place is the tropical one less the ayanamsa of the birth moment (Lahiri, ${deg} here).`,
+      `<b>The nakshatras are always sidereal.</b> The ring of 27 is cut from 0° of the sidereal zodiac on every wheel that shows it. The choice of zodiac for the 28 mansions never moves it.`,
+      `<b>The stars move with the sky.</b> Their catalog places for the year 2000 are carried to the birth date by precession, so on the tropical, sidereal and draconic wheels each star keeps its distance from the birth points and the nakshatras.`,
+      `<b>The 28 mansions can be read either way,</b> with the Tropical and Sidereal buttons above. Tropical is how Agrippa and the Picatrix count. Sidereal ties the count to the stars. The names, images and texts stay with the station's number in both.`
+    ]) + `<p class="tiny">The stations are equal parts, but their stars are not evenly spaced, so a few stars miss their own station in either count. The oldest Arabic stations were the stars themselves, watched as they rose and set, with no equal parts. The fifteen Behenian stars are a separate list, whose images Agrippa gives in II.47. A star's own small motion since the year 2000 is left out here.</p>`;
+  return `<div id="starstations">${box('The stars of the Arabic and Agrippan stations, and how the sidereal sky is kept', h)}</div>`;
+}
+document.addEventListener('click', ev => { if (!(ev.target.closest && ev.target.closest('[data-starstations]'))) return; S.tab = 'world'; WSUB = 'manazil'; store.set('wsub', WSUB); persist(); render(); const b = document.getElementById('starstations'); if (b) b.scrollIntoView({ block: 'start' }); });
 function egDecanPane() {
   const rows = crIds().map(id => { const i = Math.floor(ringFromTrop(NAT[id].trop) / 10), x = EG_DECANS[i]; return tr([ptRow(id), `${SIGNS[Math.floor(i / 3)]} ${['I', 'II', 'III'][i % 3]}`, esc(x[0]), esc(x[1]), i === 9 ? 'Sothis, Sirius: the decan whose rising opened the year' : '']); });
   const h = v5Chips('ringFrame', [['trop', 'Tropical'], ['sid', 'Sidereal']], 'Frame') + table(['Point', 'Decan', 'Egyptian name', 'Greco-Egyptian', 'Note'], rows) + ringBtn('decans');

@@ -1437,6 +1437,7 @@ function lensDeity(kind, key, n) {
     const XM = { 3: SHAKTA_D3_MAP, 10: SHAKTA_D10_MAP, 12: SHAKTA_D12_MAP, 16: SHAKTA_D16_MAP, 24: SHAKTA_D24_MAP, 30: SHAKTA_D30_MAP, 40: SHAKTA_D40_MAP, 45: SHAKTA_D45_MAP, 60: SHAKTA_D60_MAP }[n];
     return (XM && XM[d]) || d;
   }
+  if (kind === 'trident') return sh ? 'Adi Devi' : 'Shiva'; // whose trishula the Shoola and Kalanala tridents are
   if (kind === 'shaktaNak') return sh ? SHAKTA_NAK_DEITY[key] || '' : '';
   return '';
 }
@@ -2219,6 +2220,30 @@ function sector(X, Y, a0, a1, rIn, rOut) {
   return `M${f1(X(a0, rOut))} ${f1(Y(a0, rOut))} A${rOut} ${rOut} 0 0 0 ${f1(X(a1, rOut))} ${f1(Y(a1, rOut))} L${f1(X(a1, rIn))} ${f1(Y(a1, rIn))} A${rIn} ${rIn} 0 0 1 ${f1(X(a0, rIn))} ${f1(Y(a0, rIn))} Z`;
 }
 function starsFrame(L) { const ay = E.norm(NAT.asc.trop - NAT.asc.sid); return sidFrame(0, L) == null ? null : (trop => sidFrame(E.norm(trop - ay), L)); }
+// Star names round the dots. Each name stands as near its own star as the names beside it allow, always in the order of the stars, so no two
+// names overlap and no two leaders cross. items: { a (longitude), t (text), fs (font size) }, sorted by a. Gives per item the middle of its
+// text (x, y) and its leader: straight out from the dot, past the other dots, then across to the name. The names stay outside the circle rLab and the leaders inside it.
+function starLabels(items, X, Y, rDot, rLab) {
+  const n = items.length, PADX = 5, PADY = 2, rOut = rDot + 7; if (!n) return [];
+  const size = items.map(p => [labelEm(p.t, .5) * p.fs * 1.05 / 2, p.fs * .6]); // half width, half height
+  const cl = v => Math.max(-1, Math.min(1, v * 3)); // which side of the ray's end the name lies on: outward at the sides, centred over it at the top and bottom
+  const at = (i, a) => { const ux = (X(a, 100) - 360) / 100, uy = (Y(a, 100) - 360) / 100; return { x: 360 + ux * rLab + size[i][0] * cl(ux), y: 360 + uy * rLab + size[i][1] * cl(uy) }; };
+  const pos = items.map(p => p.a), box = pos.map((a, i) => at(i, a)); // pos keeps rising and may pass 360, so the order cannot turn over
+  const near = (i, j) => { const b = box[i], c = box[j]; return Math.abs(b.x - c.x) < size[i][0] + size[j][0] + PADX && Math.abs(b.y - c.y) < size[i][1] + size[j][1] + PADY; };
+  for (let it = 0, mv = n > 1; mv && it < 1500; it++) {
+    mv = false;
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n, gap = pos[j] + (j ? 0 : 360) - pos[i];
+      if (gap >= .8 && !near(i, j)) continue;
+      pos[i] -= .12; pos[j] += .12; box[i] = at(i, pos[i]); box[j] = at(j, pos[j]); mv = true;
+    }
+  }
+  return items.map((p, i) => {
+    const turn = pos[i] - p.a, k = Math.max(1, Math.ceil(Math.abs(turn) / 3)); let d = `M${f1(X(p.a, rDot))} ${f1(Y(p.a, rDot))}`;
+    for (let q = 0; q <= k; q++) { const a = p.a + turn * q / k, r = rOut + (rLab - 4 - rOut) * q / k; d += ` L${f1(X(a, r))} ${f1(Y(a, r))}`; } // a long way round follows the ring, so it cannot cut back through the dots
+    return { x: box[i].x, y: box[i].y, d };
+  });
+}
 function starsRing(L, X, Y) {
   const fromTrop = starsFrame(L); if (!fromTrop) return '';
   let s = '<g>'; const SL = (k, i) => S.sel && S.sel.kind === k && S.sel.i === i ? ' stroke="var(--text)" stroke-width="2.2"' : '';
@@ -2251,19 +2276,18 @@ function starsRing(L, X, Y) {
       s += `<text font-size="7.6" font-family="var(--mono)" font-weight="600" fill="var(--gold)" opacity=".92" pointer-events="none" dy="2.5"><textPath href="#${pid}" startOffset="50%" text-anchor="middle">${esc(c.n.toUpperCase())}</textPath></text>`;
     });
   }
-  // the birth points: short ticks at the edges of both rings, so that no line runs through a name
-  STAR_IDS.forEach(id => { if (!NAT[id] || (tu() && ['asc', 'mc'].includes(id))) return; const a = fromTrop(NAT[id].trop), rak = ganaOf(E.nak(NAT[id].sid).i) === 'Rakshasa'; [[nk0 - 3, nk0 + 4], [nk1 - 1, m0 + 1], [m1 - 4, alfOn ? c0 : m1 + 4]].forEach(([p, q]) => { s += `<line x1="${f1(X(a, p))}" y1="${f1(Y(a, p))}" x2="${f1(X(a, q))}" y2="${f1(Y(a, q))}" stroke="${rak ? 'var(--gold)' : 'var(--text)'}" stroke-width="2" pointer-events="none"/>`; }); });
+  // the birth points: short ticks just outside the edges of both rings, so that no line runs through a name
+  STAR_IDS.forEach(id => { if (!NAT[id] || (tu() && ['asc', 'mc'].includes(id))) return; const a = fromTrop(NAT[id].trop), rak = ganaOf(E.nak(NAT[id].sid).i) === 'Rakshasa'; [[nk0 - 4, nk0], [nk1, m0], [m1, alfOn ? c0 : m1 + 4]].forEach(([p, q]) => { s += `<line x1="${f1(X(a, p))}" y1="${f1(Y(a, p))}" x2="${f1(X(a, q))}" y2="${f1(Y(a, q))}" stroke="${rak ? 'var(--gold)' : 'var(--text)'}" stroke-width="2" pointer-events="none"/>`; }); });
   s += `<circle cx="360" cy="360" r="${rDot}" fill="none" stroke="var(--line)" stroke-dasharray="2 4" pointer-events="none"/>`;
   if (!alfOn) {
     // Original 15 Behenian stars
     const items = BEHEN_NOW.map(([n, l], idx) => ({ n, l, idx, a: fromTrop(l), hit: STAR_HITS.find(h => h[0] === n) })).sort((p, q) => p.a - q.a);
-    const pos = items.map(p => p.a);
-    for (let it = 0; it < 200; it++) { let mv = false; for (let i = 0; i < pos.length; i++) { const j = (i + 1) % pos.length, gap = E.norm(pos[j] - pos[i]); if (gap < 7) { const d = (7 - gap) / 2; pos[i] -= d; pos[j] += d; mv = true; } } if (!mv) break; }
+    const labs = starLabels(items.map(p => ({ a: p.a, t: `✶ ${p.n}`, fs: 11 })), X, Y, rDot, rLab);
     items.forEach((p, i) => {
-      const col = p.hit ? 'var(--rose)' : 'var(--blue)', la = pos[i], tx = X(la, rLab), ty = Y(la, rLab), c = Math.cos((180 + (la - (L.asc || 0))) * Math.PI / 180);
+      const col = p.hit ? 'var(--rose)' : 'var(--blue)', lab = labs[i];
       const tip = p.hit ? `${p.n} · within 1.5° of ${p.hit[2].map(h => nm(h[0]) + ' (' + orbFmt(h[1]) + ')').join(', ')}` : p.n;
       const sel_ = S.sel && S.sel.kind === 'star' && S.sel.i === p.idx;
-      s += `<g data-ring="star:${p.idx}" role="button" tabindex="0" style="cursor:pointer"><title>${esc(tip)}</title>${sel_ ? `<circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="8" fill="none" stroke="var(--text)" stroke-width="1.6"/>` : ''}<circle cx="${f1(X(la, rLab))}" cy="${f1(Y(la, rLab))}" r="14" fill="transparent"/><line x1="${f1(X(p.a, rDot))}" y1="${f1(Y(p.a, rDot))}" x2="${f1(X(la, rLab - 8))}" y2="${f1(Y(la, rLab - 8))}" stroke="${col}" stroke-width=".7"/><circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="3.6" fill="${col}"/><text x="${f1(tx)}" y="${f1(ty)}" font-size="11" font-family="var(--sans)" font-weight="${p.hit ? 700 : 400}" fill="${col}" text-anchor="${c > .3 ? 'start' : c < -.3 ? 'end' : 'middle'}" dominant-baseline="central">✶ ${esc(p.n)}</text></g>`;
+      s += `<g data-ring="star:${p.idx}" role="button" tabindex="0" style="cursor:pointer"><title>${esc(tip)}</title>${sel_ ? `<circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="8" fill="none" stroke="var(--text)" stroke-width="1.6"/>` : ''}<circle cx="${f1(lab.x)}" cy="${f1(lab.y)}" r="14" fill="transparent"/><path d="${lab.d}" fill="none" stroke="${col}" stroke-width=".7" stroke-linejoin="round"/><circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="3.6" fill="${col}"/><text x="${f1(lab.x)}" y="${f1(lab.y)}" font-size="11" font-family="var(--sans)" font-weight="${p.hit ? 700 : 400}" fill="${col}" text-anchor="middle" dominant-baseline="central">✶ ${esc(p.n)}</text></g>`;
     });
   } else {
     // Alfonsine Tables star ring: all 127 stars plotted as clickable dots; hits + major classical stars labeled
@@ -2283,17 +2307,16 @@ function starsRing(L, X, Y) {
     });
     // Labeled major & chart-hit Alfonsine stars
     labeled.sort((p, q) => p.a - q.a);
-    const pos = labeled.map(p => p.a), minGap = Math.min(7.2, 345 / Math.max(labeled.length, 1));
-    for (let it = 0; it < 260; it++) { let mv = false; for (let i = 0; i < pos.length; i++) { const j = (i + 1) % pos.length, gap = E.norm(pos[j] - pos[i]); if (gap < minGap) { const d = (minGap - gap) / 2; pos[i] -= d; pos[j] += d; mv = true; } } if (!mv) break; }
+    const labs = starLabels(labeled.map(p => ({ a: p.a, t: `${p.st.bh ? '✶' : '✦'} ${p.st.n}`, fs: p.nh || p.th ? 10.5 : 9.5 })), X, Y, rDot, rLab);
     labeled.forEach((p, i) => {
       const col = p.nh ? 'var(--rose)' : p.th ? 'var(--gold)' : 'var(--blue)';
-      const la = pos[i], tx = X(la, rLab), ty = Y(la, rLab), c = Math.cos((180 + (la - (L.asc || 0))) * Math.PI / 180);
+      const lab = labs[i];
       const cn = ALF_CONST[p.st.c][0];
       let tip = `${p.st.n} (${p.st.a}) · ${cn} · ${p.st.p} · ${p.st.nt}`;
       if (p.nh) tip += ` · natal: ${p.nh.map(h => nm(h[0]) + ' (' + orbFmt(h[1]) + ')').join(', ')}`;
       if (p.th) tip += ` · active: ${p.th.map(h => (h[0].name || nm(h[0].id)) + ' (' + orbFmt(h[1]) + ')').join(', ')}`;
       const sel_ = S.sel && S.sel.kind === 'alf' && S.sel.i === p.st.idx;
-      s += `<g data-ring="alf:${p.st.idx}" role="button" tabindex="0" style="cursor:pointer"><title>${esc(tip)}</title>${sel_ ? `<circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="8" fill="none" stroke="var(--text)" stroke-width="1.6"/>` : ''}<circle cx="${f1(X(la, rLab))}" cy="${f1(Y(la, rLab))}" r="11" fill="transparent"/><line x1="${f1(X(p.a, rDot))}" y1="${f1(Y(p.a, rDot))}" x2="${f1(X(la, rLab - 7))}" y2="${f1(Y(la, rLab - 7))}" stroke="${col}" stroke-width="${p.nh || p.th ? .95 : .65}" opacity="${p.nh || p.th ? .95 : .7}"/><circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="${p.nh || p.th ? 3.8 : 3.0}" fill="${col}"/><text x="${f1(tx)}" y="${f1(ty)}" font-size="${p.nh || p.th ? 10.5 : 9.5}" font-family="var(--sans)" font-weight="${p.nh || p.th ? 700 : 400}" fill="${col}" text-anchor="${c > .25 ? 'start' : c < -.25 ? 'end' : 'middle'}" dominant-baseline="central">${p.st.bh ? '✶' : '✦'} ${esc(p.st.n)}</text></g>`;
+      s += `<g data-ring="alf:${p.st.idx}" role="button" tabindex="0" style="cursor:pointer"><title>${esc(tip)}</title>${sel_ ? `<circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="8" fill="none" stroke="var(--text)" stroke-width="1.6"/>` : ''}<circle cx="${f1(lab.x)}" cy="${f1(lab.y)}" r="11" fill="transparent"/><path d="${lab.d}" fill="none" stroke-linejoin="round" stroke="${col}" stroke-width="${p.nh || p.th ? .95 : .65}" opacity="${p.nh || p.th ? .95 : .7}"/><circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="${p.nh || p.th ? 3.8 : 3.0}" fill="${col}"/><text x="${f1(lab.x)}" y="${f1(lab.y)}" font-size="${p.nh || p.th ? 10.5 : 9.5}" font-family="var(--sans)" font-weight="${p.nh || p.th ? 700 : 400}" fill="${col}" text-anchor="middle" dominant-baseline="central">${p.st.bh ? '✶' : '✦'} ${esc(p.st.n)}</text></g>`;
     });
   }
   return s + '</g>';
@@ -2466,7 +2489,6 @@ function wheelSVG(L) {
       const nx = L.cusps[(i + 1) % 12], mid = E.norm(c + E.norm(nx - c) / 2);
       s += `<g class="hn" data-house="${i + 1}" role="button" tabindex="0" aria-label="House ${i + 1}" style="cursor:pointer"><circle cx="${f1(X(mid, rHn))}" cy="${f1(Y(mid, rHn))}" r="10" fill="transparent"/><text x="${f1(X(mid, rHn))}" y="${f1(Y(mid, rHn))}" fill="var(--muted)" font-size="11" font-family="var(--mono)" text-anchor="middle" dominant-baseline="central">${i + 1}</text></g>`;
     });
-    if (!L.whole) { const lab = (lon, t) => `<text x="${f1(X(lon, rAsp - 13))}" y="${f1(Y(lon, rAsp - 13))}" fill="var(--gold)" font-size="9" font-family="var(--mono)" font-weight="700" text-anchor="middle" dominant-baseline="central" pointer-events="none">${t}</text>`; s += lab(L.cusps[0], 'AC') + lab(L.cusps[9], 'MC') + lab(L.cusps[6], 'DC') + lab(L.cusps[3], 'IC'); }
   }
   s += `<circle cx="${cx}" cy="${cy}" r="${rAsp}" fill="none" stroke="var(--line)" pointer-events="none"/>`;
   s += apsidalSkeletonSVG(L, X, Y, rAsp);
@@ -2483,6 +2505,8 @@ function wheelSVG(L) {
     s += sw(A1, B1, a.type, FA ? .06 : T.any ? (hl ? .95 : .1) : .68, a);
   });
   if (FA) s += figChordsSVG(FA, posOf, X, Y, rAsp);
+  // the angles' letters, over the aspect lines and with a clear edge, so that no line runs through them
+  if (L.cusps && !L.whole) { const lab = (lon, t) => `<text x="${f1(X(lon, rAsp - 13))}" y="${f1(Y(lon, rAsp - 13))}" fill="var(--gold)" font-size="9" font-family="var(--mono)" font-weight="700" stroke="var(--panel)" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke" text-anchor="middle" dominant-baseline="central" pointer-events="none">${t}</text>`; s += lab(L.cusps[0], 'AC') + lab(L.cusps[9], 'MC') + lab(L.cusps[6], 'DC') + lab(L.cusps[3], 'IC'); }
   if (L.outer) s += angleLockSVG(L, X, Y, rAsp, rZo);
   // the serpent's body, from Rahu to Ketu of the chart's own serpent
   if (S.threads.serpent) {
@@ -2972,7 +2996,7 @@ const NAK_DEV = ['अश्विनी', 'भरणी', 'कृत्तिक
 const NAK_GLOSS = ['The Horse Twins', 'The Bearer', 'The Cutters', 'The Red One', 'Deer\'s Head', 'The Moist One', 'Light Returns', 'The Nourisher', 'The Embrace', 'The Mighty', 'First Red Fig', 'Later Red Fig', 'The Hand', 'The Brilliant', 'The Independent', 'Forked Branch', 'After Radha', 'The Eldest', 'The Root', 'First Unbeaten', 'Later Unbeaten', 'Hearing', 'The Wealthiest', 'Hundred Healers', 'First Lucky Feet', 'Later Lucky Feet', 'The Wealthy'];
 const MANS_GLOSS = ['The Two Signs', 'The Little Belly', 'The Many Ones', 'The Follower', 'The White Spot', 'The Brand', 'The Forearm', 'The Nose Tip', 'The Glance', 'The Forehead', 'The Mane', 'The Changer', 'The Howler', 'The Lofty One', 'The Covering', 'The Claws', 'The Crown', 'The Heart', 'The Raised Sting', 'The Ostriches', 'The Empty Place', 'Slayer\'s Luck', 'Swallower\'s Luck', 'Luck of Lucks', 'Luck of Tents', 'First Spout', 'Later Spout', 'Fish\'s Belly'];
 // Radii of everything the Stars thread draws outside the zodiac (its rim is 350). H is half the picture's side, star names included.
-const starRadii = alf => ({ nk0: 354, nk1: 406, kn0: 409, kn1: 415, m0: 419, m1: 471, c0: 474, c1: 490, rDot: alf ? 506 : 488, rLab: alf ? 522 : 504, H: alf ? 660 : 614 });
+const starRadii = alf => ({ nk0: 354, nk1: 406, kn0: 409, kn1: 415, m0: 419, m1: 471, c0: 474, c1: 490, rDot: alf ? 506 : 488, rLab: alf ? 534 : 512, H: alf ? 660 : 614 });
 // The 28 ring counts its equal sections from 0° Aries of the tropical zodiac (Agrippa) or of the Lahiri sidereal one.
 const mansSid = () => V5.mansFrame === 'sid';
 // a place between the tropical zodiac and the one a ring is cut in ('sid' = Lahiri)
@@ -3381,7 +3405,7 @@ const FIND_TOPICS = {
   reading: 'written reading interpretation ai reading text',
   sudarsana: 'sudarshana chakra three rings lagna moon sun agreement', ashtaka: 'ashtakavarga bindus sarva points', sbc: 'sarvatobhadra chakra vedha special stars star goddess',
   kota: 'kota chakra fort stambha svami pala', adhana: 'conception chart adhana trutine of hermes prenatal epoch estimate', arudha: 'arudha padas 12th from arudha lagna ketu special lagnas hora ghati upapada', saturn: 'saturn timeline sade sati transit you are here',
-  trident: 'shoola kalanala trident kali', tripataki: 'tripataki year chakra vedha', yogas: 'yogas raja dhana combinations', panchanga: 'panchanga tithi vara nakshatra yoga karana nitya five limbs',
+  trident: 'shoola kalanala trident trishula adi devi durga kali shiva', tripataki: 'tripataki year chakra vedha', yogas: 'yogas raja dhana combinations', panchanga: 'panchanga tithi vara nakshatra yoga karana nitya five limbs',
   shadbala: 'shadbala strength rupas', varsha: 'varshaphal tajika annual chart muntha year lord', tithipravesha: 'tithi pravesha birthday lunar return year', kalachakra: 'kalachakra dasha',
   ayurdaya: 'ayurdaya longevity', ayanamsa: 'ayanamsa lahiri raman krishnamurti comparator', cooc: 'varga co-occupancy divisional signs shared grid pairs',
   gana: 'gana deva manushya rakshasa host clan counts', knots: 'gandanta knots water fire junction', ishta: 'ishta devata seat karakamsha atmakaraka deity of the heart mahavidya tally extended reading devata map',
@@ -3390,7 +3414,7 @@ const FIND_TOPICS = {
   mid: 'midpoints trees', dial: '90 degree dial uranian hamburg', harm: 'harmonics', lots: 'lots arabic parts fortune spirit eros necessity', parans: 'parans rising setting culminating',
   returns: 'returns solar return lunar return', primary: 'primary directions placidus naibod ptolemy', ast: 'chiron asteroids lilith 1181 kaali hekate tno', acg: 'astrocartography map lines places relocation',
   bazi: 'bazi four pillars chinese stems branches nayin da yun luck pillars', tibet: 'tibetan la sok lu wang lungta elements', maya: 'maya tzolkin haab long count calendar round',
-  manazil: 'manazil arabic lunar mansions 28 picatrix agrippa stations', egdecans: 'egyptian decans dendera', mulapin: 'mul.apin paths anu enlil ea babylonian', xiu: 'xiu chinese lunar lodges 28',
+  manazil: 'manazil arabic lunar mansions 28 picatrix agrippa stations stars sidereal precession ayanamsa', egdecans: 'egyptian decans dendera', mulapin: 'mul.apin paths anu enlil ea babylonian', xiu: 'xiu chinese lunar lodges 28',
   hits: 'star hits', stars: 'star list', consts: '48 constellations', chart: 'this chart', all: 'across all charts'
 };
 // [selector, label, topic words, shown only in Advanced, test for whether this chart has the control at all]
@@ -4356,7 +4380,7 @@ function yoniKootaBox(Aname, Bname, sidA, sidB) {
   return box('Yoni koota (Moon to Moon)', h);
 }
 // ---------- Jyotish tab (v4.3): Sudarsana, Ashtakavarga, Sarvatobhadra, Kota, Arudhas, Saturn, tridents, Tripataki ----------
-const JY_SUBS = [['sudarsana', 'Sudarsana'], ['ashtaka', 'Ashtakavarga'], ['sbc', 'Sarvatobhadra'], ['kota', 'Kota'], ['arudha', 'Arudhas & lagnas'], ['saturn', 'Saturn timeline'], ['trident', "Kali's trident"], ['tripataki', 'Tripataki year']];
+const JY_SUBS = [['sudarsana', 'Sudarsana'], ['ashtaka', 'Ashtakavarga'], ['sbc', 'Sarvatobhadra'], ['kota', 'Kota'], ['arudha', 'Arudhas & lagnas'], ['saturn', 'Saturn timeline'], Object.defineProperty(['trident', ''], 1, { get: () => tridentName() }), ['tripataki', 'Tripataki year']];
 const JY_EXTRA = {}; // panels added after v4.43 register here: JY_SUBS entry + JY_EXTRA[key] = pane function
 const JY_PL = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn', 'node_true', 'snode_true'];
 const JY_SHORT = { uranus: 'Ur', neptune: 'Ne', pluto: 'Pl', lilith_mean: 'Li', sun: 'Su', moon: 'Mo', mars: 'Ma', mercury: 'Me', jupiter: 'Ju', venus: 'Ve', saturn: 'Sa', node_true: 'Ra', snode_true: 'Ke', asc: 'La' };
@@ -4736,9 +4760,10 @@ function saturnPane() {
   return box('Saturn timeline', h);
 }
 
-// ----- 7. Shoola and Kalanala: Kali's trident -----
+// ----- 7. Shoola and Kalanala: the trident, Adi Devi's under the Shakta lens and Shiva's under the classical one -----
+const tridentName = () => `${lensDeity('trident')}'s trident`;
 const TRI_PART = k => [1, 2, 28].includes(k) ? 'tip' : [3, 4, 26, 27].includes(k) ? 'centre prong' : [5, 6, 7, 23, 24, 25].includes(k) ? 'cross-bar' : [8, 9, 10, 20, 21, 22].includes(k) ? 'side prong' : 'shaft';
-const KALANALA_RES = k => [1, 2, 28].includes(k) ? ['fear and anxiety', 'vs'] : [9, 21].includes(k) ? ['healing; illness lifts', 'm'] : k >= 11 && k <= 19 ? ['danger: the shaft where Kali grips', 'vs'] : ['gains in every field', 's'];
+const KALANALA_RES = k => [1, 2, 28].includes(k) ? ['fear and anxiety', 'vs'] : [9, 21].includes(k) ? ['healing; illness lifts', 'm'] : k >= 11 && k <= 19 ? [`danger: the shaft where ${lensDeity('trident')} grips`, 'vs'] : ['gains in every field', 's'];
 const PRONG_SHAKTI = k => [8, 9, 10].includes(k) ? 'the right prong, Kriya (action)' : [20, 21, 22].includes(k) ? 'the left prong, Ichchha (will)' : [1, 2, 28, 3, 4, 26, 27].includes(k) ? 'the centre prong, Jnana (knowing)' : '';
 function tridentXY(k) {
   const P = { 28: [-34, 34], 1: [0, 10], 2: [34, 34], 3: [34, 82], 4: [34, 128], 5: [80, 170], 6: [135, 170], 7: [190, 170], 8: [210, 130], 9: [210, 84], 10: [210, 38], 11: [34, 214], 12: [34, 262], 13: [34, 310], 14: [34, 358], 15: [0, 404], 16: [-34, 358], 17: [-34, 310], 18: [-34, 262], 19: [-34, 214], 20: [-210, 38], 21: [-210, 84], 22: [-210, 130], 23: [-190, 170], 24: [-135, 170], 25: [-80, 170], 26: [-34, 128], 27: [-34, 82] };
@@ -4783,7 +4808,7 @@ function tridentPane() {
   const mk = (start, withTr) => { const t = withTr ? trAt(start) : {}; return (k, nk) => ({ cls: (start + k - 1) % 28 === j28 ? 'janma' : '', txt: (t[k] || []).join(' ') }); };
   const kN = kOf(sunNat, j28), kT = kOf(sunNow, j28), kM = kOf(moonNow, j28);
   const res = k => { const [t, c] = KALANALA_RES(k); return `${tag(t, c)} on ${PRONG_SHAKTI(k) || 'the ' + TRI_PART(k)}`; };
-  let h = `<p class="lead">Kali's trident: the Sun's star stands at the centre point and the other 27 stars, Abhijit among them, run clockwise around the prongs, the cross-bar and the shaft. Where your birth star falls tells how the Sun's month treats you. The three prongs are read as the Devi's three powers: Ichchha (will), Jnana (knowing) and Kriya (action).</p>`;
+  let h = `<p class="lead">${tridentName()}: the Sun's star stands at the centre point and the other 27 stars, Abhijit among them, run clockwise around the prongs, the cross-bar and the shaft. Where your birth star falls tells how the Sun's month treats you. The three prongs are read as ${S.shakta ? 'the Devi' : 'Shiva'}'s three powers: Ichchha (will), Jnana (knowing) and Kriya (action).</p>`;
   h += `<div><div><h4>Kalanala now · Sun in ${esc(NAK28[sunNow])}</h4>${tridentSVG(sunNow, 'Kalanala trident from the transiting Sun', mk(sunNow, true))}<p>Your birth star (${esc(NAK28[j28])}) is <strong>${ORD(kT)}</strong> from the Sun: ${res(kT)}.</p></div>`;
   const sunB = V5.shoolaBase === 'moon' ? j28 : nak28(NAT.sun.sid), pts = JY_PL.concat(tu() ? [] : ['asc']), under = {};
   const SH = { sun: 'Su', moon: 'Mo', mars: 'Ma', mercury: 'Me', jupiter: 'Ju', venus: 'Ve', saturn: 'Sa', node_true: 'Ra', snode_true: 'Ke', asc: 'As' };
@@ -4796,7 +4821,7 @@ function tridentPane() {
   h += `<p class="tiny">Gold ring: your birth star. Letters beside a star: planets passing through it on ${fdate(S.date)}.</p>`;
   h += `<h4>The Kalanala readings by count from the Sun</h4>` + ul(['1st, 2nd and 28th (the point): fear and anxiety.', '3rd, 4th, 8th, 10th, 20th, 22nd, 26th, 27th, and the cross-bar 5th to 7th and 23rd to 25th: gains in every field.', '9th and 21st: illness lifts, healing.', '11th to 19th (the shaft): danger; the old texts say death only in the rarest cases.']);
   h += GUESS_S('trident', 'Kalanala follows the Surya Kalanala rules (Sun\'s star at number 1, 28 stars clockwise). The figure is a reconstruction: the source gives the readings by count, and their mirror pattern fixes the shape (point 1, shaft 11 to 19, cross-bar 5 to 7 and 23 to 25), but the exact star positions in the old diagram may differ. Shoola follows the Kundli tool\'s layout: the 28 stars counted from the base star (the birth Sun\'s) at the foot of the handle, each birth planet and the Lagna written under its star. That is one modern tool, not a classical text. The drawing and the position names match the tool\'s screenshot; the names for the inner side of each side prong and the two ends of the crossbar are named here by analogy, since its table does not show them. No readings yet, only positions. The Base switch can move the Shoola count to the birth star (the Moon\'s), as other teachers count it, with the 9th, 15th and 21st stars at the three tips; the layout is unchanged.');
-  return box("Shoola and Kalanala: Kali's trident", h);
+  return box(`Shoola and Kalanala: ${tridentName()}`, h);
 }
 
 // ----- 8. Tripataki year -----
@@ -7264,7 +7289,7 @@ const mansSpan = i => { const a = mansToTrop(i * 360 / 28), at = l => `${posShor
 const mansFrameChips = () => v5Chips('mansFrame', [['trop', 'Tropical'], ['sid', 'Sidereal']], '28 mansions counted in');
 const mansRingBtn = () => { const on = !!S.threads.stars; return `<p><button type="button" class="chip ${on ? 'on' : ''}" data-mansring aria-pressed="${on}">${on ? 'Shown on the wheel with the Stars thread (hide)' : 'Show on the wheel (turns on the Stars thread)'}</button></p>`; };
 document.addEventListener('click', ev => { if (!(ev.target.closest && ev.target.closest('[data-mansring]'))) return; S.threads.stars = !S.threads.stars; persist(); REFOCUS = KEEP = '[data-mansring]'; render(); });
-const mansNoteHTML = L => S.threads.stars && starsFrame(L) ? `<div class="mansnote"><p class="tiny muted">Inner ring: the 27 Vedic nakshatras (equal 13°20′, Lahiri sidereal; Abhijit has no slice). Outer ring: the 28 lunar mansions, with their Arabic and Latin names (equal 12°51′26″). Where the wheel is small the slices show numbers: zoom in with + to read the names. Hover or focus a slice to link it to its counterpart; Escape clears.</p><p class="tiny muted">The letter on each nakshatra is its gana (host): <b>D</b> Deva, the gods; <b>M</b> Manushya, humankind; <b>R</b> Rakshasa, the demon clan.</p>${mansFrameChips()}</div>` : '';
+const mansNoteHTML = L => S.threads.stars && starsFrame(L) ? `<div class="mansnote"><p class="tiny muted">Inner ring: the 27 Vedic nakshatras (equal 13°20′, Lahiri sidereal; Abhijit has no slice). Outer ring: the 28 lunar mansions, with their Arabic and Latin names (equal 12°51′26″). Where the wheel is small the slices show numbers: zoom in with + to read the names. Hover or focus a slice to link it to its counterpart; Escape clears.</p><p class="tiny muted">The letter on each nakshatra is its gana (host): <b>D</b> Deva, the gods; <b>M</b> Manushya, humankind; <b>R</b> Rakshasa, the demon clan.</p>${mansFrameChips()}<p><button type="button" class="linkbtn" data-starstations>The stars of the stations, and how the sidereal sky is kept</button></p></div>` : '';
 // hover / focus link between the two mansion rings
 function mansLink(i) {
   mansUnlink(); const svg = document.querySelector('.wheelwrap svg[role="img"]'); if (!svg) return;
@@ -7546,8 +7571,31 @@ function manazilPane() {
   const held = i => crIds().filter(id => mansionOf(NAT[id].trop) === i).map(id => GLYPH[id] ? `<span class="g" title="${esc(nm(id))}">${GLYPH[id]}&#xFE0E;</span>` : esc(nm(id))).join(' ');
   const xr = MANAZIL.map((m, i) => tr([`${i + 1}`, `<button type="button" class="linkbtn" data-mansag="${i}" title="Open on the ring of the 28 mansions">${esc(m[0])}</button><br><span lang="ar" dir="rtl" class="tiny">${MANAZIL_AR[i]}</span>`, `<b>${esc(MANSIONS[i])}</b>, ${esc(MANS_INFO[i][0])}<br><span class="tiny">${esc(MANS_INFO[i][1])}</span><br><span class="tiny muted">Image: ${esc(MANS_INFO[i][2])}</span>`, esc(PICATRIX_MANS[i][0]), esc(PICATRIX_MANS[i][1]), held(i)], `id="mans-row-${i + 1}"${i === mo ? ' class="cur"' : ''}`));
   const xh = `<h4 style="margin-top:16px">The 28 mansions: Arabic, Agrippa and Picatrix</h4>` + table(['#', 'Station', 'Agrippa (II.33, II.46)', 'Picatrix I.4 favours', 'Picatrix I.4 turned to', 'Here'], xr) + `<p class="tiny">Both books count the stations in equal parts from 0° Aries of the tropical zodiac; on the Sidereal frame the birth points move but the texts stay with the station number. Agrippa's list descends from the same Arabic sources as Picatrix, so the two often agree; where they differ, both are shown.</p>`;
-  return box('Arabic manazil: the 28 lunar stations', h + xh + cringMethod('manazil'));
+  return box('Arabic manazil: the 28 lunar stations', h + xh + cringMethod('manazil')) + starStationsBox();
 }
+// ---------- the stars the 28 stations are named after, and how the page keeps the sidereal sky ----------
+// [station index, star of the Alfonsine catalog]: only stars that the station list (MANAZIL) names
+const STATION_STARS = [[0, 'Sheratan'], [2, 'Pleiades'], [3, 'Aldebaran'], [5, 'Alhena'], [6, 'Castor'], [6, 'Pollux'], [7, 'Praesepe'], [9, 'Regulus'], [11, 'Denebola'], [12, 'Zavijava'], [13, 'Spica'], [15, 'Zubenelgenubi'], [16, 'Dschubba'], [17, 'Antares'], [18, 'Shaula'], [21, 'Dabih'], [23, 'Sadalsuud'], [25, 'Markab'], [26, 'Algenib'], [27, 'Mirach']];
+function starStationsBox() {
+  const w = 360 / 28, ay = ringAy(), yr = BIRTH.date.getUTCFullYear(), of = l => Math.floor(E.norm(l) / w);
+  const S28 = STATION_STARS.map(([i, n]) => { const st = ALF_NOW.find(x => x.n === n); return st && { i, st, t: of(st.lon), s: of(st.lon - ay) }; }).filter(Boolean);
+  const cell = (k, i) => k === i ? `<b class="teal">${k + 1}, its own</b>` : `${k + 1}, ${esc(MANAZIL[k][0])}`, cnt = f => S28.filter(x => x[f] === x.i).length;
+  const rows = S28.map(x => tr([`${x.i + 1}. ${esc(MANAZIL[x.i][0])}<br><span class="tiny muted">Agrippa: ${esc(MANSIONS[x.i])}</span>`, `${esc(x.st.n)} <span class="tiny muted">${esc(x.st.by)}</span>`, posShort(x.st.lon), cell(x.t, x.i), posShort(E.norm(x.st.lon - ay)), cell(x.s, x.i)]));
+  const deg = `${Math.floor(ay)}°${String(Math.floor(ay % 1 * 60)).padStart(2, '0')}′`;
+  const h = `<p>The Arabic manazil are named after real stars: al-Dabaran is Aldebaran, al-Qalb is Antares, the Scorpion's heart. Agrippa's 28 mansions are the same stations with Latin names. Both he and the Picatrix cut them as 28 equal parts from 0° Aries of the <b>tropical</b> zodiac, which begins at the spring equinox.</p>
+<p>The equinox moves back through the stars by about 1° in 72 years, so in a tropical count the stars slowly leave the sections that carry their names. In the <b>sidereal</b> zodiac they keep their places. The two zodiacs agreed around 285 CE by the Lahiri reckoning; at this birth (${yr}) they stand <b>${deg}</b> apart, nearly two whole stations.</p>
+<p class="lead">Of the ${S28.length} station stars below, <b>${cnt('s')}</b> stand in their own station by the sidereal count and <b>${cnt('t')}</b> by the tropical one.</p>
+<p>Tropical counts from the seasons, sidereal from the stars; this table tests only the star match.</p>`
+    + table(['Station', 'Its star', 'Tropical', 'Tropical station', 'Sidereal', 'Sidereal station'], rows)
+    + `<h4 style="margin-top:16px">How the page keeps the sidereal sky</h4>` + ul([
+      `<b>One offset.</b> Every sidereal place is the tropical one less the ayanamsa of the birth moment (Lahiri, ${deg} here).`,
+      `<b>The nakshatras are always sidereal.</b> The ring of 27 is cut from 0° of the sidereal zodiac on every wheel that shows it. The choice of zodiac for the 28 mansions never moves it.`,
+      `<b>The stars move with the sky.</b> Their catalog places for the year 2000 are carried to the birth date by precession, so on the tropical, sidereal and draconic wheels each star keeps its distance from the birth points and the nakshatras.`,
+      `<b>The 28 mansions can be read either way,</b> with the Tropical and Sidereal buttons above. Tropical is how Agrippa and the Picatrix count. Sidereal ties the count to the stars. The names, images and texts stay with the station's number in both.`
+    ]) + `<p class="tiny">The stations are equal parts, but their stars are not evenly spaced, so a few stars miss their own station in either count. The oldest Arabic stations were the stars themselves, watched as they rose and set, with no equal parts. The fifteen Behenian stars are a separate list, whose images Agrippa gives in II.47. A star's own small motion since the year 2000 is left out here.</p>`;
+  return `<div id="starstations">${box('The stars of the Arabic and Agrippan stations, and how the sidereal sky is kept', h)}</div>`;
+}
+document.addEventListener('click', ev => { if (!(ev.target.closest && ev.target.closest('[data-starstations]'))) return; S.tab = 'world'; WSUB = 'manazil'; store.set('wsub', WSUB); persist(); render(); const b = document.getElementById('starstations'); if (b) b.scrollIntoView({ block: 'start' }); });
 function egDecanPane() {
   const rows = crIds().map(id => { const i = Math.floor(ringFromTrop(NAT[id].trop) / 10), x = EG_DECANS[i]; return tr([ptRow(id), `${SIGNS[Math.floor(i / 3)]} ${['I', 'II', 'III'][i % 3]}`, esc(x[0]), esc(x[1]), i === 9 ? 'Sothis, Sirius: the decan whose rising opened the year' : '']); });
   const h = v5Chips('ringFrame', [['trop', 'Tropical'], ['sid', 'Sidereal']], 'Frame') + table(['Point', 'Decan', 'Egyptian name', 'Greco-Egyptian', 'Note'], rows) + ringBtn('decans');
