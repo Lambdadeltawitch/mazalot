@@ -4,7 +4,7 @@ const NAK_DEV = ['अश्विनी', 'भरणी', 'कृत्तिक
 const NAK_GLOSS = ['The Horse Twins', 'The Bearer', 'The Cutters', 'The Red One', 'Deer\'s Head', 'The Moist One', 'Light Returns', 'The Nourisher', 'The Embrace', 'The Mighty', 'First Red Fig', 'Later Red Fig', 'The Hand', 'The Brilliant', 'The Independent', 'Forked Branch', 'After Radha', 'The Eldest', 'The Root', 'First Unbeaten', 'Later Unbeaten', 'Hearing', 'The Wealthiest', 'Hundred Healers', 'First Lucky Feet', 'Later Lucky Feet', 'The Wealthy'];
 const MANS_GLOSS = ['The Two Signs', 'The Little Belly', 'The Many Ones', 'The Follower', 'The White Spot', 'The Brand', 'The Forearm', 'The Nose Tip', 'The Glance', 'The Forehead', 'The Mane', 'The Changer', 'The Howler', 'The Lofty One', 'The Covering', 'The Claws', 'The Crown', 'The Heart', 'The Raised Sting', 'The Ostriches', 'The Empty Place', 'Slayer\'s Luck', 'Swallower\'s Luck', 'Luck of Lucks', 'Luck of Tents', 'First Spout', 'Later Spout', 'Fish\'s Belly'];
 // Radii of everything the Stars thread draws outside the zodiac (its rim is 350). H is half the picture's side, star names included.
-const starRadii = alf => ({ nk0: 354, nk1: 406, kn0: 409, kn1: 415, m0: 419, m1: 471, c0: 474, c1: 490, rDot: alf ? 506 : 488, rLab: alf ? 522 : 504, H: alf ? 660 : 614 });
+const starRadii = alf => ({ nk0: 354, nk1: 406, kn0: 409, kn1: 415, m0: 419, m1: 471, c0: 474, c1: 490, rDot: alf ? 506 : 488, rLab: alf ? 534 : 512, H: alf ? 660 : 614 });
 // The 28 ring counts its equal sections from 0° Aries of the tropical zodiac (Agrippa) or of the Lahiri sidereal one.
 const mansSid = () => V5.mansFrame === 'sid';
 // a place between the tropical zodiac and the one a ring is cut in ('sid' = Lahiri)

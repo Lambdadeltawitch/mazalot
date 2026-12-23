@@ -131,6 +131,30 @@ function sector(X, Y, a0, a1, rIn, rOut) {
   return `M${f1(X(a0, rOut))} ${f1(Y(a0, rOut))} A${rOut} ${rOut} 0 0 0 ${f1(X(a1, rOut))} ${f1(Y(a1, rOut))} L${f1(X(a1, rIn))} ${f1(Y(a1, rIn))} A${rIn} ${rIn} 0 0 1 ${f1(X(a0, rIn))} ${f1(Y(a0, rIn))} Z`;
 }
 function starsFrame(L) { const ay = E.norm(NAT.asc.trop - NAT.asc.sid); return sidFrame(0, L) == null ? null : (trop => sidFrame(E.norm(trop - ay), L)); }
+// Star names round the dots. Each name stands as near its own star as the names beside it allow, always in the order of the stars, so no two
+// names overlap and no two leaders cross. items: { a (longitude), t (text), fs (font size) }, sorted by a. Gives per item the middle of its
+// text (x, y) and its leader: straight out from the dot, past the other dots, then across to the name. The names stay outside the circle rLab and the leaders inside it.
+function starLabels(items, X, Y, rDot, rLab) {
+  const n = items.length, PADX = 5, PADY = 2, rOut = rDot + 7; if (!n) return [];
+  const size = items.map(p => [labelEm(p.t, .5) * p.fs * 1.05 / 2, p.fs * .6]); // half width, half height
+  const cl = v => Math.max(-1, Math.min(1, v * 3)); // which side of the ray's end the name lies on: outward at the sides, centred over it at the top and bottom
+  const at = (i, a) => { const ux = (X(a, 100) - 360) / 100, uy = (Y(a, 100) - 360) / 100; return { x: 360 + ux * rLab + size[i][0] * cl(ux), y: 360 + uy * rLab + size[i][1] * cl(uy) }; };
+  const pos = items.map(p => p.a), box = pos.map((a, i) => at(i, a)); // pos keeps rising and may pass 360, so the order cannot turn over
+  const near = (i, j) => { const b = box[i], c = box[j]; return Math.abs(b.x - c.x) < size[i][0] + size[j][0] + PADX && Math.abs(b.y - c.y) < size[i][1] + size[j][1] + PADY; };
+  for (let it = 0, mv = n > 1; mv && it < 1500; it++) {
+    mv = false;
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n, gap = pos[j] + (j ? 0 : 360) - pos[i];
+      if (gap >= .8 && !near(i, j)) continue;
+      pos[i] -= .12; pos[j] += .12; box[i] = at(i, pos[i]); box[j] = at(j, pos[j]); mv = true;
+    }
+  }
+  return items.map((p, i) => {
+    const turn = pos[i] - p.a, k = Math.max(1, Math.ceil(Math.abs(turn) / 3)); let d = `M${f1(X(p.a, rDot))} ${f1(Y(p.a, rDot))}`;
+    for (let q = 0; q <= k; q++) { const a = p.a + turn * q / k, r = rOut + (rLab - 4 - rOut) * q / k; d += ` L${f1(X(a, r))} ${f1(Y(a, r))}`; } // a long way round follows the ring, so it cannot cut back through the dots
+    return { x: box[i].x, y: box[i].y, d };
+  });
+}
 function starsRing(L, X, Y) {
   const fromTrop = starsFrame(L); if (!fromTrop) return '';
   let s = '<g>'; const SL = (k, i) => S.sel && S.sel.kind === k && S.sel.i === i ? ' stroke="var(--text)" stroke-width="2.2"' : '';
@@ -163,19 +187,18 @@ function starsRing(L, X, Y) {
       s += `<text font-size="7.6" font-family="var(--mono)" font-weight="600" fill="var(--gold)" opacity=".92" pointer-events="none" dy="2.5"><textPath href="#${pid}" startOffset="50%" text-anchor="middle">${esc(c.n.toUpperCase())}</textPath></text>`;
     });
   }
-  // the birth points: short ticks at the edges of both rings, so that no line runs through a name
-  STAR_IDS.forEach(id => { if (!NAT[id] || (tu() && ['asc', 'mc'].includes(id))) return; const a = fromTrop(NAT[id].trop), rak = ganaOf(E.nak(NAT[id].sid).i) === 'Rakshasa'; [[nk0 - 3, nk0 + 4], [nk1 - 1, m0 + 1], [m1 - 4, alfOn ? c0 : m1 + 4]].forEach(([p, q]) => { s += `<line x1="${f1(X(a, p))}" y1="${f1(Y(a, p))}" x2="${f1(X(a, q))}" y2="${f1(Y(a, q))}" stroke="${rak ? 'var(--gold)' : 'var(--text)'}" stroke-width="2" pointer-events="none"/>`; }); });
+  // the birth points: short ticks just outside the edges of both rings, so that no line runs through a name
+  STAR_IDS.forEach(id => { if (!NAT[id] || (tu() && ['asc', 'mc'].includes(id))) return; const a = fromTrop(NAT[id].trop), rak = ganaOf(E.nak(NAT[id].sid).i) === 'Rakshasa'; [[nk0 - 4, nk0], [nk1, m0], [m1, alfOn ? c0 : m1 + 4]].forEach(([p, q]) => { s += `<line x1="${f1(X(a, p))}" y1="${f1(Y(a, p))}" x2="${f1(X(a, q))}" y2="${f1(Y(a, q))}" stroke="${rak ? 'var(--gold)' : 'var(--text)'}" stroke-width="2" pointer-events="none"/>`; }); });
   s += `<circle cx="360" cy="360" r="${rDot}" fill="none" stroke="var(--line)" stroke-dasharray="2 4" pointer-events="none"/>`;
   if (!alfOn) {
     // Original 15 Behenian stars
     const items = BEHEN_NOW.map(([n, l], idx) => ({ n, l, idx, a: fromTrop(l), hit: STAR_HITS.find(h => h[0] === n) })).sort((p, q) => p.a - q.a);
-    const pos = items.map(p => p.a);
-    for (let it = 0; it < 200; it++) { let mv = false; for (let i = 0; i < pos.length; i++) { const j = (i + 1) % pos.length, gap = E.norm(pos[j] - pos[i]); if (gap < 7) { const d = (7 - gap) / 2; pos[i] -= d; pos[j] += d; mv = true; } } if (!mv) break; }
+    const labs = starLabels(items.map(p => ({ a: p.a, t: `✶ ${p.n}`, fs: 11 })), X, Y, rDot, rLab);
     items.forEach((p, i) => {
-      const col = p.hit ? 'var(--rose)' : 'var(--blue)', la = pos[i], tx = X(la, rLab), ty = Y(la, rLab), c = Math.cos((180 + (la - (L.asc || 0))) * Math.PI / 180);
+      const col = p.hit ? 'var(--rose)' : 'var(--blue)', lab = labs[i];
       const tip = p.hit ? `${p.n} · within 1.5° of ${p.hit[2].map(h => nm(h[0]) + ' (' + orbFmt(h[1]) + ')').join(', ')}` : p.n;
       const sel_ = S.sel && S.sel.kind === 'star' && S.sel.i === p.idx;
-      s += `<g data-ring="star:${p.idx}" role="button" tabindex="0" style="cursor:pointer"><title>${esc(tip)}</title>${sel_ ? `<circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="8" fill="none" stroke="var(--text)" stroke-width="1.6"/>` : ''}<circle cx="${f1(X(la, rLab))}" cy="${f1(Y(la, rLab))}" r="14" fill="transparent"/><line x1="${f1(X(p.a, rDot))}" y1="${f1(Y(p.a, rDot))}" x2="${f1(X(la, rLab - 8))}" y2="${f1(Y(la, rLab - 8))}" stroke="${col}" stroke-width=".7"/><circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="3.6" fill="${col}"/><text x="${f1(tx)}" y="${f1(ty)}" font-size="11" font-family="var(--sans)" font-weight="${p.hit ? 700 : 400}" fill="${col}" text-anchor="${c > .3 ? 'start' : c < -.3 ? 'end' : 'middle'}" dominant-baseline="central">✶ ${esc(p.n)}</text></g>`;
+      s += `<g data-ring="star:${p.idx}" role="button" tabindex="0" style="cursor:pointer"><title>${esc(tip)}</title>${sel_ ? `<circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="8" fill="none" stroke="var(--text)" stroke-width="1.6"/>` : ''}<circle cx="${f1(lab.x)}" cy="${f1(lab.y)}" r="14" fill="transparent"/><path d="${lab.d}" fill="none" stroke="${col}" stroke-width=".7" stroke-linejoin="round"/><circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="3.6" fill="${col}"/><text x="${f1(lab.x)}" y="${f1(lab.y)}" font-size="11" font-family="var(--sans)" font-weight="${p.hit ? 700 : 400}" fill="${col}" text-anchor="middle" dominant-baseline="central">✶ ${esc(p.n)}</text></g>`;
     });
   } else {
     // Alfonsine Tables star ring: all 127 stars plotted as clickable dots; hits + major classical stars labeled
@@ -195,17 +218,16 @@ function starsRing(L, X, Y) {
     });
     // Labeled major & chart-hit Alfonsine stars
     labeled.sort((p, q) => p.a - q.a);
-    const pos = labeled.map(p => p.a), minGap = Math.min(7.2, 345 / Math.max(labeled.length, 1));
-    for (let it = 0; it < 260; it++) { let mv = false; for (let i = 0; i < pos.length; i++) { const j = (i + 1) % pos.length, gap = E.norm(pos[j] - pos[i]); if (gap < minGap) { const d = (minGap - gap) / 2; pos[i] -= d; pos[j] += d; mv = true; } } if (!mv) break; }
+    const labs = starLabels(labeled.map(p => ({ a: p.a, t: `${p.st.bh ? '✶' : '✦'} ${p.st.n}`, fs: p.nh || p.th ? 10.5 : 9.5 })), X, Y, rDot, rLab);
     labeled.forEach((p, i) => {
       const col = p.nh ? 'var(--rose)' : p.th ? 'var(--gold)' : 'var(--blue)';
-      const la = pos[i], tx = X(la, rLab), ty = Y(la, rLab), c = Math.cos((180 + (la - (L.asc || 0))) * Math.PI / 180);
+      const lab = labs[i];
       const cn = ALF_CONST[p.st.c][0];
       let tip = `${p.st.n} (${p.st.a}) · ${cn} · ${p.st.p} · ${p.st.nt}`;
       if (p.nh) tip += ` · natal: ${p.nh.map(h => nm(h[0]) + ' (' + orbFmt(h[1]) + ')').join(', ')}`;
       if (p.th) tip += ` · active: ${p.th.map(h => (h[0].name || nm(h[0].id)) + ' (' + orbFmt(h[1]) + ')').join(', ')}`;
       const sel_ = S.sel && S.sel.kind === 'alf' && S.sel.i === p.st.idx;
-      s += `<g data-ring="alf:${p.st.idx}" role="button" tabindex="0" style="cursor:pointer"><title>${esc(tip)}</title>${sel_ ? `<circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="8" fill="none" stroke="var(--text)" stroke-width="1.6"/>` : ''}<circle cx="${f1(X(la, rLab))}" cy="${f1(Y(la, rLab))}" r="11" fill="transparent"/><line x1="${f1(X(p.a, rDot))}" y1="${f1(Y(p.a, rDot))}" x2="${f1(X(la, rLab - 7))}" y2="${f1(Y(la, rLab - 7))}" stroke="${col}" stroke-width="${p.nh || p.th ? .95 : .65}" opacity="${p.nh || p.th ? .95 : .7}"/><circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="${p.nh || p.th ? 3.8 : 3.0}" fill="${col}"/><text x="${f1(tx)}" y="${f1(ty)}" font-size="${p.nh || p.th ? 10.5 : 9.5}" font-family="var(--sans)" font-weight="${p.nh || p.th ? 700 : 400}" fill="${col}" text-anchor="${c > .25 ? 'start' : c < -.25 ? 'end' : 'middle'}" dominant-baseline="central">${p.st.bh ? '✶' : '✦'} ${esc(p.st.n)}</text></g>`;
+      s += `<g data-ring="alf:${p.st.idx}" role="button" tabindex="0" style="cursor:pointer"><title>${esc(tip)}</title>${sel_ ? `<circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="8" fill="none" stroke="var(--text)" stroke-width="1.6"/>` : ''}<circle cx="${f1(lab.x)}" cy="${f1(lab.y)}" r="11" fill="transparent"/><path d="${lab.d}" fill="none" stroke-linejoin="round" stroke="${col}" stroke-width="${p.nh || p.th ? .95 : .65}" opacity="${p.nh || p.th ? .95 : .7}"/><circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="${p.nh || p.th ? 3.8 : 3.0}" fill="${col}"/><text x="${f1(lab.x)}" y="${f1(lab.y)}" font-size="${p.nh || p.th ? 10.5 : 9.5}" font-family="var(--sans)" font-weight="${p.nh || p.th ? 700 : 400}" fill="${col}" text-anchor="middle" dominant-baseline="central">${p.st.bh ? '✶' : '✦'} ${esc(p.st.n)}</text></g>`;
     });
   }
   return s + '</g>';
@@ -378,7 +400,6 @@ function wheelSVG(L) {
       const nx = L.cusps[(i + 1) % 12], mid = E.norm(c + E.norm(nx - c) / 2);
       s += `<g class="hn" data-house="${i + 1}" role="button" tabindex="0" aria-label="House ${i + 1}" style="cursor:pointer"><circle cx="${f1(X(mid, rHn))}" cy="${f1(Y(mid, rHn))}" r="10" fill="transparent"/><text x="${f1(X(mid, rHn))}" y="${f1(Y(mid, rHn))}" fill="var(--muted)" font-size="11" font-family="var(--mono)" text-anchor="middle" dominant-baseline="central">${i + 1}</text></g>`;
     });
-    if (!L.whole) { const lab = (lon, t) => `<text x="${f1(X(lon, rAsp - 13))}" y="${f1(Y(lon, rAsp - 13))}" fill="var(--gold)" font-size="9" font-family="var(--mono)" font-weight="700" text-anchor="middle" dominant-baseline="central" pointer-events="none">${t}</text>`; s += lab(L.cusps[0], 'AC') + lab(L.cusps[9], 'MC') + lab(L.cusps[6], 'DC') + lab(L.cusps[3], 'IC'); }
   }
   s += `<circle cx="${cx}" cy="${cy}" r="${rAsp}" fill="none" stroke="var(--line)" pointer-events="none"/>`;
   s += apsidalSkeletonSVG(L, X, Y, rAsp);
@@ -395,6 +416,8 @@ function wheelSVG(L) {
     s += sw(A1, B1, a.type, FA ? .06 : T.any ? (hl ? .95 : .1) : .68, a);
   });
   if (FA) s += figChordsSVG(FA, posOf, X, Y, rAsp);
+  // the angles' letters, over the aspect lines and with a clear edge, so that no line runs through them
+  if (L.cusps && !L.whole) { const lab = (lon, t) => `<text x="${f1(X(lon, rAsp - 13))}" y="${f1(Y(lon, rAsp - 13))}" fill="var(--gold)" font-size="9" font-family="var(--mono)" font-weight="700" stroke="var(--panel)" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke" text-anchor="middle" dominant-baseline="central" pointer-events="none">${t}</text>`; s += lab(L.cusps[0], 'AC') + lab(L.cusps[9], 'MC') + lab(L.cusps[6], 'DC') + lab(L.cusps[3], 'IC'); }
   if (L.outer) s += angleLockSVG(L, X, Y, rAsp, rZo);
   // the serpent's body, from Rahu to Ketu of the chart's own serpent
   if (S.threads.serpent) {

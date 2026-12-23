@@ -86,6 +86,7 @@ function lensDeity(kind, key, n) {
     const XM = { 3: SHAKTA_D3_MAP, 10: SHAKTA_D10_MAP, 12: SHAKTA_D12_MAP, 16: SHAKTA_D16_MAP, 24: SHAKTA_D24_MAP, 30: SHAKTA_D30_MAP, 40: SHAKTA_D40_MAP, 45: SHAKTA_D45_MAP, 60: SHAKTA_D60_MAP }[n];
     return (XM && XM[d]) || d;
   }
+  if (kind === 'trident') return sh ? 'Adi Devi' : 'Shiva'; // whose trishula the Shoola and Kalanala tridents are
   if (kind === 'shaktaNak') return sh ? SHAKTA_NAK_DEITY[key] || '' : '';
   return '';
 }
