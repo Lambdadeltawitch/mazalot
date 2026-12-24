@@ -10,6 +10,10 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 - Yogas also tests the yogas of the Sun and the Moon, the Nabhasa patterns, Parijata and Matru Sneha.
 - Shadbala also shows Ishta and Kashta phala, Vimshopaka bala and Vaisheshikamsha, and lets you choose when the Moon counts as benefic.
 - A divisional chart has "What if the birth time is off?": each rising sign up to ten minutes either way, with the houses it gives.
+- New Jyotish panels: Upagrahas & karakas (with Varnada and Pranapada lagna, and seven against eight karakas), Sahams & sphutas (with the Yogi points), the Kalachakra wheel of directions, and Two vargas together.
+- Sarvatobhadra fills its inner cells with letters, signs, tithi groups and weekdays, and shows which of the chart's own cells a vedha passes over. The special stars can be counted from the rising star, or with 28 stars.
+- Sudarsana can use any divisional chart, show upagrahas or special lagnas, and lists its twelve years and the twelve parts of the running one.
+- Varshaphal adds Harsha bala and Dwadasha-vargiya bala.
 - Both trees have a key to their lines.
 
 ## 1.9.0
