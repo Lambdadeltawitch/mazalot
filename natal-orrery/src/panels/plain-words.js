@@ -60,7 +60,23 @@ const PLAIN_TAB = {
   synastry: 'Sets this chart beside another, and shows where the two touch.',
   threads: 'Follows one theme at a time through the whole chart.',
   alfonsine: 'Shows which fixed stars stand beside the planets, from the star list of King Alfonso.',
-  timing: 'Shows what is running now, what ends next and what comes after.',
   reading: 'Puts the chart into sentences.'
 };
-const withPlainTab = (html, k) => PLAIN_TAB[k] ? html.replace('</h3>', `</h3><p class="plainline"><b>In plain words:</b> ${esc(PLAIN_TAB[k])}</p>`) : html;
+const PLAIN_TIMING = { now: 'Shows what is running now and what changes next.', periods: 'Lists the chapters of life, by six ways of dividing it, with dates.', moon: 'Shows who rules each hour of the day, and what the Moon does through the month.', slow: 'Draws the slow planets across the months ahead, and the inner Moon that takes about 27 years to go round.' };
+const withPlainTab = (html, k) => { const t = k === 'timing' ? PLAIN_TIMING[timingGroup()] : PLAIN_TAB[k]; return t ? html.replace('</h3>', `</h3><p class="plainline"><b>In plain words:</b> ${esc(t)}</p>`) : html; };
+// ---------- pins: a star on each panel, and a row of the starred ones above the tabs that have panels ----------
+const PIN_TABS = { jyotish: [() => JY_SUBS, 'jsub'], yours: [() => YL_SUBS, 'ysub'], pro: [() => PRO_SUBS, null], world: [() => WS_SUBS, null], timing: [() => timingGroups(), null] };
+let PINS = store.get('pins', []); if (!Array.isArray(PINS)) PINS = [];
+const pinSub = tab => tab === 'jyotish' ? (JY_SUBS.some(x => x[0] === S.jsub) ? S.jsub : 'sudarsana') : tab === 'yours' ? (YL_SUBS.some(x => x[0] === S.ysub) ? S.ysub : 'gana') : tab === 'pro' ? (PRO_SUBS.some(x => x[0] === PRO.sub) ? PRO.sub : 'mid') : tab === 'world' ? (WS_SUBS.some(x => x[0] === WSUB) ? WSUB : WS_SUBS[0][0]) : tab === 'timing' ? timingGroup() : null;
+const pinName = p => { const [t, k] = p.split(':'), T = PIN_TABS[t], x = T && T[0]().find(q => q[0] === k); return x ? (t === 'timing' ? 'Timing: ' + x[1] : x[1]) : null; };
+function pinRow() { // the starred panels this mode can open, then a star for the panel on show
+  const here = PIN_TABS[S.tab] ? `${S.tab}:${pinSub(S.tab)}` : null, vis = visibleTabs().map(t => t[0]), L = PINS.filter(p => pinName(p) && vis.includes(p.split(':')[0]));
+  if (!here && !L.length) return '';
+  const on = here && PINS.includes(here);
+  return `<div class="pinrow" role="group" aria-label="Pinned panels">${here ? `<button type="button" class="chip pinstar ${on ? 'on' : ''}" data-pinset="${here}" aria-pressed="${!!on}" title="${on ? 'Take this panel off the row' : 'Keep this panel in the row here'}">${on ? '★ Pinned' : '☆ Pin this panel'}</button>` : ''}${L.map(p => `<button type="button" class="chip ${p === here ? 'on' : ''}" data-pin="${p}" ${p === here ? 'aria-current="true"' : ''}>${esc(pinName(p))}</button>`).join('')}</div>`;
+}
+document.addEventListener('click', ev => {
+  const a = ev.target.closest && ev.target.closest('[data-pinset]'), b = ev.target.closest && ev.target.closest('[data-pin]');
+  if (a) { const p = a.dataset.pinset; PINS = PINS.includes(p) ? PINS.filter(x => x !== p) : PINS.concat(p); store.set('pins', PINS); REFOCUS = KEEP = '[data-pinset]'; render(); }
+  else if (b) { const [t, k] = b.dataset.pin.split(':'); S.tab = t; S.back = null; if (t === 'jyotish') S.jsub = k; else if (t === 'yours') S.ysub = k; else if (t === 'pro') { PRO.sub = k; proSave(); } else if (t === 'world') WSUB = k; else { V5.tgroup = k; v5Save(); } REFOCUS = KEEP = `[data-pin="${b.dataset.pin}"]`; render(); }
+});

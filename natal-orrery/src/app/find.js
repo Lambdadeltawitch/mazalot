@@ -38,6 +38,7 @@ function findIndex() {
   TABS.forEach(([k, v]) => add(v, 'Tab', FIND_TOPICS[k], [['data-tab', k]], ADV_TABS.includes(k)));
   const subs = [['jyotish', 'data-jsub', JY_SUBS], ['yours', 'data-ysub', YL_SUBS], ['world', 'data-wsub', WS_SUBS], ['pro', 'data-pro', PRO_SUBS.map(([k, v]) => ['sub:' + k, v])], ['alfonsine', 'data-alfsub', [['hits', 'Chart hits'], ['parans', 'Parans'], ['stars', 'Stars'], ['consts', '48 Constellations']]], ['reading', 'data-rsub', [['chart', 'This chart'], ['all', 'Across all charts']]]];
   subs.forEach(([tab, attr, list]) => list.forEach(([k, v]) => add(v, tabLab[tab], FIND_TOPICS[k.replace('sub:', '')], [['data-tab', tab], [attr, k]], ADV_TABS.includes(tab))));
+  [['now', 'Now: time lords and the next changes', 'scrubber sky phase day ruler hour'], ['periods', 'Periods', 'vimshottari yogini zodiacal releasing chara firdaria profections dasha tree'], ['moon', 'Moon & hours', 'moon calendar void of course planetary hours muhurta tara bala choosing a night'], ['slow', 'Slow sky', 'graphical ephemeris progressed moon']].forEach(([k, n, kw]) => add(n, 'Timing', kw, [['data-tab', 'timing'], ['data-tgroup', k]], k === 'slow'));
   Object.keys(LAYERS).forEach(k => { const l = LAYERS[k]; add(`${l.label} layer`, 'Layer · ' + l.group, (l.desc || '').slice(0, 160), [['layer', k]], !!l.n); });
   FIND_TOGGLES.forEach(([sel, label, kw, adv, has]) => { if (!has || has()) add(label, 'Wheel control', kw, [['sel', sel]], !!adv); });
   return out;

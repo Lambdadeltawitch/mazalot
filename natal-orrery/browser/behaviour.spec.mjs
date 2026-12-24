@@ -206,7 +206,7 @@ test('focus stays in the same table when a render adds an earlier table with the
 });
 
 test('the marks on the graphical ephemeris are one Tab stop, and the arrow keys move between them', async ({ page }) => {
-  await openChart(page); await page.locator('.tabs [data-tab=timing]').click(); const marks = page.locator('.ephmark'), stop = page.locator('.ephmark[tabindex="0"]');
+  await openChart(page); await page.locator('.tabs [data-tab=timing]').click(); await page.locator('[data-tgroup=slow]').click(); const marks = page.locator('.ephmark'), stop = page.locator('.ephmark[tabindex="0"]');
   await expect(stop).toHaveCount(1); const n = await marks.count(); expect(n).toBeGreaterThan(10);
   // Tab lands on the mark nearest the date in the controls, here a day in the middle of the span
   const days = await marks.evaluateAll(l => l.map(m => +m.dataset.ephdate)), mid = days[Math.floor(n / 2)]; await marks.nth(Math.floor(n / 2)).click(); await page.locator('[data-tstep="1"]').first().click();

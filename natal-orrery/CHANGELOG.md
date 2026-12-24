@@ -20,7 +20,8 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 - Lunar return is a chart of its own in the Timing layers.
 - The trees can stand beside the partner's tree.
 - The new Jyotish and Timing panels name each graha and star through the lens in use, Shakta or classical.
-- The Jyotish panels are in five groups, so the menu stays short. Timing has a row of links to its parts, and redraws about twice as fast.
+- The Jyotish panels are in five groups, so the menu stays short. Timing is in four parts (Now, Periods, Moon & hours, Slow sky), and draws only the open one.
+- Any panel can be pinned. The pinned ones stay in a row at the top of the tab, in this browser only.
 - Every tab and panel starts with a line in plain words.
 - World has three new panels. Hebrew: the birth date, its molad and mazal, the letters of Sefer Yetzirah, and the weekday and hour of Shabbat 156a. Babylonian: a birth note in the manner of the horoscope tablets, with the star-fixed zodiac, the micro-zodiac and the secret places. Persian: the Zoroastrian birth day in three calendars, the almuten figuris, and the Jupiter and Saturn conjunctions.
 - In a return chart, Threads gives Lilith her house. It said "undefined".
