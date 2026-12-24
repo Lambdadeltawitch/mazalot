@@ -2,6 +2,10 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## Unreleased
+
+- New Jyotish panel, Whose you are: six questions about the deity who claims a chart, asked in the Shakta way. It is this page's own test and says so, gives no total, and shows how often each answer comes up in random charts.
+
 ## 1.10.0
 
 - Positions has a Zodiac and houses box: one choice of ayanamsa (Lahiri, True Chitra, Raman, Krishnamurti or Surya Siddhanta) and one of eight house systems, for the whole page.
