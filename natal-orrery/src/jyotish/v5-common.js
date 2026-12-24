@@ -43,3 +43,8 @@ function v5Chart(date, lat, lng) {
   for (const k in ch.pts) { const id = ENGINE_ID[k]; if (id && (JY_PL.includes(id) || ['asc', 'mc', 'uranus', 'neptune', 'pluto'].includes(id))) out[id] = { sid: ch.pts[k].sid, trop: ch.pts[k].lon, speed: ch.pts[k].speed, retro: id.includes('node') || !!ch.pts[k].retro }; }
   return out;
 }
+// a graha's name with its deity under the lens in use, for table cells: "Saturn · Kali"
+const lensOf = id => lensDeity('graha', id) || '';
+const lensTag = id => lensOf(id) ? ` <span class="tiny lensname">${esc(lensOf(id))}</span>` : '';
+const grahaCell = id => `<strong>${esc(nm(id))}</strong>${lensTag(id)}`;
+const nakTag = n => { const d = lensDeity('nak', n); return d ? ` <span class="tiny lensname">${esc(d)}</span>` : ''; };

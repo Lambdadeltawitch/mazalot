@@ -18,7 +18,9 @@ function releaseTests(N) {
 function releasePane() {
   if (tu()) return jyNeedTime('Release markers');
   const A = releaseTests(NAT), B = releaseTests({ ...NAT, node_true: NAT.node_mean, snode_true: NAT.snode_mean }), yes = b => b ? tag('met', 'm') : tag('not met', '');
+  const ak = atmaOf(), l12 = v5Lord(12);
   let h = `<p class="lead">Moksha is release from the round of births. The tradition holds many tests for it, and authors do not agree on them. Each is shown on its own here, with its rule and what the chart has. They are not added up, because no text gives a total.</p>`;
+  h += `<div class="kv"><div><b>Atmakaraka</b><span>${grahaCell(ak)}</span></div><div><b>Ketu, the one who lets go</b><span>${grahaCell('snode_true')}</span></div><div><b>Lord of the 12th</b><span>${grahaCell(l12)}</span></div></div>`;
   h += table(['Test', 'From', `${nodeWord()[0].toUpperCase() + nodeWord().slice(1)} node`, `${nodeOther()[0].toUpperCase() + nodeOther().slice(1)} node`, 'In this chart'], A.map((a, i) => { const b = B[i]; return tr([`<strong>${esc(a[0])}</strong>`, `<span class="tiny">${esc(a[1])}</span>`, yes(a[2]), yes(b[2]), esc(a[3]) + (a[3] !== b[3] ? `<br><span class="tiny">With the ${nodeOther()} node: ${esc(b[3])}</span>` : '')]); }));
   const df = A.filter((a, i) => a[2] !== B[i][2]);
   if (df.length) h += v5Need(`<b>The two nodes disagree</b> on ${df.map(a => esc(a[0])).join('; ')}. Treat ${df.length > 1 ? 'those rows' : 'that row'} as open.`);
