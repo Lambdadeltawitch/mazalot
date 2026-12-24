@@ -1333,6 +1333,9 @@ Object.assign(METHOD_SRC, {
   natures: [['classical text', 'Laghu Parashari (Jataka Chandrika)'], ['this tool\'s interpretation', 'the order of the rules and the word mixed']],
   ages: [['software convention', 'the commonly printed list of maturity ages; no single verse is claimed for it']],
   doshas: [['modern author', 'common practice in printed almanacs and textbooks; Kala Sarpa and Shrapit are late names'], ['this tool\'s interpretation', 'which exceptions are tested']],
+  points: [['classical text', 'Brihat Parashara Hora Shastra, upagrahas and special lagnas; Jaimini, Upadesha Sutras (chara karakas)'], ['software convention', 'Gulika at the start and Mandi at the middle of Saturn\'s part, as in PyJHora']],
+  sahams: [['classical text', 'Neelakantha, Tajika Neelakanthi (Sahams)'], ['software convention', 'formulas for the sphutas and Yogi points as in PyJHora']],
+  directions: [['classical text', 'Devi Kavacha, in the Markandeya Purana tradition (the goddesses of the eight directions)'], ['software convention', 'order of the stars as in the Kaala chakra of PyJHora, after Jagannatha Hora']],
   frame: [['software convention', 'house formulas as in the Swiss Ephemeris documentation; ayanamsa starting values as in the Ayanamsas panel']],
   panchanga: [['classical text', 'Surya Siddhanta (tithi, nakshatra, yoga and karana as arcs of the Sun and Moon)'], ['software convention', 'true positions and sunrise-to-sunrise weekdays, as in drik panchangas and Jagannatha Hora'], ['this tool\'s interpretation', 'the tithi-to-Nitya link and the Shakta star names']],
   shadbala: [['classical text', 'Brihat Parashara Hora Shastra, chapter on the strengths of grahas and bhavas (Shadbala, Bhava bala, required minimums)'], ['modern author', 'B. V. Raman, Graha and Bhava Balas (worked procedure)'], ['software convention', 'aspect curve and war rule as in Jagannatha Hora (PyJHora)'], ['this tool\'s interpretation', 'modern mean longitudes for cheshta, equal houses for bhava drishti']],
@@ -3498,6 +3501,7 @@ const FIND_TOPICS = {
   sudarsana: 'sudarshana chakra three rings lagna moon sun agreement', ashtaka: 'ashtakavarga bindus sarva points', sbc: 'sarvatobhadra chakra vedha special stars star goddess',
   kota: 'kota chakra fort stambha svami pala', adhana: 'conception chart adhana trutine of hermes prenatal epoch estimate', arudha: 'arudha padas 12th from arudha lagna ketu special lagnas hora ghati upapada', saturn: 'saturn timeline sade sati transit you are here',
   trident: 'shoola kalanala trident trishula adi devi durga kali shiva', tripataki: 'tripataki year chakra vedha', yogas: 'yogas raja dhana combinations', panchanga: 'panchanga tithi vara nakshatra yoga karana nitya five limbs',
+  points: 'upagrahas gulika mandi dhuma varnada pranapada lagna chara karakas seven eight', sahams: 'sahams sphutas yogi avayogi duplicate yogi punya matri trisphuta beeja kshetra', directions: 'kalachakra wheel of directions dikpalas guardians spokes hub', vpair: 'two vargas together mixed divisional charts',
   argala: 'argala virodhargala intervention obstruction bolt', release: 'release markers moksha kaivalya ketu 12th karakamsha', natures: 'laghu parashari functional nature yogakaraka maturity ages', doshas: 'doshas kuja manglik kala sarpa ganda mula pitru shrapit exceptions',
   shadbala: 'shadbala strength rupas ishta kashta phala vimshopaka vaisheshikamsha', varsha: 'varshaphal tajika annual chart muntha year lord', tithipravesha: 'tithi pravesha birthday lunar return year', kalachakra: 'kalachakra dasha',
   ayurdaya: 'ayurdaya longevity', ayanamsa: 'ayanamsa lahiri raman krishnamurti comparator', cooc: 'varga co-occupancy divisional signs shared grid pairs',
@@ -4522,17 +4526,27 @@ function jyNeedTime(what) { return box(what, '<p class="note" role="note">This n
 // ----- 1. Sudarsana chakra -----
 const HCLASS = h => [1, 4, 7, 10].includes(h) ? 'kendra' : [5, 9].includes(h) ? 'trikona' : [6, 8, 12].includes(h) ? 'dusthana' : [3, 11].includes(h) ? 'upachaya' : 'dhana';
 const HCLASS_TXT = { kendra: 'angle (kendra)', trikona: 'trine (trikona)', dusthana: 'hard house (dusthana)', upachaya: 'growing house (upachaya)', dhana: 'house of holding (2nd)' };
-function sudarsanaData() {
-  const refs = [];
-  if (!tu()) refs.push(['lagna', 'Lagna', signOfSid(NAT.asc.sid)]);
-  refs.push(['moon', 'Moon', signOfSid(NAT.moon.sid)], ['sun', 'Sun', signOfSid(NAT.sun.sid)]);
-  const rows = JY_PL.map(id => {
-    const s = signOfSid(NAT[id].sid), hs = refs.map(r => (s - r[2] + 12) % 12 + 1), cls = hs.map(HCLASS);
+function sudarsanaData(n = 1, pts = 'grahas') {
+  const refs = [], vs = sid => E.varga(sid, n).sign;
+  if (!tu()) refs.push(['lagna', 'Lagna', vs(NAT.asc.sid)]);
+  refs.push(['moon', 'Moon', vs(NAT.moon.sid)], ['sun', 'Sun', vs(NAT.sun.sid)]);
+  const U = pts === 'upagrahas' ? upagrahas().o : null, LG = pts === 'lagnas' && !tu() ? specialLagnas().filter(x => x.lon != null).map(x => [x.n.replace(' lagna', '').slice(0, 2), x.n, x.lon]) : null;
+  const src = U ? Object.keys(U).map(k => [UPA_SHORT[k], UPA_NAME[k], U[k], k]) : LG ? LG.map(x => [...x, x[1]]) : JY_PL.map(id => [JY_SHORT[id], nm(id), NAT[id].sid, id]);
+  const rows = src.map(([sh, name, sid, id]) => {
+    const s = vs(sid), hs = refs.map(r => (s - r[2] + 12) % 12 + 1), cls = hs.map(HCLASS);
     const good = hs.every(h => ['kendra', 'trikona'].includes(HCLASS(h))), hard = cls.every(c => c === 'dusthana'), same = cls.every(c => c === cls[0]);
-    return { id, s, hs, cls, agree: good ? 'good' : hard ? 'hard' : same ? 'same' : '' };
+    return { id, sh, name, s, hs, cls, agree: good ? 'good' : hard ? 'hard' : same ? 'same' : '' };
   });
   return { refs, rows };
 }
+function sudarsanaDasha(D, age) { // twelve years, one house each, and the twelve parts of the running year
+  const Y = 365.256364 * 864e5, at = k => new Date(BIRTH.date.getTime() + k * Y), y0 = age - age % 12, now = S.date, yh = age % 12, lord = V5.sudFrom === 'lord';
+  const rows = [...Array(12)].map((_, i) => tr([`${y0 + i}`, fdate(at(y0 + i)), ORD(i + 1), ...D.refs.map(r => SIGNS[(r[2] + i) % 12])], i === yh ? 'class="cur"' : ''));
+  const t0 = at(age).getTime(), st = D.refs.map(r => { const s = (r[2] + yh) % 12; return lord ? signOfSid(NAT[RULER[s]].sid) : s; });
+  const sub = [...Array(12)].map((_, i) => { const a = t0 + i * Y / 12, b = a + Y / 12; return tr([fdate(new Date(a)), fdate(new Date(b)), ...st.map(s => SIGNS[(s + i) % 12])], now >= a && now < b ? 'class="cur"' : ''); });
+  return `<h4>The twelve years around this one</h4>` + table(['Age', 'From', 'House', ...D.refs.map(r => 'From the ' + r[1])], rows) + `<h4>The twelve parts of this year</h4>` + v5Chips('sudFrom', [['sign', 'The year\'s sign'], ['lord', 'The sign its lord is in']], 'Start from') + table(['From', 'To', ...D.refs.map(r => r[1] + ' ring')], sub) + '<p class="tiny">Years are counted in sidereal solar years from birth; each part is a twelfth of one. Starting from the year\'s sign is the plainer count. Starting from its lord is offered because some software does so.</p>';
+}
+document.addEventListener('change', ev => { if (ev.target && ev.target.id === 'sudv') { V5.sudV = +ev.target.value; v5Save(); REFOCUS = KEEP = '#sudv'; render(); } });
 function sudarsanaSVG(D, yrHouse) {
   const W = 520, c = W / 2, n = D.refs.length, r0 = 62, band = (c - 14 - r0) / n;
   const ang = h => Math.PI - (h - 1) * Math.PI / 6 - Math.PI / 12; // house 1 at the left, counter-clockwise, like the rising sign
@@ -4549,7 +4563,7 @@ function sudarsanaSVG(D, yrHouse) {
       s += `<text x="${sx}" y="${sy}" class="jysg">${SG[sg]}&#xFE0E;</text>`;
       const here = D.rows.filter(r => r.s === sg);
       const rowsN = Math.ceil(here.length / 2);
-      for (let q = 0; q < rowsN; q++) { const grp = here.slice(q * 2, q * 2 + 2), [px, py] = XY(a + 0.05, rMid - 4); /* rows stack down the page, so they stay apart in the side houses too */ s += `<text x="${px}" y="${py + 4 + (q - (rowsN - 1) / 2) * 13}" class="jypl">${grp.map(r => `<tspan class="${r.agree ? 'ag-' + r.agree : ''}">${JY_SHORT[r.id]}</tspan>`).join(' ')}</text>`; }
+      for (let q = 0; q < rowsN; q++) { const grp = here.slice(q * 2, q * 2 + 2), [px, py] = XY(a + 0.05, rMid - 4); /* rows stack down the page, so they stay apart in the side houses too */ s += `<text x="${px}" y="${py + 4 + (q - (rowsN - 1) / 2) * 13}" class="jypl">${grp.map(r => `<tspan class="${r.agree ? 'ag-' + r.agree : ''}">${r.sh}</tspan>`).join(' ')}</text>`; }
     }
     const [lx, ly] = XY(Math.PI / 2 + 0.02, rIn + band * 0.5);
     s += `<text x="${lx}" y="${ly}" class="jyring">${ref[1]}</text>`;
@@ -4557,15 +4571,17 @@ function sudarsanaSVG(D, yrHouse) {
   return s + '</svg>';
 }
 function sudarsanaPane() {
-  const D = sudarsanaData(), age = Math.max(0, Math.floor((S.date - BIRTH.date) / (E.YEAR * 864e5))), yh = (age % 12) + 1;
+  const vs = coVargas(), vn = vs.includes(V5.sudV) ? V5.sudV : 1, pts = tu() ? 'grahas' : V5.sudPts, D = sudarsanaData(vn, pts), age = Math.max(0, Math.floor((S.date - BIRTH.date) / (E.YEAR * 864e5))), yh = (age % 12) + 1;
   const agreeRows = D.rows.filter(r => r.agree);
-  const line = r => `<strong>${esc(nm(r.id))}</strong>: ${r.hs.map((h, i) => `${ORD(h)} from the ${D.refs[i][1]}`).join(', ')}`;
+  const line = r => `<strong>${esc(r.name)}</strong>: ${r.hs.map((h, i) => `${ORD(h)} from the ${D.refs[i][1]}`).join(', ')}`;
   let h = `<p class="lead">Three charts on one wheel: the houses counted from the ${D.refs.map(r => r[1]).join(', the ').replace(/, the ([^,]*)$/, ' and the $1')}. A planet that lands in the same kind of house in every ring speaks with one voice.</p>`;
+  h += `<div class="controls"><label class="small">Divisional chart <select id="sudv">${vs.map(n => `<option value="${n}" ${n === vn ? 'selected' : ''}>D${n}</option>`).join('')}</select></label></div>` + (tu() ? '' : v5Chips('sudPts', [['grahas', 'Grahas'], ['upagrahas', 'Upagrahas'], ['lagnas', 'Special lagnas']], 'Show'));
   h += sudarsanaSVG(D, yh);
   h += `<p class="tiny">Inner ring: ${esc(D.refs[0][1])}; outer ring: ${esc(D.refs[D.refs.length - 1][1])}. <span class="ag-good-t">Gold</span>: angles and trines in every ring. <span class="ag-hard-t">Rose</span>: a hard house (6, 8, 12) in every ring. <span class="ag-same-t">Teal</span>: the same kind of house in every ring. The shaded house is this year's Sudarsana year.</p>`;
   h += `<h4>Planets that agree across the rings</h4>` + (agreeRows.length ? ul(agreeRows.map(r => `${line(r)}: ${r.agree === 'good' ? 'strong in every ring' : r.agree === 'hard' ? 'pressed in every ring' : 'all ' + HCLASS_TXT[r.cls[0]] + 's'}.`)) : '<p class="muted small">No planet falls in the same kind of house in all the rings.</p>');
-  h += `<h4>Every planet</h4>` + table(['Planet', ...D.refs.map(r => 'From ' + r[1])], D.rows.map(r => tr([`<span class="${r.agree ? 'ag-' + r.agree + '-t' : ''}">${esc(nm(r.id))}</span>`, ...r.hs.map((x, i) => `${x} <span class="tiny">${r.cls[i]}</span>`)])));
+  h += `<h4>Every planet</h4>` + table(['Planet', ...D.refs.map(r => 'From ' + r[1])], D.rows.map(r => tr([`<span class="${r.agree ? 'ag-' + r.agree + '-t' : ''}">${esc(r.name)}</span>`, ...r.hs.map((x, i) => `${x} <span class="tiny">${r.cls[i]}</span>`)])));
   h += `<h4>Sudarsana year (one house a year)</h4><p>Age ${age} on ${fdate(S.date)}: the <strong>${ORD(yh)}</strong> house is lit in every ring: ${D.refs.map(r => `${SIGNS[(r[2] + yh - 1) % 12]} from the ${r[1]}`).join(', ')}.</p>`;
+  h += sudarsanaDasha(D, age);
   if (tu()) h += '<p class="note">The lagna ring is hidden because the birth time is unknown.</p>';
   h += GUESS_S('sud', '"Agree" means the planet sits in the same kind of house (angle, trine, hard house, growing house, the 2nd) counted from each ring. Gold is a stronger agreement: angles or trines in every ring, even if mixed. Signs are sidereal (Lahiri), whole sign.');
   return box('Sudarsana chakra', h);
@@ -4623,7 +4639,10 @@ function ashtakaPane() {
 
 // ----- 3. Sarvatobhadra special nakshatras -----
 const SPECIAL_NAK = [[1, 'Janma', 'the birth star: body, health and the self'], [10, 'Karma', 'work, action and what you are known for'], [16, 'Sanghatika', 'alliances and the company you keep'], [18, 'Samudayika', 'the collective, welfare and gatherings'], [19, 'Aadhaana', 'conception and the ground you stand on'], [23, 'Vainasika (23rd star)', 'loss, ruin and endings'], [25, 'Manasa', 'the mind and its peace']];
-function specialNaks() {
+function specialNaks(o = {}) {
+  const base = o.base === 'asc' && !tu() ? 'asc' : 'moon';
+  if (o.count === '28') { const j = nak28(NAT[base].sid); return SPECIAL_NAK.map(([k, n, d]) => { const nk = NAK28[(j + k - 1) % 28]; return { k, name: n, desc: d, i: E.NAK.indexOf(nk), nak: nk }; }); }
+  if (base === 'asc') { const j = E.nak(NAT.asc.sid).i; return SPECIAL_NAK.map(([k, n, d]) => { const i = (j + k - 1) % 27; return { k, name: n, desc: d, i, nak: E.NAK[i] }; }); }
   const j = NAT.moon ? E.nak(NAT.moon.sid).i : 0, pada0 = NAT.moon ? Math.floor(E.norm(NAT.moon.sid) / (10 / 3)) : 0;
   return SPECIAL_NAK.map(([k, n, d]) => {
     let i = (j + k - 1) % 27, name = n;
@@ -4658,18 +4677,18 @@ function sbcMotion(id, P) { // 'all' for the luminaries and nodes; otherwise ret
 }
 const SBC_MOTION_DIR = { retro: 'right', fast: 'left', mean: 'front' }, SBC_MOTION_TXT = { retro: 'retrograde', fast: 'fast', mean: 'at mean speed' };
 function sbcPane() {
-  const sp = specialNaks(), spOf = {}; sp.forEach(x => { spOf[x.nak] = x; });
+  const sp = specialNaks({ base: V5.sbBase, count: V5.sbCount }), spOf = {}; sp.forEach(x => { spOf[x.nak] = x; });
   const T = jyTransit(), cell = 50, W = cell * 9;
   const natIn = {}, trIn = {};
   JY_PL.concat(tu() ? [] : ['asc']).forEach(id => { const n = NAK28[nak28(NAT[id].sid)]; (natIn[n] = natIn[n] || []).push(id); });
   JY_PL.forEach(id => { const n = NAK28[nak28(T[id].sid)]; (trIn[n] = trIn[n] || []).push(id); });
   let s = `<svg viewBox="-2 -2 ${W + 4} ${W + 4}" text-anchor="middle" class="jysvg" role="img" aria-label="Sarvatobhadra grid, outer ring of 28 stars">`;
   // vedha lines from transiting malefics onto special stars
-  const hits = [];
+  const hits = [], mine = sbcPersonal(), inHits = [];
   JY_PL.forEach(id => {
     const from = NAK28[nak28(T[id].sid)], ben = jyIsBenefic(id, T, T.elong);
     if (spOf[from]) hits.push({ id, how: 'sits in', target: from, ben, kind: 'on' });
-    const mo = sbcMotion(id, T[id]); sbcVedhas(from).filter(([k]) => !S.sbcMotion || mo === 'all' || SBC_MOTION_DIR[mo] === k).forEach(([k, to]) => { if (to && spOf[to]) hits.push({ id, mo, how: k === 'front' ? 'strikes straight across at' : `strikes along the ${k} diagonal at`, target: to, ben, kind: k, from }); });
+    const mo = sbcMotion(id, T[id]); sbcVedhas(from).filter(([k]) => !S.sbcMotion || mo === 'all' || SBC_MOTION_DIR[mo] === k).forEach(([k, to]) => { sbcPath(from, k).forEach(q => mine.filter(m => m.k === q).forEach(m => inHits.push({ id, ben, from, what: m.what }))); if (to && spOf[to]) hits.push({ id, mo, how: k === 'front' ? 'strikes straight across at' : `strikes along the ${k} diagonal at`, target: to, ben, kind: k, from }); });
   });
   const ctr = n => { const [r, c] = SBC_CELL[n]; return [c * cell + cell / 2, r * cell + cell / 2]; };
   for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) {
@@ -4681,15 +4700,16 @@ function sbcPane() {
       const nat = (natIn[n] || []).map(i => JY_SHORT[i]).join(' '), trn = (trIn[n] || []).map(i => JY_SHORT[i]).join(' ');
       if (nat) s += `<text x="${x + cell / 2}" y="${y + 35}" class="jytiny natc">${nat}</text>`;
       if (trn) s += `<text x="${x + cell / 2}" y="${y + 44}" class="jytiny trc">${trn}</text>`;
-    }
+    } else if (SBC_IN[r + ',' + c]) { const q = SBC_IN[r + ',' + c], me = mine.some(m => m.k === r + ',' + c); s += `<text x="${x + cell / 2}" y="${y + (q[0] === 'tithi' ? 24 : 30)}" class="${q[0] === 'letter' || q[0] === 'vowel' ? 'jypl' : 'jysmall'}" ${me ? 'style="fill:var(--gold);font-weight:700"' : ''}>${esc(sbcCellTxt(q))}</text>`; if (q[0] === 'tithi') s += `<text x="${x + cell / 2}" y="${y + 38}" class="jytiny">${q[1].d.map(i => ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'][i]).join(' ')}</text>`; }
   }
   hits.filter(x => x.from).forEach(x => { const [a, b] = ctr(x.from), [c2, d] = ctr(x.target); s += `<line x1="${a}" y1="${b}" x2="${c2}" y2="${d}" class="${x.ben ? 'vben' : 'vmal'}"/>`; });
-  s += `<text x="${W / 2}" y="${W / 2 - 6}" class="jyc">Sarvatobhadra</text><text x="${W / 2}" y="${W / 2 + 10}" class="jyc tiny2">East at the top</text></svg>`;
-  let h = vainasikaChips() + `<p class="lead">Counted from the birth star (the Moon's nakshatra, ${esc(sp[0].nak)}), certain stars carry a fixed charge. A transiting planet that sits in one, or strikes it by vedha across the Sarvatobhadra grid, touches that part of life.</p><div class="subnav" role="group" aria-label="Vedha rule"><button type="button" class="chip ${S.sbcMotion ? 'on' : ''}" data-sbcmotion="1" aria-pressed="${S.sbcMotion ? 'true' : 'false'}">Vedha by motion</button></div>${s}`;
-  h += `<p class="tiny"><span class="natc">Upper letters: birth positions.</span> <span class="trc">Lower letters: the sky on ${fdate(S.date)}.</span> Lines: a transiting planet striking a special star (<span class="rose">rose</span> malefic, <span class="teal">teal</span> benefic).</p>`;
+  s += '</svg>';
+  let h = `${tu() ? '' : v5Chips('sbBase', [['moon', 'The birth star'], ['asc', 'The rising star']], 'Count from')}${v5Chips('sbCount', [['27', '27 stars'], ['28', '28, with Abhijit']], 'Count')}${V5.sbBase === 'asc' || V5.sbCount === '28' ? '' : vainasikaChips()}` + `<p class="lead">Counted from ${V5.sbBase === 'asc' && !tu() ? 'the rising star' : "the birth star (the Moon's nakshatra)"}, ${esc(sp[0].nak)}, certain stars carry a fixed charge. A transiting planet that sits in one, or strikes it by vedha across the Sarvatobhadra grid, touches that part of life.</p><div class="subnav" role="group" aria-label="Vedha rule"><button type="button" class="chip ${S.sbcMotion ? 'on' : ''}" data-sbcmotion="1" aria-pressed="${S.sbcMotion ? 'true' : 'false'}">Vedha by motion</button></div>${s}`;
+  h += `<p class="tiny">East is at the top. <span class="natc">Upper letters: birth positions.</span> <span class="trc">Lower letters: the sky on ${fdate(S.date)}.</span> Lines: a transiting planet striking a special star (<span class="rose">rose</span> malefic, <span class="teal">teal</span> benefic).</p>`;
   h += `<h4>The special stars</h4>` + table(['Count', 'Name', 'Star', lensHead('nak'), 'Carries', 'Birth planets', 'Sky now'], sp.map(x => tr([x.k, `<strong>${x.name}</strong>`, esc(x.nak), esc(lensDeity('nak', x.nak)), esc(x.desc), (natIn[x.nak] || []).map(i => esc(nm(i))).join(', ') || '—', (trIn[x.nak] || []).map(i => esc(nm(i))).join(', ') || '—'])));
   h += `<h4>Touched now</h4>` + (hits.length ? ul(hits.map(x => `${x.ben ? tag('benefic', 'm') : tag('malefic', 'vs')} transiting <strong>${esc(nm(x.id))}</strong>${T[x.id].retro && !x.id.includes('node') ? ' ℞' : ''} ${x.how} your <strong>${spOf[x.target].name}</strong> star (${esc(x.target)})${x.from && x.from !== x.target ? `, from ${esc(x.from)}${S.sbcMotion && x.mo !== 'all' ? `, ${SBC_MOTION_TXT[x.mo]}` : ''}` : ''}.`)) : '<p class="muted small">No transiting planet sits in or strikes a special star on this date.</p>');
-  h += GUESS_S('sbc', `Counts use 27 stars from the birth star, the birth star counted as the 1st. Vainasika is the 23rd star, as in the Sarvatobhadra list; other teachings use the 22nd star from the Moon\'s star, or the star holding the 88th pada from the Moon\'s pada, and these can name a different star. Jati, Desha and Abhisheka need caste, country and coronation data, so they are left out. The grid uses 28 stars with Abhijit. Both vedha rules are taught. By default every planet strikes in all three directions (front, left diagonal and right diagonal). With Vedha by motion on, a retrograde planet strikes only to the right, a fast one only to the left and one at mean speed only to the front; the Sun, the Moon, Rahu and Ketu keep all three. Fast means quicker than the planet\'s mean daily motion. ${S.sbcMotion ? 'Vedha by motion is on.' : 'All three directions are in use.'}`);
+  h += `<h4>Struck inside the grid</h4><p class="small">A vedha also reaches the signs, letters, tithi groups and weekdays it passes over. In gold: the cells of this chart. <label>First letter of a name <select id="sbletter"><option value="">none</option>${SBC_LETTERS.map(l => `<option ${l === V5.sbLetter ? 'selected' : ''}>${l}</option>`).join('')}</select></label></p>` + (inHits.length ? ul(inHits.map(x => `${x.ben ? tag('benefic', 'm') : tag('malefic', 'vs')} <strong>${esc(nm(x.id))}</strong> in ${esc(x.from)} passes over ${esc(x.what)}.`)) : '<p class="muted small">No transiting planet passes over one of these cells on this date.</p>');
+  h += GUESS_S('sbc', `Counts use 27 stars from the birth star, the birth star counted as the 1st. Vainasika is the 23rd star, as in the Sarvatobhadra list; other teachings use the 22nd star from the Moon\'s star, or the star holding the 88th pada from the Moon\'s pada, and these can name a different star. Jati, Desha and Abhisheka need caste, country and coronation data, so they are left out. The grid uses 28 stars with Abhijit; counting the special stars with it too moves most of those from the 10th on. Each weekday shares a cell with one of the five tithi groups. Both vedha rules are taught. By default every planet strikes in all three directions (front, left diagonal and right diagonal). With Vedha by motion on, a retrograde planet strikes only to the right, a fast one only to the left and one at mean speed only to the front; the Sun, the Moon, Rahu and Ketu keep all three. Fast means quicker than the planet\'s mean daily motion. ${S.sbcMotion ? 'Vedha by motion is on.' : 'All three directions are in use.'}`);
   return box('Sarvatobhadra: special nakshatras', h);
 }
 
@@ -6494,7 +6514,7 @@ function guidePane(L) {
   return box('Start here', h);
 }
 // ---------- v5 shared helpers: settings, signs, houses, drishti, dignity ----------
-const V5 = Object.assign({ yAll: false, pWhen: 'birth', sbView: 'graha', vyOff: 0, tpOff: 0, kcDasha: false, ayRef: 'lahiri', kotaPlan: 'jhora', shoolaBase: 'sun', vainasika: '23', ayDetail: 'lagna', chMap: 'rulers', chZod: 'sid', ringFrame: 'trop', mansFrame: 'trop', bzSolar: true, bzZi: 'split', wsDate: 'birth', gateOrder: 'descent', mayaCorr: 584283, argRef: 'h1', argBack: true, vtOpen: false, moonRule: 'half', sudV: 1, sudPts: 'grahas', sudFrom: 'sign', sbBase: 'moon', sbCount: '27', sbLetter: '', vpA: 1, vpB: 9, tlHalo: false, kcAll: true, mcOff: 0, coA: 'sun', coB: 'moon' }, (() => { const v = store.get('v5', {}); return v && typeof v === 'object' ? v : {}; })());
+const V5 = Object.assign({ yAll: false, pWhen: 'birth', sbView: 'graha', vyOff: 0, tpOff: 0, kcDasha: false, ayRef: 'lahiri', kotaPlan: 'jhora', shoolaBase: 'sun', vainasika: '23', ayDetail: 'lagna', chMap: 'rulers', chZod: 'sid', ringFrame: 'trop', mansFrame: 'trop', bzSolar: true, bzZi: 'split', wsDate: 'birth', gateOrder: 'descent', mayaCorr: 584283, argRef: 'h1', argBack: true, vtOpen: false, moonRule: 'half', sudV: 1, sudPts: 'grahas', sudFrom: 'sign', sbBase: 'moon', sbCount: '27', sbLetter: '', vpA: 1, vpB: 9, tlHalo: false, kcBase: 'sun', mcOff: 0, coA: 'sun', coB: 'moon' }, (() => { const v = store.get('v5', {}); return v && typeof v === 'object' ? v : {}; })());
 const v5Save = () => store.set('v5', V5);
 document.addEventListener('click', ev => {
   const t = ev.target.closest && ev.target.closest('[data-v5]'); if (!t) return;
@@ -7002,6 +7022,16 @@ function vimsHTML() {
   return `<p>Vimshopaka scores a graha out of 20 by the sign lords it meets across the vargas. The four columns are four schemes, each with its own set of vargas.</p>` + table(['Graha', '6 vargas', '7 vargas', '10 vargas', '16 vargas', 'Own or exalted (of 10)', 'Vaisheshikamsha'], R.map(r => tr([`<strong>${esc(nm(r.g))}</strong>`, f(r[6]), f(r[7]), f(r[10]), f(r[16]), r.own.map(n => 'D' + n).join(', ') || '—', VSH[r.own.length] || '—']))) + '<p class="tiny">In each varga: own or exaltation sign 20, great friend 18, friend 15, neutral 10, enemy 7, great enemy 5, times the varga\'s weight. Friendship is the compound kind, with the temporary part taken from the birth chart. The 10- and 16-varga schemes lean on D60, which moves on every half degree. The Moon crosses that in about an hour.</p>';
 }
 const moonRuleChips = () => v5Chips('moonRule', [['half', 'The bright half'], ['ashtami', 'The 8th of the bright half to the 8th of the dark']], 'The Moon counts as benefic in');
+// Harsha bala (four joys, 5 points each) and Dwadasha-vargiya bala (how many of D1 to D12 suit a graha), for the year chart
+const HARSHA_H = { sun: 9, moon: 3, mars: 6, mercury: 1, jupiter: 11, venus: 5, saturn: 12 }, HARSHA_M = ['sun', 'mars', 'jupiter'];
+function harshaBala(C, lag, day) {
+  return Object.fromEntries(SB_G.map(g => { const s = signOfSid(C[g].sid), h = (s - lag + 12) % 12 + 1, m = HARSHA_M.includes(g); return [g, [h === HARSHA_H[g], RULER[s] === g || EXALT[g] === s, (m ? [4, 5, 6, 10, 11, 12] : [1, 2, 3, 7, 8, 9]).includes(h), m === day]]; }));
+}
+const dwadashaBala = (C, g) => [...Array(12)].map((_, i) => E.varga(C[g].sid, i + 1).sign).filter(s => RULER[s] === g || EXALT[g] === s || (SB_NAT[g][RULER[s]] || 0) > 0).length;
+function tajikaStrengthHTML(V) {
+  const H = harshaBala(V.C, V.vl, V.day), y = b => b ? '5' : '·';
+  return `<h4>Harsha bala and Dwadasha-vargiya bala</h4>` + table(['Graha', 'Its joy house', 'Own or exalted', 'Its half of the houses', V.day ? 'Day year' : 'Night year', 'Harsha, of 20', 'Good vargas, of 12'], SB_G.map(g => { const x = H[g], n = dwadashaBala(V.C, g); return tr([`<strong>${esc(nm(g))}</strong>`, ...x.map(y), `<strong>${x.filter(Boolean).length * 5}</strong>`, `${n} ${n >= 7 ? tag('strong', 'm') : n <= 5 ? tag('weak', 'vs') : ''}`]); })) + '<p class="tiny">Harsha gives 5 points for each of four joys: a set house (Sun 9, Moon 3, Mars 6, Mercury 1, Jupiter 11, Venus 5, Saturn 12); own or exaltation sign; the houses of its kind (Sun, Mars and Jupiter in 4 to 6 and 10 to 12, the others in 1 to 3 and 7 to 9); and a day year for those three, a night year for the others. Dwadasha-vargiya counts the vargas D1 to D12 where a graha stands in its own, its exaltation or a natural friend\'s sign.</p>';
+}
 // ---------- v5 item 4: Varshaphal (Tajika annual chart) ----------
 const TJ_DAY = ['sun', 'venus', 'saturn', 'venus', 'jupiter', 'moon', 'mercury', 'mars', 'saturn', 'mars', 'jupiter', 'moon'];
 const TJ_NIGHT = ['jupiter', 'moon', 'mercury', 'mars', 'sun', 'venus', 'saturn', 'venus', 'saturn', 'mars', 'jupiter', 'moon'];
@@ -7081,6 +7111,7 @@ function varshaPane() {
   h += southGrid(cells, { label: 'Year chart', center: 'Varsha chart ' + V.Y, center2: 'sidereal, whole sign', house: i => 'H' + house(i), cls: (v, i) => i === V.vl ? 'hi' : '', sub: i => i === V.mun ? 'Muntha' : '' }).replace(/class="jybig">/g, 'class="jybig jymid">');
   h += `<h4>The five office-bearers (Pancha-adhikari)</h4>` + table(['Office', 'Graha', 'Aspects the year lagna', 'Pancha-vargiya bala'], V.offices.map(([o, g]) => { const k = (V.vl - sg(g) + 12) % 12 + 1; return tr([o, `<strong>${esc(nm(g))}</strong>${g === V.lord ? ' ' + tag('year lord', 'm') : ''}`, TJ_ASP[k] ? TJ_ASP[k][0] : 'no (2nd, 6th, 8th or 12th)', `${f(V.PV[g].total)} / 20`]); }));
   h += `<p class="tiny">${V.asp.length ? 'Of the office-bearers that aspect the year lagna, the one with the highest Pancha-vargiya bala is lord of the year.' : 'No office-bearer aspects the year lagna, so the strongest of them is taken.'}</p>`;
+  h += tajikaStrengthHTML(V);
   h += `<h4>Tajika aspects and yogas</h4>` + table(['Pair', 'Aspect', 'Faster / slower', 'Degrees apart in sign', 'Orb', 'Yoga'], V.pairs.map(x => tr([`${esc(nm(x.a))} – ${esc(nm(x.b))}`, x.type[0], `${esc(nm(x.fast))} / ${esc(nm(x.slow))}`, f(x.off), f(x.orb), x.yoga ? `<strong>${x.yoga}</strong>${x.retro ? ' <span class="tiny">(a retrograde graha: read with care)</span>' : ''}` : '—'])));
   if (V.kamb.length) h += `<p class="tiny"><strong>Kamboola:</strong> the Moon applies to ${andList(V.kamb.map(x => `${nm(x.a)}–${nm(x.b)}`))}, strengthening that Ithasala.</p>`;
   h += `<h4>Sahams</h4>` + table(['Saham', 'Position', 'House', 'Formula'], V.SAH.map(([n, l, fm]) => tr([n, sidLabel(l), house(signOfSid(l)), `<span class="tiny">${fm}${/day and night/.test(fm) ? '' : V.day ? '' : ' (reversed by night)'}</span>`])));
@@ -7416,6 +7447,135 @@ function vargaTimesHTML(n) {
   if (!V5.vtOpen) return btn;
   const f = s => { const a = Math.round(Math.abs(s)); return (s < 0 ? '−' : '+') + (a >= 60 ? `${Math.floor(a / 60)}m ${String(a % 60).padStart(2, '0')}s` : `${a}s`); }, R = vargaTimes(n);
   return btn + `<p class="small">Each row is one rising sign of D${n}, with how far the birth time would have to move to reach it and the house every point then falls in. The highlighted row is the chart as entered.</p>` + table(['Rising', 'From', 'To', 'Houses'], R.map(r => tr([`<strong>${SIGNS[r.sign]}</strong>`, f(r.a), f(r.b), `<span class="small">${r.H.map((l, i) => l.length ? `<b>${i + 1}</b> ${l.map(id => esc(nm(id).replace(/ \(.*\)/, ''))).join(', ')}` : '').filter(Boolean).join(' · ')}</span>`], r.now ? 'class="cur"' : ''))) + `<p class="tiny">Goes to ten minutes or ${VT_ROWS} signs either way, whichever comes first. Each row is worked out for the middle of its window, so the Moon's own movement is included.</p>`;
+}
+// ---------- Upagrahas, two more special lagnas, the chara karakas by seven or eight, sphutas and the natal Sahams ----------
+const UPA_NAME = { dhuma: 'Dhuma', vyatipata: 'Vyatipata', parivesha: 'Parivesha', indrachapa: 'Indrachapa', upaketu: 'Upaketu', kala: 'Kala', mrityu: 'Mrityu', ardhaprahara: 'Ardhaprahara', yamaghantaka: 'Yamaghantaka', gulika: 'Gulika', mandi: 'Mandi' };
+const UPA_SHORT = { dhuma: 'Dh', vyatipata: 'Vy', parivesha: 'Pv', indrachapa: 'Ic', upaketu: 'Uk', kala: 'Kl', mrityu: 'Mr', ardhaprahara: 'Ap', yamaghantaka: 'Yg', gulika: 'Gk', mandi: 'Md' };
+function upagrahas() {
+  return jyMemo('upagraha', '', () => {
+    const s = NAT.sun.sid, o = {}, why = {}; o.dhuma = E.norm(s + 400 / 3); o.vyatipata = E.norm(360 - o.dhuma); o.parivesha = E.norm(o.vyatipata + 180); o.indrachapa = E.norm(360 - o.parivesha); o.upaketu = E.norm(o.indrachapa + 50 / 3);
+    Object.assign(why, { dhuma: 'the Sun plus 133°20′', vyatipata: '360° less Dhuma', parivesha: 'opposite Vyatipata', indrachapa: '360° less Parivesha', upaketu: 'Indrachapa plus 16°40′, one sign short of the Sun' });
+    if (tu()) return { o, why };
+    const sr = v5Sunrises(BIRTH.date, BIRTH.lat, BIRTH.lng), f = shadbala().facts; if (!sr.rise || !sr.set || !sr.next) return { o, why, none: true };
+    const day = BIRTH.date < sr.set, a = day ? sr.rise : sr.set, len = ((day ? sr.set : sr.next) - a) / 8, first = (SB_WEEK.indexOf(f.vara) + (day ? 0 : 4)) % 7;
+    const at = (g, half) => v5Chart(new Date(+a + ((SB_WEEK.indexOf(g) - first + 7) % 7 + (half ? .5 : 0)) * len), BIRTH.lat, BIRTH.lng).asc.sid;
+    [['kala', 'sun', 1], ['mrityu', 'mars', 1], ['ardhaprahara', 'mercury', 1], ['yamaghantaka', 'jupiter', 1], ['gulika', 'saturn', 0], ['mandi', 'saturn', 1]].forEach(([k, g, h]) => { o[k] = at(g, h); why[k] = `the degree rising at the ${h ? 'middle' : 'start'} of ${nm(g) === 'Sun' ? 'the Sun' : nm(g)}'s eighth of the ${day ? 'day' : 'night'}`; });
+    return { o, why };
+  });
+}
+function varnadaSign() { // B. V. Raman's way of counting: odd signs forward from Aries, even signs back from Pisces
+  const hl = specialLagnas().find(x => x.n === 'Hora lagna'); if (!hl || hl.sign == null) return null;
+  const l = v5Sgn('asc'), h = hl.sign, odd = s => s % 2 === 0, cnt = s => odd(s) ? s + 1 : 12 - s, a = cnt(l), b = cnt(h);
+  const n = (odd(l) === odd(h) ? a + b : Math.abs(a - b)) % 12 || 12; return odd(l) ? n - 1 : 12 - n;
+}
+function pranapada() {
+  const rise = lastSunrise(BIRTH.date, BIRTH.lat, BIRTH.lng); if (!rise) return null;
+  return E.norm(NAT.sun.sid + (BIRTH.date - rise) / 60000 * 5 + [0, 240, 120][v5Sgn('sun') % 3]);
+}
+const KARAKA8 = [['Atmakaraka', 'the soul'], ['Amatyakaraka', 'the counsellor, work'], ['Bhratrukaraka', 'siblings, the guru'], ['Matrukaraka', 'the mother'], ['Pitrukaraka', 'the father'], ['Putrakaraka', 'children, learning'], ['Gnatikaraka', 'kin and rivals'], ['Darakaraka', 'the partner']];
+function charaKarakas(n) {
+  const deg = id => id === 'node_true' ? 30 - NAT[id].sid % 30 : NAT[id].sid % 30, ids = GRAHA.concat(n === 8 ? ['node_true'] : []).sort((a, b) => deg(b) - deg(a));
+  return KARAKA8.filter(k => n === 8 || k[0] !== 'Pitrukaraka').map((k, i) => ({ k, id: ids[i], deg: deg(ids[i]) }));
+}
+// what stands within a degree of a point: the grahas, the lagna and the Black Moon
+const nearPts = sid => JY_PL.concat(['asc', 'lilith_mean', 'lilith_true']).filter(id => NAT[id] && !(tu() && id === 'asc') && E.sep(NAT[id].sid, sid) <= 1).map(id => `${nm(id)} ${orbSec(E.sep(NAT[id].sid, sid)).replace(/\d+″/, '')}`);
+const nearCell = sid => { const l = nearPts(sid); return l.length ? tag(esc(l.join(', ')), 's') : ''; };
+function pointsPane() {
+  const U = upagrahas(), H = sid => tu() ? '—' : (signOfSid(sid) - v5Sgn('asc') + 12) % 12 + 1;
+  let h = `<p class="lead">Sensitive points the grahas do not mark: the shadow points of the Sun and of the day, and the ranking of the grahas by degree.</p><h4>Upagrahas</h4>`;
+  h += table(['Point', 'Position', 'House', 'Found by', 'Within 1°'], Object.keys(UPA_NAME).filter(k => k in U.o).map(k => tr([`<strong>${UPA_NAME[k]}</strong>`, sidLabel(U.o[k]), H(U.o[k]), `<span class="tiny">${U.why[k]}</span>`, nearCell(U.o[k])])));
+  if (tu()) h += v5Need('Gulika, Mandi and the others that divide the day need the birth time.');
+  else {
+    const v = varnadaSign(), p = pranapada();
+    h += `<h4>Two more special lagnas</h4>` + (v == null || p == null ? '<p class="muted">The Sun did not rise on the birth day at this latitude.</p>' : table(['Point', 'Position', 'House', 'Found by'], [tr(['<strong>Varnada lagna</strong>', SIGNS[v], (v - v5Sgn('asc') + 12) % 12 + 1, '<span class="tiny">the lagna and the hora lagna counted, odd signs from Aries and even signs back from Pisces, then added or subtracted</span>']), tr(['<strong>Pranapada lagna</strong>', sidLabel(p), H(p), '<span class="tiny">the Sun moved one sign for every six minutes since sunrise, then to the 9th or 5th from a fixed or dual Sun</span>'])]));
+  }
+  const k7 = charaKarakas(7), k8 = charaKarakas(8);
+  h += `<h4>Chara karakas, seven and eight</h4><p class="small">The grahas ranked by how far each has gone through its sign. The eight-karaka list adds Rahu, counted from the end of the sign because he moves backwards, and gives the father a karaka of his own.</p>` + table(['Karaka', 'Carries', 'With seven', 'With eight'], k8.map(x => { const y = k7.find(q => q.k[0] === x.k[0]); return tr([`<strong>${x.k[0]}</strong>`, `<span class="tiny">${x.k[1]}</span>`, y ? `${esc(nm(y.id))} <span class="tiny mono">${y.deg.toFixed(1)}°</span>` : '<span class="muted">with the mother</span>', `${esc(nm(x.id))} <span class="tiny mono">${x.deg.toFixed(1)}°</span>`], y && y.id !== x.id ? 'class="cur"' : ''); })) + '<p class="tiny">Highlighted: the two lists give a different graha. The rest of the page uses seven.</p>';
+  h += GUESS_S('points', 'Day and night are cut into eight equal parts from sunrise and sunset, ruled in weekday order from the day\'s own lord by day and from the fifth lord on by night; the eighth part has no lord. Gulika is taken at the start of Saturn\'s part and Mandi at its middle. Some teachers use one point for both, or give Mandi a fixed time by weekday. Sunrise is the Sun\'s upper limb with refraction, as elsewhere here; Pranapada moves 5° for each minute of difference in that. Varnada is counted B. V. Raman\'s way; other authors count the last step differently and can reach another sign. In the seven-karaka list the mother\'s karaka also stands for the father.');
+  return box('Upagrahas, lagnas and karakas', h);
+}
+JY_SUBS.push(['points', 'Upagrahas & karakas']); JY_EXTRA.points = pointsPane;
+// ----- Sahams of the birth chart, and the sphutas -----
+function natalSahams() {
+  const sr = v5Sunrises(BIRTH.date, BIRTH.lat, BIRTH.lng), day = !!(sr.rise && sr.set && BIRTH.date >= sr.rise && BIRTH.date < sr.set), p = id => NAT[id].sid, L = p('asc'), Su = p('sun'), Mo = p('moon'), Ma = p('mars'), Me = p('mercury'), Ju = p('jupiter'), Ve = p('venus'), Sa = p('saturn');
+  const dn = (a, b, c) => day ? tjSaham(a, b, c) : tjSaham(b, a, c), pu = dn(Mo, Su, L);
+  return { day, rows: [['Punya', 'fortune and merit', pu, 'Moon − Sun + lagna'], ['Vidya', 'learning', dn(Su, Mo, L), 'Sun − Moon + lagna'], ['Yasas', 'fame', dn(Ju, pu, L), 'Jupiter − Punya + lagna'], ['Mitra', 'friends', dn(Ju, pu, Ve), 'Jupiter − Punya + Venus'], ['Mahatmya', 'greatness', dn(pu, Ma, L), 'Punya − Mars + lagna'], ['Asha', 'desires', dn(Sa, Ma, L), 'Saturn − Mars + lagna'], ['Matri', 'the mother', dn(Mo, Ve, L), 'Moon − Venus + lagna'], ['Pitri', 'the father', dn(Sa, Su, L), 'Saturn − Sun + lagna'], ['Bhratri', 'siblings', tjSaham(Ju, Sa, L), 'Jupiter − Saturn + lagna, day and night'], ['Gaurava', 'the teacher, honour', dn(Su, Mo, Ju), 'Sun − Moon + Jupiter'], ['Putra', 'children', dn(Ju, Mo, L), 'Jupiter − Moon + lagna'], ['Karma', 'work', dn(Ma, Me, L), 'Mars − Mercury + lagna'], ['Vivaha', 'partnership', dn(Ve, Sa, L), 'Venus − Saturn + lagna']] };
+}
+function sphutaRows() {
+  const p = id => NAT[id].sid, g = upagrahas().o.gulika, n = E.norm, yo = n(p('sun') + p('moon') + 280 / 3), av = n(yo + 560 / 3), tri = g == null ? null : n(p('asc') + p('moon') + g);
+  return { yo, av, rows: [['Yogi point', yo, 'Sun + Moon + 93°20′'], ['Avayogi point', av, 'Yogi point + 186°40′'], ['Tithi sphuta', n(p('moon') - p('sun')), 'Moon − Sun'], ['Rahu tithi sphuta', n(p('node_true') - p('sun')), 'Rahu − Sun'], ['Beeja sphuta', n(p('sun') + p('jupiter') + p('venus')), 'Sun + Jupiter + Venus'], ['Kshetra sphuta', n(p('moon') + p('jupiter') + p('mars')), 'Moon + Jupiter + Mars']].concat(g == null ? [] : [['Trisphuta', tri, 'lagna + Moon + Gulika'], ['Chatusphuta', n(tri + p('sun')), 'Trisphuta + Sun'], ['Panchasphuta', n(tri + p('sun') + p('node_true')), 'Chatusphuta + Rahu'], ['Prana sphuta', n(5 * p('asc') + g), 'lagna × 5 + Gulika'], ['Deha sphuta', n(8 * p('moon') + g), 'Moon × 8 + Gulika'], ['Mrityu sphuta', n(7 * g + p('sun')), 'Gulika × 7 + Sun']]) };
+}
+function sahamPane() {
+  if (tu()) return jyNeedTime('Sahams and sphutas');
+  const A = natalSahams(), Q = sphutaRows(), H = sid => (signOfSid(sid) - v5Sgn('asc') + 12) % 12 + 1, yn = E.nak(Q.yo), an = E.nak(Q.av), dup = RULER[signOfSid(Q.yo)];
+  let h = `<p class="lead">A Saham is a point worked out from three places in the chart, each for one matter of life. The sphutas are sums of places. A point matters most where something in the chart stands on it, so contacts within one degree are marked.</p>`;
+  h += `<div class="kv"><div><b>Yogi</b><span>${esc(yn.lord)}, lord of ${esc(yn.name)}: helps</span></div><div><b>Duplicate Yogi</b><span>${esc(nm(dup))}, lord of ${SIGNS[signOfSid(Q.yo)]}: helps</span></div><div><b>Avayogi</b><span>${esc(an.lord)}, lord of ${esc(an.name)}: hinders</span></div></div>`;
+  h += `<h4>Sahams</h4>` + table(['Saham', 'Position', 'House', 'Formula', 'Within 1°'], A.rows.map(([n, m, l, f]) => tr([`<strong>${n}</strong> <span class="tiny">${m}</span>`, sidLabel(l), H(l), `<span class="tiny">${f}${A.day || /day and night/.test(f) ? '' : ' (first two swapped by night)'}</span>`, nearCell(l)])));
+  h += `<h4>Sphutas</h4>` + table(['Point', 'Position', 'House', 'Formula', 'Within 1°'], Q.rows.map(([n, l, f]) => tr([`<strong>${n}</strong>`, sidLabel(l), H(l), `<span class="tiny">${f}</span>`, nearCell(l)])));
+  h += v5Need('Prana, Deha and Mrityu sphuta belong to the old longevity methods. They are places in the zodiac and nothing more here: this page draws no span of life from them.');
+  h += GUESS_S('sahams', `Born by ${A.day ? 'day' : 'night'}. A Saham is A − B + C, with 30° added when C does not lie between B and A; most swap A and B by night. Beeja is read for a man's fertility and Kshetra for a woman's in the texts. The sums that multiply the lagna, the Moon or Gulika move several degrees for each minute of birth time.`);
+  return box('Sahams and sphutas', h);
+}
+JY_SUBS.push(['sahams', 'Sahams & sphutas']); JY_EXTRA.sahams = sahamPane;
+// ---------- Kalachakra, the wheel of directions: 28 stars on eight spokes and a hub, counted from a base star ----------
+// each spoke lists its counts from the rim inwards; the fourth of every seven stands in the hub
+const KC_SPOKES = [['East', 90, [1, 2, 3]], ['South-east', 45, [7, 6, 5]], ['South', 0, [8, 9, 10]], ['South-west', -45, [14, 13, 12]], ['West', -90, [15, 16, 17]], ['North-west', -135, [21, 20, 19]], ['North', 180, [22, 23, 24]], ['North-east', 135, [28, 27, 26]]];
+const KC_HUB = [[4, 67.5], [11, -22.5], [18, -112.5], [25, 157.5]];
+const KC_GUARD = { East: ['Indra', 'Aindri'], 'South-east': ['Agni', 'Agnidevata, the goddess of fire'], South: ['Yama', 'Varahi'], 'South-west': ['Nirriti', 'Khadgadharini, who holds the sword'], West: ['Varuna', 'Varuni'], 'North-west': ['Vayu', 'Mrigavahini, who rides the deer'], North: ['Kubera', 'Kaumari'], 'North-east': ['Ishana', 'Shuladharini, who holds the trident'] }; // the goddesses: Devi Kavacha
+function directionsPane() {
+  if (tu() && V5.kcBase === 'asc') V5.kcBase = 'sun';
+  const base = V5.kcBase || 'sun', b0 = nak28(NAT[base].sid), at = k => NAK28[(b0 + k - 1) % 28], here = {};
+  JY_PL.concat(tu() ? [] : ['asc']).forEach(id => { const k = (nak28(NAT[id].sid) - b0 + 28) % 28 + 1; (here[k] = here[k] || []).push(id); });
+  const W = 520, c = W / 2, xy = (a, r) => [c + r * Math.cos(a * Math.PI / 180), c - r * Math.sin(a * Math.PI / 180)], R = [208, 160, 112];
+  let s = `<svg viewBox="0 0 ${W} ${W}" text-anchor="middle" class="jysvg" role="img" aria-label="Kalachakra wheel of directions, East at the top">`;
+  [232, 184, 136, 88].forEach(r => { s += `<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="var(--line2)"/>`; });
+  const cell = (k, a, r) => { const [x, y] = xy(a, r), l = here[k]; return `<g><title>${esc(`${k}: ${at(k)}${l ? ', ' + l.map(nm).join(', ') : ''}`)}</title><text x="${x}" y="${y - (l ? 3 : -3)}" class="jysmall" ${k === 1 ? 'style="fill:var(--gold);font-weight:700"' : ''}>${esc(NAK_SHORT(at(k)))}</text>${l ? `<text x="${x}" y="${y + 11}" class="jypl">${l.map(i => JY_SHORT[i]).join(' ')}</text>` : ''}</g>`; };
+  KC_SPOKES.forEach(([n, a, ks]) => { [a - 22.5, a + 22.5].forEach(q => { const [x0, y0] = xy(q, 88), [x1, y1] = xy(q, 232); s += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="var(--line2)"/>`; }); ks.forEach((k, i) => { s += cell(k, a, R[i]); }); const [x, y] = xy(a, 246); s += `<text x="${x}" y="${y + 4}" class="jytiny">${n.split('-').map(q => q[0].toUpperCase()).join('')}</text>`; });
+  KC_HUB.forEach(([k, a]) => { s += cell(k, a, 54); });
+  s += '</svg>';
+  let h = `<p class="lead">Twenty-eight stars on eight spokes, three to a spoke and four in the hub. The count starts at the rim in the East and goes in and out like breath: in through one spoke, across the hub, out through the next.</p>`;
+  h += v5Chips('kcBase', [['sun', 'The birth Sun\'s star'], ['moon', 'The birth star']].concat(tu() ? [] : [['asc', 'The rising star']]), 'Count from') + s;
+  h += table(['Direction', S.shakta ? 'Guardian, through the Devi' : 'Guardian', 'Stars, rim to hub', 'Birth points'], KC_SPOKES.map(([n, , ks]) => tr([`<strong>${n}</strong>`, esc(KC_GUARD[n][S.shakta ? 1 : 0]), ks.map(k => esc(at(k))).join(', '), ks.flatMap(k => here[k] || []).map(i => esc(nm(i))).join(', ') || '—'])).concat([tr(['<strong>Hub</strong>', '', KC_HUB.map(([k]) => esc(at(k))).join(', '), KC_HUB.flatMap(([k]) => here[k] || []).map(i => esc(nm(i))).join(', ') || '—'])]));
+  h += GUESS_S('directions', 'The birth Sun\'s star is the 1st in the birth chart; software uses the rising star for other charts. Stars are the 28 with Abhijit. East is at the top, as on the Sarvatobhadra grid. Through the Devi, the guardians are the goddesses the Devi Kavacha sets over the eight directions; some printings have Kauberi in the North. This is a different thing from the Kalachakra dasha.');
+  return box('Kalachakra: the wheel of directions', h);
+}
+JY_SUBS.push(['directions', 'Wheel of directions']); JY_EXTRA.directions = directionsPane;
+// ---------- two vargas in one chart ----------
+function vpairPane() {
+  const vs = coVargas(), a = vs.includes(V5.vpA) ? V5.vpA : 1, b = vs.includes(V5.vpB) ? V5.vpB : vs[0], ids = JY_PL.concat(tu() ? [] : ['asc'], S.yLilith ? ['lilith_mean'] : []);
+  const sel = (k, v, lab) => `<label class="small">${lab} <select data-vpsel="${k}">${vs.map(n => `<option value="${n}" ${n === v ? 'selected' : ''}>D${n}${coName(n) ? ' ' + esc(coName(n)) : ''}</option>`).join('')}</select></label>`;
+  const put = n => { const c = Array(12).fill('').map(() => []); ids.forEach(id => c[coSign(id, n)].push(JY_SHORT[id])); return c.map(l => l.join(' ')); }, A = put(a), B = put(b), la = tu() ? null : coSign('asc', a), lb = tu() ? null : coSign('asc', b), same = ids.filter(id => coSign(id, a) === coSign(id, b));
+  let h = `<p class="lead">One square of twelve signs with two divisional charts in it. The large letters are the first chart, the small ones under them the second.</p><div class="controls" style="gap:12px">${sel('vpA', a, 'Large')} ${sel('vpB', b, 'Small')}</div>`;
+  h += southGrid(A, { label: `D${a} and D${b} in one chart`, center: `D${a} over D${b}`, center2: 'by sign', sub: i => B[i], house: la == null ? null : i => `${(i - la + 12) % 12 + 1}/${(i - lb + 12) % 12 + 1}` }).replace(/class="jybig">/g, 'class="jybig jymid">');
+  h += `<p class="tiny">${la == null ? '' : `The two numbers in a corner are its house in D${a} and in D${b}. `}Keeps its sign in both: ${same.map(id => esc(nm(id))).join(', ') || 'none'}.</p>`;
+  h += table(['Point', `D${a}`, `D${b}`], ids.map(id => tr([esc(nm(id)), SIGNS[coSign(id, a)] + (la == null ? '' : ` <span class="tiny">H${(coSign(id, a) - la + 12) % 12 + 1}</span>`), SIGNS[coSign(id, b)] + (lb == null ? '' : ` <span class="tiny">H${(coSign(id, b) - lb + 12) % 12 + 1}</span>`)], same.includes(id) ? 'class="cur"' : '')));
+  return box('Two vargas in one chart', h);
+}
+document.addEventListener('change', ev => { const t = ev.target; if (t && t.dataset && t.dataset.vpsel) { V5[t.dataset.vpsel] = +t.value; v5Save(); REFOCUS = KEEP = `[data-vpsel="${t.dataset.vpsel}"]`; render(); } else if (t && t.id === 'sbletter') { V5.sbLetter = t.value; v5Save(); REFOCUS = KEEP = '#sbletter'; render(); } });
+JY_SUBS.push(['vpair', 'Two vargas together']); JY_EXTRA.vpair = vpairPane;
+// ---------- the inner cells of the Sarvatobhadra: vowels, consonants, signs, tithi groups and weekdays ----------
+const SBC_IN = (() => { // East at the top, North on the left: '1,1' is the row and column, as in SBC_CELL
+  const m = {}, put = (r, c, k, t) => { m[r + ',' + c] = [k, t]; };
+  [[0, 0, 'a'], [0, 8, 'ā'], [8, 8, 'i'], [8, 0, 'ī'], [1, 1, 'u'], [1, 7, 'ū'], [7, 7, 'ṛ'], [7, 1, 'ṝ'], [2, 2, 'ḷ'], [2, 6, 'ḹ'], [6, 6, 'e'], [6, 2, 'ai'], [3, 3, 'o'], [3, 5, 'au'], [5, 5, 'aṃ'], [5, 3, 'aḥ']].forEach(([r, c, t]) => put(r, c, 'vowel', t));
+  ['a', 'va', 'ka', 'ha', 'ḍa'].forEach((t, i) => put(1, 2 + i, 'letter', t)); ['ma', 'ṭa', 'pa', 'ra', 'ta'].forEach((t, i) => put(2 + i, 7, 'letter', t)); ['na', 'ya', 'bha', 'ja', 'kha'].forEach((t, i) => put(7, 6 - i, 'letter', t)); ['ga', 'sa', 'da', 'cha', 'la'].forEach((t, i) => put(6 - i, 1, 'letter', t));
+  [[2, 3, 1], [2, 4, 2], [2, 5, 3], [3, 6, 4], [4, 6, 5], [5, 6, 6], [6, 5, 7], [6, 4, 8], [6, 3, 9], [5, 2, 10], [4, 2, 11], [3, 2, 0]].forEach(([r, c, s]) => put(r, c, 'sign', s));
+  [[3, 4, 'Nanda', [0, 2]], [4, 5, 'Bhadra', [1, 3]], [5, 4, 'Jaya', [4]], [4, 3, 'Rikta', [5]], [4, 4, 'Purna', [6]]].forEach(([r, c, t, d]) => put(r, c, 'tithi', { t, d }));
+  return m;
+})();
+const SBC_LETTERS = Object.values(SBC_IN).filter(x => x[0] === 'letter').map(x => x[1]);
+function sbcPath(name, dir) { // every inner cell a vedha passes over
+  const [r, c] = SBC_CELL[name], d = dir === 'front' ? (r === 0 ? [1, 0] : r === 8 ? [-1, 0] : c === 0 ? [0, 1] : [0, -1]) : (r === 0 ? [[1, -1], [1, 1]] : r === 8 ? [[-1, 1], [-1, -1]] : c === 0 ? [[-1, 1], [1, 1]] : [[1, -1], [-1, -1]])[dir === 'left' ? 0 : 1], out = [];
+  for (let y = r + d[0], x = c + d[1]; y >= 0 && y <= 8 && x >= 0 && x <= 8; y += d[0], x += d[1]) if (SBC_IN[y + ',' + x]) out.push(y + ',' + x);
+  return out;
+}
+const sbcCellTxt = ([k, v]) => k === 'sign' ? SIGNS[v].slice(0, 3) : k === 'tithi' ? v.t : v;
+function sbcPersonal() { // the cells that belong to this chart: Moon sign, lagna sign, tithi group, weekday group and a chosen letter
+  const ti = Math.floor(natElong() / 12) % 15, tg = ['Nanda', 'Bhadra', 'Jaya', 'Rikta', 'Purna'][ti % 5], out = [], find = f => Object.keys(SBC_IN).find(k => f(SBC_IN[k])), add = (what, k) => k && out.push({ what, k });
+  add(`the Moon's sign, ${SIGNS[v5Sgn('moon')]}`, find(x => x[0] === 'sign' && x[1] === v5Sgn('moon'))); if (!tu()) add(`the rising sign, ${SIGNS[v5Sgn('asc')]}`, find(x => x[0] === 'sign' && x[1] === v5Sgn('asc')));
+  add(`the birth tithi's group, ${tg}`, find(x => x[0] === 'tithi' && x[1].t === tg));
+  if (!tu()) { const w = SB_WEEK.indexOf(shadbala().facts.vara); add(`the birth weekday, ${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][w]}`, find(x => x[0] === 'tithi' && x[1].d.includes(w))); }
+  if (V5.sbLetter) add(`the letter ${V5.sbLetter}`, find(x => x[0] === 'letter' && x[1] === V5.sbLetter));
+  return out;
 }
 // ---------- Jyotish sub "Chakras": the seven centres of the Ṣaṭ-cakra-nirūpaṇa, a planet layer and a letter layer ----------
 // [name, petals, petal letters (IAST), bija, element, presiding deity, Shakti]
