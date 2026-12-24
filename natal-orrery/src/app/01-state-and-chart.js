@@ -117,7 +117,7 @@ function buildAspects() {
     if (a.startsWith('lilith') && b.startsWith('lilith')) continue;
     if (['asc', 'mc'].includes(a) && ['asc', 'mc'].includes(b)) continue;
     const lum = ['sun', 'moon'].includes(a) || ['sun', 'moon'].includes(b);
-    const x = E.aspect(NAT[a].trop, NAT[b].trop, lum ? 8 : 6);
+    const x = natalAspect(NAT[a].trop, NAT[b].trop, lum);
     if (x) out.push({ id: 'a' + out.length, p1: a, p2: b, type: x.type, glyph: x.glyph, deg: x.exact, orb: orbSec(x.orb), orbVal: x.orb, desc: '' });
   }
   out.sort((p, q) => p.orbVal - q.orbVal); out.forEach((a, i) => { a.id = 'a' + i; });

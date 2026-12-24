@@ -295,7 +295,7 @@ function returnsPane() {
   const ap = d => { const a = ang(d); return a ? [posShort(a.asc), posShort(a.mc), String(E.houseOf(a.moon, a.cusps))] : ['—', '—', '—']; };
   const prevIdx = moon.filter(d => d <= now.getTime()).length - 1;
   h += `<h4>Lunar returns</h4>` + table(['Date', 'Ascendant', 'Midheaven', 'Moon in house'], moon.slice(Math.max(0, prevIdx), prevIdx + 4).map((d, i) => tr([fdt(new Date(d), tz), ...ap(d)], i === 0 && prevIdx >= 0 ? 'class="cur"' : '')));
-  h += `<p class="tiny">Angles and houses (Placidus) for ${esc(p.name)} at the moment of return. The highlighted row is the lunar month running on ${fdate(now, tz)}.</p>`;
+  h += `<p class="tiny">Angles and houses (${houseWord()}) for ${esc(p.name)} at the moment of return. The highlighted row is the lunar month running on ${fdate(now, tz)}.</p>`;
   const birth = BIRTH.date, rows = [];
   for (const [name, back, fwd, gap] of [['Mercury', 1.2, 2, 60], ['Venus', 1.2, 2, 80], ['Mars', 2.5, 3, 120], ['Jupiter', 13, 13, 250], ['Saturn', 31, 31, 300]]) {
     const from = new Date(Math.max(birth.getTime() + 20 * 864e5, now - back * Y)), to = new Date(now.getTime() + fwd * Y);

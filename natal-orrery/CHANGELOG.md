@@ -2,6 +2,16 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## Unreleased
+
+- Positions has a Zodiac and houses box: one choice of ayanamsa (Lahiri, True Chitra, Raman, Krishnamurti or Surya Siddhanta) and one of eight house systems, for the whole page.
+- Aspects has an Orbs box: each natal aspect can be hidden, narrowed or widened, and six minor aspects can be shown. The usual orbs have not changed.
+- New Jyotish panels: Argala, Release markers, Natures & ages, and Doshas with their exceptions.
+- Yogas also tests the yogas of the Sun and the Moon, the Nabhasa patterns, Parijata and Matru Sneha.
+- Shadbala also shows Ishta and Kashta phala, Vimshopaka bala and Vaisheshikamsha, and lets you choose when the Moon counts as benefic.
+- A divisional chart has "What if the birth time is off?": each rising sign up to ten minutes either way, with the houses it gives.
+- Both trees have a key to their lines.
+
 ## 1.9.0
 
 - The Tree of Life can show the names in Hebrew: press Hebrew beside Names. Each sphere gets its Hebrew spelling with a romanized form under it, and the table gives the common name too. The qelipot are the ones Moses of Burgos lists. The common names stay the default, and the page remembers your choice.

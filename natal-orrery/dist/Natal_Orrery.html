@@ -833,7 +833,11 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
     return { 'Lot of Fortune': fortune, 'Lot of Spirit': spirit, 'Lot of Eros': eros, 'Lot of Necessity': necessity };
   }
   const obliq = t => A.e_tilt(t).tobl;
-  function lahiri(t) { const T = Tc(t); return 23.85306 + (5029.0966 * T + 1.11113 * T * T) / 3600; }
+  function lahiri0(t) { const T = Tc(t); return 23.85306 + (5029.0966 * T + 1.11113 * T * T) / 3600; }
+  // The page's ayanamsa. Lahiri unless setAyanamsa gives another, as a function of the date; it holds for every chart after it.
+  let AYF = null;
+  const setAyanamsa = f => { AYF = f || null; };
+  const lahiri = t => (AYF ? AYF(t.date) : lahiri0(t));
   function angles(t, lat, lng) {
     const ramc = norm(A.SiderealTime(t) * 15 + lng), e = obliq(t) * d2r, R = ramc * d2r, ph = lat * d2r;
     const mc = norm(Math.atan2(Math.sin(R), Math.cos(R) * Math.cos(e)) * r2d);
@@ -857,6 +861,24 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
     const c = { 1: asc, 10: mc, 4: norm(mc + 180), 7: norm(asc + 180), 11: cusp(30, 1 / 3, true), 12: cusp(60, 2 / 3, true), 2: cusp(120, 2 / 3, false), 3: cusp(150, 1 / 3, false) };
     c[5] = norm(c[11] + 180); c[6] = norm(c[12] + 180); c[8] = norm(c[2] + 180); c[9] = norm(c[3] + 180);
     return [1,2,3,4,5,6,7,8,9,10,11,12].map(h => c[h]);
+  }
+  // Other house systems, from the same angles. Each gives cusps 11, 12, 2 and 3; the opposite ones follow.
+  let HSYS = 'placidus';
+  const setHouses = v => { HSYS = v || 'placidus'; };
+  function houseCusps(t, lat, lng, sys = HSYS) {
+    if (sys === 'placidus') return placidus(t, lat, lng);
+    const { mc, asc, ramc, e } = angles(t, lat, lng), ph = lat * d2r;
+    if (sys === 'whole' || sys === 'equal') { const s = sys === 'whole' ? Math.floor(asc / 30) * 30 : asc; return [...Array(12)].map((_, i) => norm(s + i * 30)); }
+    const at = (oa, pole) => { const R = (oa - 90) * d2r; return norm(Math.atan2(Math.cos(R), -(Math.sin(R) * Math.cos(e) + Math.tan(pole) * Math.sin(e))) * r2d); }; // the ecliptic point rising at this oblique ascension under this pole
+    const ra = x => norm(Math.atan2(Math.sin(x * d2r), Math.cos(x * d2r) * Math.cos(e)) * r2d); // right ascension to longitude
+    let q; // [11, 12, 2, 3]
+    if (sys === 'porphyry') { const a = norm(asc - mc) / 3, b = norm(mc + 180 - asc) / 3; q = [mc + a, mc + 2 * a, asc + b, asc + 2 * b]; }
+    else if (sys === 'regiomontanus') { const a = Math.atan(Math.tan(ph) / 2), b = Math.atan(Math.tan(ph) * Math.sqrt(3) / 2); q = [at(ramc + 30, a), at(ramc + 60, b), at(ramc + 120, b), at(ramc + 150, a)]; }
+    else if (sys === 'campanus') { const a = Math.asin(Math.sin(ph) / 2), b = Math.asin(Math.sqrt(3) / 2 * Math.sin(ph)), xa = Math.atan(Math.sqrt(3) / Math.cos(ph)) * r2d, xb = Math.atan(1 / Math.sqrt(3) / Math.cos(ph)) * r2d; q = [at(ramc + 90 - xa, a), at(ramc + 90 - xb, b), at(ramc + 90 + xb, b), at(ramc + 90 + xa, a)]; }
+    else if (sys === 'koch') { const s = Math.sin(mc * d2r) * Math.sin(e) / Math.cos(ph), c = Math.atan(Math.tan(ph) / Math.sqrt(1 - s * s)), ad = Math.asin(Math.sin(c) * s) * r2d / 3; q = [at(ramc + 30 - 2 * ad, ph), at(ramc + 60 - ad, ph), at(ramc + 120 + ad, ph), at(ramc + 150 + 2 * ad, ph)]; }
+    else { const dec = Math.asin(Math.sin(asc * d2r) * Math.sin(e)), sda = Math.acos(-Math.tan(ph) * Math.tan(dec)) * r2d, d = sda / 3, n = (180 - sda) / 3; q = [ra(ramc + d), ra(ramc + 2 * d), ra(ramc + 180 - 2 * n), ra(ramc + 180 - n)]; } // Alcabitius
+    const [c11, c12, c2, c3] = q.map(norm);
+    return [asc, c2, c3, norm(mc + 180), norm(c11 + 180), norm(c12 + 180), norm(asc + 180), norm(c2 + 180), norm(c3 + 180), mc, c11, c12];
   }
   function houseOf(l, cusps) { for (let h = 0; h < 12; h++) { const a = cusps[h], b = cusps[(h + 1) % 12]; if (norm(l - a) < norm(b - a)) return h + 1; } return 12; }
   const sign = l => SIGNS[Math.floor(norm(l) / 30)];
@@ -899,8 +921,8 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
   const nodeLon = (t, v = NODE) => (v === 'mean' ? meanNode(t) : trueNode(t));
   function chart(date, lat, lng, opts = {}) {
     const t = time(date), ay = lahiri(t), ang = angles(t, lat, lng);
-    let cusps = placidus(t, lat, lng), wholeSign = false;
-    if (cusps.some(c => !isFinite(c))) { wholeSign = true; const s0 = Math.floor(ang.asc / 30); cusps = [...Array(12)].map((_, i) => ((s0 + i) % 12) * 30); }
+    let cusps = houseCusps(t, lat, lng), wholeSign = HSYS === 'whole', houseFallback = false;
+    if (cusps.some(c => !isFinite(c))) { wholeSign = houseFallback = true; const s0 = Math.floor(ang.asc / 30); cusps = [...Array(12)].map((_, i) => ((s0 + i) % 12) * 30); }
     const pts = {};
     for (const p of PLANETS) pts[p] = { lon: lon(p, t), speed: speed(p, t) };
     pts['North Node'] = { lon: nodeLon(t) };
@@ -916,7 +938,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
     pts['Mean Perigee'] = { lon: meanPerigee(t) }; pts['Interp Perigee'] = { lon: opts.fast ? meanPerigee(t) : interpPerigee(t) };
     const lts = lots(pts); for (const lk in lts) pts[lk] = { lon: lts[lk] };
     for (const k in pts) { const P = pts[k]; P.sid = norm(P.lon - ay); P.house = houseOf(P.lon, cusps); P.sign = sign(P.lon); P.deg = degIn(P.lon); P.nak = nak(P.sid); P.retro = P.speed !== undefined && P.speed < 0; }
-    return { date, t, lat, lng, cusps, wholeSign, ayanamsa: ay, pts, galPlane: gal.plane };
+    return { date, t, lat, lng, cusps, wholeSign, houseFallback, ayanamsa: ay, pts, galPlane: gal.plane };
   }
   function vimshottari(birthDate, moonSid) {
     const nk = nak(moonSid), lords = NAK_LORD, start = nk.i % 9;
@@ -1219,7 +1241,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
     }
     return { date, days: (birth - t) / DAY, waxing, above, moonOff: sep(moon(date), target), degOff: sep(ang(date), m0), rise };
   }
-  const API = { A, conception, SIGNS, NAK, NAK_LORD, PLANETS, YOGINIS, chart, vimshottari, yoginiDasha, firdaria, profection, midpoint, compositePlacidus, eclToHor, bodyEcl, helioEcl, orbitRingHelio, solveParans, vargaLagnaWindow, progElong, progressed, solarArc, solarReturn, moonPhase, planetaryHours, lilithCrossings, varga, gandanta, aspect, sep, nak, sign, degIn, norm, fmt, lahiri, meanLilith, interpLilith, trueLilith, mandoccas, lots, meanNode, galactic, planetNodes, meanPerigee, interpPerigee, prenatalSyzygy, prenatalEclipses, raDecToEcl, trueNode, nodeLon, setNode, houseOf, time, YEAR, ASPECTS };
+  const API = { A, conception, SIGNS, NAK, NAK_LORD, PLANETS, YOGINIS, chart, vimshottari, yoginiDasha, firdaria, profection, midpoint, compositePlacidus, eclToHor, bodyEcl, helioEcl, orbitRingHelio, solveParans, vargaLagnaWindow, progElong, progressed, solarArc, solarReturn, moonPhase, planetaryHours, lilithCrossings, varga, gandanta, aspect, sep, nak, sign, degIn, norm, fmt, lahiri, lahiri0, setAyanamsa, setHouses, houseCusps, meanLilith, interpLilith, trueLilith, mandoccas, lots, meanNode, galactic, planetNodes, meanPerigee, interpPerigee, prenatalSyzygy, prenatalEclipses, raDecToEcl, trueNode, nodeLon, setNode, houseOf, time, YEAR, ASPECTS };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.Chart = API;
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
@@ -1311,6 +1333,7 @@ Object.assign(METHOD_SRC, {
   natures: [['classical text', 'Laghu Parashari (Jataka Chandrika)'], ['this tool\'s interpretation', 'the order of the rules and the word mixed']],
   ages: [['software convention', 'the commonly printed list of maturity ages; no single verse is claimed for it']],
   doshas: [['modern author', 'common practice in printed almanacs and textbooks; Kala Sarpa and Shrapit are late names'], ['this tool\'s interpretation', 'which exceptions are tested']],
+  frame: [['software convention', 'house formulas as in the Swiss Ephemeris documentation; ayanamsa starting values as in the Ayanamsas panel']],
   panchanga: [['classical text', 'Surya Siddhanta (tithi, nakshatra, yoga and karana as arcs of the Sun and Moon)'], ['software convention', 'true positions and sunrise-to-sunrise weekdays, as in drik panchangas and Jagannatha Hora'], ['this tool\'s interpretation', 'the tithi-to-Nitya link and the Shakta star names']],
   shadbala: [['classical text', 'Brihat Parashara Hora Shastra, chapter on the strengths of grahas and bhavas (Shadbala, Bhava bala, required minimums)'], ['modern author', 'B. V. Raman, Graha and Bhava Balas (worked procedure)'], ['software convention', 'aspect curve and war rule as in Jagannatha Hora (PyJHora)'], ['this tool\'s interpretation', 'modern mean longitudes for cheshta, equal houses for bhava drishti']],
   varsha: [['classical text', 'Neelakantha, Tajika Neelakanthi (Varshaphal, Muntha, office-bearers, Tajika aspects and yogas, Sahams)'], ['software convention', 'tri-rashi lords, hadda table and Mudda dasha seed as in Jagannatha Hora (PyJHora)'], ['this tool\'s interpretation', 'natural friendships in Pancha-vargiya bala and the year-lord tie-break']],
@@ -1475,7 +1498,7 @@ function buildAspects() {
     if (a.startsWith('lilith') && b.startsWith('lilith')) continue;
     if (['asc', 'mc'].includes(a) && ['asc', 'mc'].includes(b)) continue;
     const lum = ['sun', 'moon'].includes(a) || ['sun', 'moon'].includes(b);
-    const x = E.aspect(NAT[a].trop, NAT[b].trop, lum ? 8 : 6);
+    const x = natalAspect(NAT[a].trop, NAT[b].trop, lum);
     if (x) out.push({ id: 'a' + out.length, p1: a, p2: b, type: x.type, glyph: x.glyph, deg: x.exact, orb: orbSec(x.orb), orbVal: x.orb, desc: '' });
   }
   out.sort((p, q) => p.orbVal - q.orbVal); out.forEach((a, i) => { a.id = 'a' + i; });
@@ -1715,6 +1738,33 @@ const posShort = l => { const t = Math.round(E.norm(l) * 60) % 21600, s = Math.f
 const orbFmt = o => { const d = Math.floor(o), m = Math.round((o - d) * 60); return m === 60 ? `${d + 1}°00′` : `${d}°${String(m).padStart(2, '0')}′`; };
 const glyphHTML = id => `<span class="g">${GLYPH[id] || '•'}</span>${SUB[id] ? `<sub>${SUB[id]}</sub>` : ''}`;
 const nm = id => (NAT[id] && NAT[id].name) || ID_NAME[id] || id;
+// ---------- orbs: which natal aspects are drawn, and how wide each may be ----------
+const ASP_MAJOR = ['Conjunction', 'Sextile', 'Square', 'Trine', 'Opposition'];
+const ASP_MINOR = [['Semisextile', 30, '⚺'], ['Semisquare', 45, '∠'], ['Quintile', 72, 'Q'], ['Sesquiquadrate', 135, '⚼'], ['Biquintile', 144, 'bQ'], ['Quincunx', 150, '⚻']];
+const ASP_ALL = E.ASPECTS.map(a => [...a]).concat(ASP_MINOR);
+const ORB0 = Object.fromEntries(ASP_ALL.map(([n]) => [n, ASP_MAJOR.includes(n) ? { on: true, orb: 6 } : { on: false, orb: 2 }]));
+let ORBS = (() => { const v = store.get('orbs', {}), o = { lum: v && v.lum >= 0 && v.lum <= 5 ? +v.lum : 2 }; for (const n in ORB0) { const x = v && v[n]; o[n] = x && x.orb >= 0.5 && x.orb <= 12 ? { on: !!x.on, orb: +x.orb } : { ...ORB0[n] }; } return o; })();
+const orbOf = n => ORBS[n];
+// the closest aspect within its own orb; the Sun and Moon add to the orb of the five major ones
+function natalAspect(a, b, lum) {
+  const s = E.sep(a, b); let best = null;
+  for (const [n, ang, g] of ASP_ALL) { const o = ORBS[n]; if (!o.on) continue; const d = Math.abs(s - ang), w = o.orb + (lum && ASP_MAJOR.includes(n) ? ORBS.lum : 0); if (d <= w && (!best || d < best.orb)) best = { type: n, glyph: g, exact: ang, orb: d }; }
+  return best;
+}
+const orbsChanged = () => ASP_ALL.some(([n]) => ORBS[n].on !== ORB0[n].on || ORBS[n].orb !== ORB0[n].orb) || ORBS.lum !== 2;
+function orbBox() {
+  const btn = (k, lab, aria) => `<button type="button" class="chip" data-orb="${k}" aria-label="${aria}">${lab}</button>`;
+  const rows = ASP_ALL.map(([n, ang, g]) => { const o = ORBS[n]; return tr([`<span class="g">${g}</span> ${n} <span class="tiny muted">${ang}°</span>`, `<button type="button" class="chip ${o.on ? 'on' : ''}" data-orb="${n}:t" aria-pressed="${o.on}" aria-label="Show ${n.toLowerCase()} aspects">${o.on ? 'Shown' : 'Hidden'}</button>`, `${btn(n + ':-', '−', `Narrow the ${n.toLowerCase()} orb`)} <span class="mono">${o.orb.toFixed(1)}°</span> ${btn(n + ':+', '+', `Widen the ${n.toLowerCase()} orb`)}`]); });
+  return box('Orbs', `<p class="small">How far from exact a natal aspect may be and still count. The wheel, the aspect list and both trees follow this.</p>` + table(['Aspect', '', 'Orb'], rows) + `<p>Extra for the Sun and Moon, major aspects only: ${btn('lum:-', '−', 'Less extra orb for the Sun and Moon')} <span class="mono">${ORBS.lum.toFixed(1)}°</span> ${btn('lum:+', '+', 'More extra orb for the Sun and Moon')} ${orbsChanged() ? btn('reset', 'Back to the usual orbs', 'Back to the usual orbs') : ''}</p>` + '<p class="tiny">Transits, returns, the draconic crossings and synastry keep their own narrower orbs. Vedic aspects go by sign and use none.</p>');
+}
+document.addEventListener('click', ev => {
+  const t = ev.target.closest && ev.target.closest('[data-orb]'); if (!t) return;
+  const [n, a] = t.dataset.orb.split(':'), step = v => Math.round(v * 10) / 10;
+  if (n === 'reset') { ORBS = { lum: 2 }; for (const k in ORB0) ORBS[k] = { ...ORB0[k] }; }
+  else if (n === 'lum') ORBS.lum = Math.min(5, Math.max(0, step(ORBS.lum + (a === '+' ? .5 : -.5))));
+  else if (a === 't') ORBS[n].on = !ORBS[n].on; else ORBS[n].orb = Math.min(12, Math.max(.5, step(ORBS[n].orb + (a === '+' ? .5 : -.5))));
+  store.set('orbs', ORBS); recomputeRectified(); REFOCUS = KEEP = `[data-orb="${n === 'reset' ? 'lum:+' : t.dataset.orb}"]`; render();
+});
 // ---------- layers ----------
 const LAYERS = {
   tropical: { label: 'Tropical', group: 'Natal', desc: 'The birth chart in the tropical zodiac, Placidus houses.' },
@@ -1836,7 +1886,7 @@ function layer() {
     out.inner = natalRing(f); out.asc = L === 'tropical' ? NAT.asc.trop : SID_ASC;
     out.cusps = L === 'tropical' ? NAT_CUSPS : [...Array(12)].map((_, i) => (Math.floor(SID_ASC / 30) + i) % 12 * 30); out.whole = L === 'sidereal' || !!natalChart.wholeSign;
     out.aspects = NATAL_ASPECTS.map(a => ({ a: a.p1, b: a.p2, type: a.type, glyph: a.glyph, orb: a.orbVal, orbStr: a.orb, desc: a.desc, natal: a }));
-    out.caption = L === 'tropical' ? 'Natal · tropical · ' + (natalChart.wholeSign ? 'whole sign (Placidus is undefined at this latitude)' : 'Placidus') : `Natal · sidereal (Lahiri ${orbSec(natalChart.ayanamsa)}) · whole sign from ${SIGNS[Math.floor(SID_ASC / 30)]}`;
+    out.caption = L === 'tropical' ? 'Natal · tropical · ' + (natalChart.houseFallback ? `whole sign (${houseWord()} is undefined at this latitude)` : houseWord()) : `Natal · sidereal (${ayWord()} ${orbSec(natalChart.ayanamsa)}) · whole sign from ${SIGNS[Math.floor(SID_ASC / 30)]}`;
   } else if (L === 'draconic') {
     out.inner = natalRing('drac'); out.outer = natalRing('trop').map(p => Object.assign(p, { key: 'o:' + p.id }));
     out.asc = NAT.asc.drac; out.cusps = DRAC_CUSPS; out.whole = !!natalChart.wholeSign;
@@ -1880,7 +1930,7 @@ function layer() {
       out.outer = pIds.map(id => ({ id, key: 'b:' + id, lon: PB.nat[id][f], sid: PB.nat[id].sid, retro: PB.nat[id].retro, house: tu() ? null : (S.synSid ? ((Math.floor(PB.nat[id].sid / 30) - Math.floor(SID_ASC / 30) + 12) % 12 + 1) : E.houseOf(PB.nat[id].trop, NAT_CUSPS)), name: `${PB.rec.name || 'Partner'} ${nm(id)}` }));
       out.aspects = synastryCrossAspects(out.outer, out.inner, S.synSid);
       out.partner = PB;
-      out.caption = `Synastry (${S.synSid ? 'Sidereal Lahiri' : 'Tropical Placidus'}) · ${CUR.name || 'Chart A'} (inner) & ${PB.rec.name || 'Chart B'} (outer)`;
+      out.caption = `Synastry (${S.synSid ? 'Sidereal ' + ayWord() : 'Tropical ' + houseWord()}) · ${CUR.name || 'Chart A'} (inner) & ${PB.rec.name || 'Chart B'} (outer)`;
     } else {
       out.caption = 'Synastry · add or import a second chart to compare';
     }
@@ -2097,7 +2147,7 @@ function galReadingBox(L) {
   return box('Galactic contacts', txt + `<p class="tiny muted">Conjunctions by ecliptic longitude, orb ${GAL_ORB}°. The Galactic Center is at ${pos(NAT.gal_center.trop)}, ecliptic latitude ${natalChart.pts['Galactic Center'].lat.toFixed(2)}°.</p>`);
 }
 // ---------- wheel ----------
-const ASP_COLOR = { Conjunction: 'var(--gold)', Opposition: 'var(--rose)', Square: 'var(--rose)', Trine: 'var(--teal)', Sextile: 'var(--blue)', Quincunx: 'var(--muted)' };
+const ASP_COLOR = { Conjunction: 'var(--gold)', Opposition: 'var(--rose)', Square: 'var(--rose)', Trine: 'var(--teal)', Sextile: 'var(--blue)', Quincunx: 'var(--muted)', Semisextile: 'var(--muted)', Semisquare: 'var(--muted)', Quintile: 'var(--violet)', Sesquiquadrate: 'var(--muted)', Biquintile: 'var(--violet)' };
 function threadIds() { const on = Object.keys(THREADS).filter(t => S.threads[t]); const s = new Set(); on.forEach(t => THREADS[t].ids.forEach(i => s.add(i))); return { any: on.length > 0, set: s, on }; }
 const f1 = x => x.toFixed(1);
 function ptColor(p, L, outer) {
@@ -3226,8 +3276,11 @@ function applyNode() {
 }
 function setNode(v) {
   if (!['true', 'mean'].includes(v) || v === S.node) return;
-  S.node = v; store.set('node', v); applyNode();
-  // everything that was worked out from the other version goes; a new cache that holds node places belongs here too
+  S.node = v; store.set('node', v); applyNode(); frameReset();
+}
+// Everything that was worked out from another node, zodiac or house system goes.
+function frameReset() {
+  // a new cache that holds node, sidereal or house places belongs here too
   PARTNER_CACHE = { key: '', val: null }; EPH_CACHE = { key: '', val: null }; SUM_CACHE = { key: '', rows: [] }; EC_CACHE.clear();
   Object.keys(JY_CACHE).forEach(k => delete JY_CACHE[k]);
   recomputeRectified();
@@ -3786,7 +3839,7 @@ function overview(L) {
   const hasSec = !!(CUR.time && CUR.time.length > 5);
   const utc = BIRTH.date.toISOString().slice(0, hasSec ? 19 : 16).replace('T', ' ') + ' UT';
   const note = noteOf('overview');
-  return box('Natal chart · ' + LAYERS[L.name].label, `${natalChart.wholeSign ? '<p class="note">Placidus houses are undefined at this latitude (near or beyond the polar circle), so whole-sign houses from the rising sign are used instead.</p>' : ''}${note ? noteHTML(note) : NO_NOTES}
+  return box('Natal chart · ' + LAYERS[L.name].label, `${natalChart.houseFallback ? '<p class="note">These houses are undefined at this latitude (near or beyond the polar circle), so whole-sign houses from the rising sign are used instead.</p>' : ''}${note ? noteHTML(note) : NO_NOTES}
     <div class="kv">
       <div><b>Born</b><span>${esc(CUR.date)} ${CUR.time == null ? 'time unknown (12:00 used)' : esc(CUR.time) + (S.redact ? '' : ' local')}<br>${S.redact ? 'location hidden' : esc(utc) + ' · ' + esc(CUR.tz)}</span></div>
       <div><b>Tropical</b><span>☉ ${sg('sun', 'trop')} · ☽ ${sg('moon', 'trop')} · AC ${tu() ? 'unknown' : sg('asc', 'trop')}</span></div>
@@ -3890,7 +3943,7 @@ function positions(L) {
       rows.push(tr(cells, `class="click" tabindex="${rows.length ? '-1' : '0'}" aria-describedby="kb-hint" data-key="${p.key}" data-id="${p.id}"`));
     }
     const heads = ['Point', 'Natal sidereal', `${L.name} sign`, 'House'].concat(hasDei ? [lensHead('varga')] : [], [lensHead('graha')], ['To edge']);
-    return box(`${L.name} positions`, table(heads, rows) + '<p class="tiny">"To edge" is the distance to the nearest varga boundary: under about 0.1° can shift with another ayanamsa, and high division lagnas shift within seconds or minutes of birth time.</p>') + nodeBox(L);
+    return box(`${L.name} positions`, table(heads, rows) + '<p class="tiny">"To edge" is the distance to the nearest varga boundary: under about 0.1° can shift with another ayanamsa, and high division lagnas shift within seconds or minutes of birth time.</p>') + nodeBox(L) + frameBox();
   }
   for (const p of pts) {
     const nk = E.nak(p.sid);
@@ -3899,13 +3952,14 @@ function positions(L) {
   }
   let extra = '';
   if (L.name === 'return' && L.cusps) extra = box('Natal points in the return houses', table(['Natal point', 'Position', 'Return house'], natalIds().filter(id => NAT[id]).map(id => tr([glyphHTML(id) + ' ' + esc(nm(id)), posShort(NAT[id].trop), E.houseOf(NAT[id].trop, L.cusps)]))));
-  return box(`${LAYERS[L.name].label} positions`, table(['Point', L.name === 'sidereal' ? 'Sidereal' : 'Position', L.name === 'sidereal' ? 'Vedic house' : 'House', 'Nakshatra', 'Lord', lensHead('nak'), lensHead('graha'), ''], rows) + `<p class="tiny">${esc(L.caption)}</p>`) + extra + nodeBox(L) + (['tropical', 'sidereal', 'draconic'].includes(L.name) ? deepSkyPositionsBox() + prenatalBox() : '') + (S.decans ? decanBox() : '') + (S.antiscia && ['tropical', 'sidereal', 'draconic'].includes(L.name) ? antisciaBox() : '');
+  return box(`${LAYERS[L.name].label} positions`, table(['Point', L.name === 'sidereal' ? 'Sidereal' : 'Position', L.name === 'sidereal' ? 'Vedic house' : 'House', 'Nakshatra', 'Lord', lensHead('nak'), lensHead('graha'), ''], rows) + `<p class="tiny">${esc(L.caption)}</p>`) + extra + nodeBox(L) + frameBox() + (['tropical', 'sidereal', 'draconic'].includes(L.name) ? deepSkyPositionsBox() + prenatalBox() : '') + (S.decans ? decanBox() : '') + (S.antiscia && ['tropical', 'sidereal', 'draconic'].includes(L.name) ? antisciaBox() : '');
 }
 function aspectsPane(L) {
   if (LAYERS[L.name].n) return box('Aspects by sign', '<p class="muted small">Divisional charts are read by sign, so these are whole-sign aspects: the same sign, the 3rd or 11th (sextile), 4th or 10th (square), 5th or 9th (trine) and 7th (opposition). The degrees inside a division carry no weight.</p>' + table(['Aspect', 'Point', 'To', 'Signs'], (L.aspects || []).map((a, i) => tr([a.glyph + ' ' + a.type, esc(nm(a.a)), esc(nm(a.b)), SIGNS[a.sa] + (a.sa === a.sb ? '' : ' – ' + SIGNS[a.sb])], `class="click" tabindex="${i === 0 ? '0' : '-1'}" aria-describedby="kb-hint" data-asp='${esc(JSON.stringify([a.a, a.b, a.type]))}'`))));
   const rows = (L.aspects || []).map((a, i) => tr([a.glyph + ' ' + a.type, L.outer && L.name !== 'draconic' ? `${{ 't:': 'transit ', 'p:': 'prog. ', 'd:': 'arc ', 'r:': 'return ' }[a.a.slice(0, 2)] || ''}${esc(nm(a.aid || a.a))}` : esc(nm(a.a)), (L.outer && L.name !== 'draconic' ? 'natal ' : '') + esc(nm(a.b)), a.orbStr || orbFmt(a.orb)], `class="click" tabindex="${i === 0 ? '0' : '-1'}" aria-describedby="kb-hint" data-asp='${esc(JSON.stringify([a.a, a.b, a.type]))}'`));
   let h = box(L.name === 'return' ? 'Return to natal' : L.outer ? (L.name === 'draconic' ? 'Draconic to natal crossings' : 'To the natal chart') : 'Natal aspects', rows.length ? table(['Aspect', 'Point', 'To', 'Orb'], rows) : '<p class="muted">No contacts within orb.</p>');
   if (L.name === 'return') h += box('Within the return chart', table(['Aspect', 'Point', 'To', 'Orb'], (L.internal || []).map(a => tr([a.glyph + ' ' + a.type, nm(a.aid), nm(a.bid), orbFmt(a.orb)]))));
+  if (['tropical', 'sidereal'].includes(L.name)) h += orbBox();
   return h;
 }
 // ---------- threads ----------
@@ -4447,7 +4501,7 @@ function jyTransit() {
     return out;
   });
 }
-const jyMoonBenefic = elong => elong < 180; // bright half benefic, dark half malefic
+const jyMoonBenefic = elong => V5.moonRule === 'ashtami' ? elong >= 84 && elong < 276 : elong < 180; // bright half, or the 8th of the bright half to the 8th of the dark
 function jyIsBenefic(id, map, elong) {
   if (id === 'moon') return jyMoonBenefic(elong);
   if (id === 'mercury') { const s = signOfSid(map.mercury.sid); return !['sun', 'mars', 'saturn', 'node_true', 'snode_true'].some(m => map[m] && signOfSid(map[m].sid) === s); }
@@ -4460,7 +4514,7 @@ function nak28(sid) { sid = E.norm(sid); const a0 = 276 + 2 / 3, a1 = 280 + 8 / 
 const NAK_SHORT = n => ({ 'Purva Phalguni': 'P.Phal', 'Uttara Phalguni': 'U.Phal', 'Purva Ashadha': 'P.Ash', 'Uttara Ashadha': 'U.Ash', 'Purva Bhadrapada': 'P.Bha', 'Uttara Bhadrapada': 'U.Bha', Mrigashira: 'Mriga', Punarvasu: 'Punar', Shatabhisha: 'Shata', Dhanishta: 'Dhani', Shravana: 'Shrav', Vishakha: 'Visha', Anuradha: 'Anur', Jyeshtha: 'Jyesh', Ashlesha: 'Ashle', Krittika: 'Kritt', Ashwini: 'Ashwi', Bharani: 'Bhara', Rohini: 'Rohi', Abhijit: 'Abhi' }[n] || n);
 const jyGlyph = (id, cls) => `<tspan class="${cls || ''}">${JY_SHORT[id] || id}</tspan>`;
 const tag = (txt, kind) => `<span class="pill ${kind || ''}">${txt}</span>`;
-const GUESS = (t, srcs) => `<p class="note jyguess" role="note"><b>Method:</b> ${t}${srcs ? `<br><span class="tiny"><b>Source:</b> ${srcs.map(([g, x]) => `${esc(x)} <i class="muted">(${g})</i>`).join('; ')}.</span>` : ''}</p>`;
+const GUESS = (t, srcs) => frameText(`<p class="note jyguess" role="note"><b>Method:</b> ${t}${srcs ? `<br><span class="tiny"><b>Source:</b> ${srcs.map(([g, x]) => `${esc(x)} <i class="muted">(${g})</i>`).join('; ')}.</span>` : ''}</p>`);
 // provenance of each Method note: [tag, source]; tags are classical text, modern author, software convention, this tool's interpretation
 const GUESS_S = (k, t) => GUESS(t, METHOD_SRC[k]);
 function jyNeedTime(what) { return box(what, '<p class="note" role="note">This needs the birth time (it is built on the rising sign). Press Edit and add it to see it.</p>'); }
@@ -4925,7 +4979,7 @@ function jyotishPane(L) {
   try {
     body = JY_EXTRA[sub] ? JY_EXTRA[sub]() : sub === 'sudarsana' ? sudarsanaPane() : sub === 'ashtaka' ? ashtakaPane() : sub === 'sbc' ? sbcPane() : sub === 'kota' ? kotaPane() : sub === 'arudha' ? arudhaPane() : sub === 'saturn' ? saturnPane() : sub === 'trident' ? tridentPane() : tripatakiPane();
   } catch (e) { console.error(e); body = box('Something went wrong', `<p class="mono small">${esc(e.message)}</p>`); }
-  return nav + note + body;
+  return nav + note + frameText(body);
 }
 
 // ---------- Your layer (v4.4): gana counts, gandanta knots, ishta-devata seat, transit flags ----------
@@ -5413,7 +5467,7 @@ function returnsPane() {
   const ap = d => { const a = ang(d); return a ? [posShort(a.asc), posShort(a.mc), String(E.houseOf(a.moon, a.cusps))] : ['—', '—', '—']; };
   const prevIdx = moon.filter(d => d <= now.getTime()).length - 1;
   h += `<h4>Lunar returns</h4>` + table(['Date', 'Ascendant', 'Midheaven', 'Moon in house'], moon.slice(Math.max(0, prevIdx), prevIdx + 4).map((d, i) => tr([fdt(new Date(d), tz), ...ap(d)], i === 0 && prevIdx >= 0 ? 'class="cur"' : '')));
-  h += `<p class="tiny">Angles and houses (Placidus) for ${esc(p.name)} at the moment of return. The highlighted row is the lunar month running on ${fdate(now, tz)}.</p>`;
+  h += `<p class="tiny">Angles and houses (${houseWord()}) for ${esc(p.name)} at the moment of return. The highlighted row is the lunar month running on ${fdate(now, tz)}.</p>`;
   const birth = BIRTH.date, rows = [];
   for (const [name, back, fwd, gap] of [['Mercury', 1.2, 2, 60], ['Venus', 1.2, 2, 80], ['Mars', 2.5, 3, 120], ['Jupiter', 13, 13, 250], ['Saturn', 31, 31, 300]]) {
     const from = new Date(Math.max(birth.getTime() + 20 * 864e5, now - back * Y)), to = new Date(now.getTime() + fwd * Y);
@@ -6428,7 +6482,7 @@ function guidePane(L) {
   const go = (tab, label) => `<button type="button" class="linkbtn" data-tab="${tab}">${label}</button>`;
   const glyphs = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto', 'node_true', 'snode_true', 'lilith_mean'];
   const legend = glyphs.map(id => `<span class="gleg"><span class="g">${GLYPH[id] || ''}&#xFE0E;</span> ${esc(nm(id))}</span>`).join('');
-  const asp = Object.entries(ASP_COLOR).map(([k, c]) => `<span class="gleg"><span class="gline" style="background:${c}"></span> ${k}</span>`).join('');
+  const asp = Object.entries(ASP_COLOR).filter(([k]) => ASP_MAJOR.includes(k) || orbOf(k).on).map(([k, c]) => `<span class="gleg"><span class="gline" style="background:${c}"></span> ${k}</span>`).join('');
   let h = `<p class="lead">A birth chart drawn from the sky at the moment and place of birth. Everything is computed inside this page; charts are kept in this browser only.</p>`;
   h += step(1, 'Enter a birth', `<p>Press <b>New</b> at the top and fill in the date, the time (as exact as known) and the birthplace. Without a time the chart uses noon, and the rising sign and houses are hidden. Several charts can be saved; switch between them with the list at the top.</p>`);
   h += step(2, 'Read the wheel', `<p>The outer band holds the twelve signs, starting with the rising sign on the left (the gold line marked AC). The numbers inside are the twelve houses. Each disc is a planet or point:</p><div class="glegs">${legend}</div><p>Lines across the middle are aspects, the angles between planets:</p><div class="glegs">${asp}</div><p>Click any disc, house number or line, and the ${go('inspect', 'Inspector')} explains it.</p>`);
@@ -6440,7 +6494,7 @@ function guidePane(L) {
   return box('Start here', h);
 }
 // ---------- v5 shared helpers: settings, signs, houses, drishti, dignity ----------
-const V5 = Object.assign({ yAll: false, pWhen: 'birth', sbView: 'graha', vyOff: 0, tpOff: 0, kcDasha: false, ayRef: 'lahiri', kotaPlan: 'jhora', shoolaBase: 'sun', vainasika: '23', ayDetail: 'lagna', chMap: 'rulers', chZod: 'sid', ringFrame: 'trop', mansFrame: 'trop', bzSolar: true, bzZi: 'split', wsDate: 'birth', gateOrder: 'descent', mayaCorr: 584283, argRef: 'h1', argBack: true, vtOpen: false, coA: 'sun', coB: 'moon' }, (() => { const v = store.get('v5', {}); return v && typeof v === 'object' ? v : {}; })());
+const V5 = Object.assign({ yAll: false, pWhen: 'birth', sbView: 'graha', vyOff: 0, tpOff: 0, kcDasha: false, ayRef: 'lahiri', kotaPlan: 'jhora', shoolaBase: 'sun', vainasika: '23', ayDetail: 'lagna', chMap: 'rulers', chZod: 'sid', ringFrame: 'trop', mansFrame: 'trop', bzSolar: true, bzZi: 'split', wsDate: 'birth', gateOrder: 'descent', mayaCorr: 584283, argRef: 'h1', argBack: true, vtOpen: false, moonRule: 'half', sudV: 1, sudPts: 'grahas', sudFrom: 'sign', sbBase: 'moon', sbCount: '27', sbLetter: '', vpA: 1, vpB: 9, tlHalo: false, kcAll: true, mcOff: 0, coA: 'sun', coB: 'moon' }, (() => { const v = store.get('v5', {}); return v && typeof v === 'object' ? v : {}; })());
 const v5Save = () => store.set('v5', V5);
 document.addEventListener('click', ev => {
   const t = ev.target.closest && ev.target.closest('[data-v5]'); if (!t) return;
@@ -6825,10 +6879,10 @@ function sbDrishti(d, from) { // BPHS aspect value (virupas) for arc d from the 
   return v;
 }
 function shadbala() {
-  return jyMemo('shadbala', '', () => {
+  return jyMemo('shadbala', V5.moonRule, () => {
     const P = {}, lag = NAT.asc.sid, mc = NAT.mc.sid, d = BIRTH.date, A = E.A, obs = new A.Observer(BIRTH.lat, BIRTH.lng, 0), t = E.time(d);
     SB_G.forEach(g => { P[g] = { sid: NAT[g].sid, s: v5Sgn(g) }; });
-    const elong = natElong(), benefic = g => g === 'moon' ? elong < 180 : g === 'mercury' ? jyIsBenefic('mercury', NAT, elong) : ['jupiter', 'venus'].includes(g);
+    const elong = natElong(), benefic = g => g === 'moon' ? jyMoonBenefic(elong) : g === 'mercury' ? jyIsBenefic('mercury', NAT, elong) : ['jupiter', 'venus'].includes(g);
     // compound relations
     const temp = (a, b) => [2, 3, 4, 10, 11, 12].includes((P[b].s - P[a].s + 12) % 12 + 1) ? 1 : -1;
     const comp = (a, b) => a === b ? 2 : (SB_NAT[a][b] || 0) + temp(a, b); // 2 great friend ... -2 great enemy
@@ -6906,7 +6960,7 @@ function shadbalaPane() {
   if (tu()) return jyNeedTime('Shadbala');
   const SBD = shadbala(), O = SBD.out, f1 = v => v.toFixed(1), f2 = v => v.toFixed(2);
   let h = `<p class="lead">Shadbala weighs each graha by six kinds of strength: place (sthana), direction (dig), time (kala), motion (cheshta), nature (naisargika) and aspect (drik). Totals are in virupas; 60 virupas make one rupa. A graha at or above its required minimum is strong enough to give its results.</p>`;
-  h += v5Chips('sbView', [['graha', 'Grahas'], ['parts', 'All parts'], ['phala', 'Ishta and Kashta'], ['vims', 'Vimshopaka'], ['bhava', 'Bhava bala']], 'Show');
+  h += v5Chips('sbView', [['graha', 'Grahas'], ['parts', 'All parts'], ['phala', 'Ishta and Kashta'], ['vims', 'Vimshopaka'], ['bhava', 'Bhava bala']], 'Show') + moonRuleChips();
   if (V5.sbView === 'bhava') {
     const max = Math.max(...SBD.bhava.map(b => b.total));
     h += table(['House', 'Sign', 'Lord\'s shadbala', 'Dig', 'Drishti', 'Total', 'Rupas', ''], SBD.bhava.map(b => tr([b.h, SIGNS[b.s], `${esc(nm(b.lord))} ${f1(b.lordB)}`, f1(b.dig), f1(b.drik), f1(b.total), f2(b.rupa), b.rupa >= 7 ? tag('strong', 'm') : tag('below 7', '')], b.total === max ? 'class="cur"' : '')));
@@ -6947,6 +7001,7 @@ function vimsHTML() {
   const f = v => v.toFixed(1), R = SB_G.map(g => ({ g, ...vimshopaka(g) }));
   return `<p>Vimshopaka scores a graha out of 20 by the sign lords it meets across the vargas. The four columns are four schemes, each with its own set of vargas.</p>` + table(['Graha', '6 vargas', '7 vargas', '10 vargas', '16 vargas', 'Own or exalted (of 10)', 'Vaisheshikamsha'], R.map(r => tr([`<strong>${esc(nm(r.g))}</strong>`, f(r[6]), f(r[7]), f(r[10]), f(r[16]), r.own.map(n => 'D' + n).join(', ') || '—', VSH[r.own.length] || '—']))) + '<p class="tiny">In each varga: own or exaltation sign 20, great friend 18, friend 15, neutral 10, enemy 7, great enemy 5, times the varga\'s weight. Friendship is the compound kind, with the temporary part taken from the birth chart. The 10- and 16-varga schemes lean on D60, which moves on every half degree. The Moon crosses that in about an hour.</p>';
 }
+const moonRuleChips = () => v5Chips('moonRule', [['half', 'The bright half'], ['ashtami', 'The 8th of the bright half to the 8th of the dark']], 'The Moon counts as benefic in');
 // ---------- v5 item 4: Varshaphal (Tajika annual chart) ----------
 const TJ_DAY = ['sun', 'venus', 'saturn', 'venus', 'jupiter', 'moon', 'mercury', 'mars', 'saturn', 'mars', 'jupiter', 'moon'];
 const TJ_NIGHT = ['jupiter', 'moon', 'mercury', 'mars', 'sun', 'venus', 'saturn', 'venus', 'saturn', 'mars', 'jupiter', 'moon'];
@@ -7261,7 +7316,7 @@ function ayTrueChitra(d) { // Spica (alpha Virginis) held at 180° sidereal: J20
   return E.norm(Math.atan2(e.y, e.x) * r2d - 180);
 }
 const AYANAMSAS = [
-  ['lahiri', 'Lahiri (this page)', d => jyAy(d), 'Indian Calendar Reform Committee (1956), as used across this page'],
+  ['lahiri', 'Lahiri', d => E.lahiri0(E.time(d)), 'Indian Calendar Reform Committee (1956), the page\'s default'],
   ['chitra', 'True Chitra', ayTrueChitra, 'Spica kept at exactly 0° Libra (180°) on the date'],
   ['raman', 'Raman', AY_FROM(2415020, 360 - 338.98556), 'B. V. Raman: 21°00′52″ at 1900'],
   ['kp', 'Krishnamurti (KP)', AY_FROM(2415020, 360 - 337.636111), 'K. S. Krishnamurti: 22°21′50″ at 1900'],
@@ -7298,6 +7353,30 @@ function ayanamsaPane() {
   return box('Ayanamsa comparator', h);
 }
 JY_SUBS.push(['ayanamsa', 'Ayanamsas']); JY_EXTRA.ayanamsa = ayanamsaPane;
+// ---------- the ayanamsa and the house system, one choice each for the whole page ----------
+const HOUSE_SYS = [['placidus', 'Placidus'], ['whole', 'Whole sign'], ['equal', 'Equal'], ['porphyry', 'Porphyry'], ['koch', 'Koch'], ['regiomontanus', 'Regiomontanus'], ['campanus', 'Campanus'], ['alcabitius', 'Alcabitius']];
+S.ay = store.get('ay', 'lahiri'); if (!AYANAMSAS.some(a => a[0] === S.ay)) S.ay = 'lahiri';
+S.houses = store.get('houses', 'placidus'); if (!HOUSE_SYS.some(h => h[0] === S.houses)) S.houses = 'placidus';
+function ayWord() { return AYANAMSAS.find(a => a[0] === S.ay)[1]; }
+function houseWord() { return HOUSE_SYS.find(h => h[0] === S.houses)[1]; }
+function frameText(t) { return S.ay === 'lahiri' ? t : t.replace(/\(Lahiri\)/g, `(${ayWord()})`); } // the method notes name the ayanamsa in use
+const FRAME_DESC = { trop: LAYERS.tropical.desc, sid: LAYERS.sidereal.desc, tr: LAYERS.transits.desc };
+function applyFrame() {
+  E.setAyanamsa(S.ay === 'lahiri' ? null : AYANAMSAS.find(a => a[0] === S.ay)[2]); E.setHouses(S.houses);
+  const hw = houseWord() === 'Placidus' ? 'Placidus' : houseWord().replace(/^(Whole|Equal)/, m => m.toLowerCase());
+  LAYERS.tropical.desc = FRAME_DESC.trop.replace('Placidus', hw); LAYERS.transits.desc = FRAME_DESC.tr.replace('Placidus', hw); LAYERS.sidereal.desc = FRAME_DESC.sid.replace('Lahiri', ayWord());
+}
+function frameBox() {
+  const chips = (attr, list, cur, label) => `<div class="subnav" role="group" aria-label="${label}"><span class="tiny muted rowlabel">${label}</span>${list.map(([v, n]) => `<button type="button" class="chip ${cur === v ? 'on' : ''}" data-frame="${attr}:${v}" aria-pressed="${cur === v}">${n}</button>`).join('')}</div>`;
+  const ch = S.ay === 'lahiri' ? '' : v5Need(`Sidereal places on the whole page now use <b>${ayWord()}</b>. Dashas, nakshatras and divisional charts can differ from the Lahiri ones.`);
+  return box('Zodiac and houses', chips('ay', AYANAMSAS.map(a => [a[0], a[1]]), S.ay, 'Ayanamsa') + ch + chips('houses', HOUSE_SYS, S.houses, 'Tropical houses') + `<p class="small">The ayanamsa sets where the sidereal zodiac starts. The house system divides the tropical chart; the sidereal chart and every Jyotish panel stay whole sign.</p>` + GUESS_S('frame', 'Both choices hold for the whole page and are saved in this browser, not in the chart file. The composite chart and the primary directions keep Placidus. Beyond the polar circles, where a system has no answer, whole sign is used and the caption says so.'));
+}
+document.addEventListener('click', ev => {
+  const b = ev.target.closest && ev.target.closest('[data-frame]'); if (!b) return;
+  const [k, v] = b.dataset.frame.split(':'); if (S[k] === v) return;
+  S[k] = v; store.set(k, v); applyFrame(); frameReset(); REFOCUS = KEEP = `[data-frame="${b.dataset.frame}"]`; render();
+});
+applyFrame();
 // ---------- v6.7 varga co-occupancy: in which vargas two points share a sign ----------
 const CO_MAIN = ['asc', 'sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn', 'node_true', 'snode_true'], CO_EXTRA = ['lilith_mean', 'uranus', 'neptune', 'pluto'];
 const coIds = () => CO_MAIN.concat(CO_EXTRA).filter(id => NAT[id] && !(tu() && id === 'asc'));

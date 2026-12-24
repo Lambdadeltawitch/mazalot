@@ -6,7 +6,7 @@ function guidePane(L) {
   const go = (tab, label) => `<button type="button" class="linkbtn" data-tab="${tab}">${label}</button>`;
   const glyphs = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto', 'node_true', 'snode_true', 'lilith_mean'];
   const legend = glyphs.map(id => `<span class="gleg"><span class="g">${GLYPH[id] || ''}&#xFE0E;</span> ${esc(nm(id))}</span>`).join('');
-  const asp = Object.entries(ASP_COLOR).map(([k, c]) => `<span class="gleg"><span class="gline" style="background:${c}"></span> ${k}</span>`).join('');
+  const asp = Object.entries(ASP_COLOR).filter(([k]) => ASP_MAJOR.includes(k) || orbOf(k).on).map(([k, c]) => `<span class="gleg"><span class="gline" style="background:${c}"></span> ${k}</span>`).join('');
   let h = `<p class="lead">A birth chart drawn from the sky at the moment and place of birth. Everything is computed inside this page; charts are kept in this browser only.</p>`;
   h += step(1, 'Enter a birth', `<p>Press <b>New</b> at the top and fill in the date, the time (as exact as known) and the birthplace. Without a time the chart uses noon, and the rising sign and houses are hidden. Several charts can be saved; switch between them with the list at the top.</p>`);
   h += step(2, 'Read the wheel', `<p>The outer band holds the twelve signs, starting with the rising sign on the left (the gold line marked AC). The numbers inside are the twelve houses. Each disc is a planet or point:</p><div class="glegs">${legend}</div><p>Lines across the middle are aspects, the angles between planets:</p><div class="glegs">${asp}</div><p>Click any disc, house number or line, and the ${go('inspect', 'Inspector')} explains it.</p>`);

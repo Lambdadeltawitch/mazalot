@@ -119,7 +119,7 @@ function layer() {
     out.inner = natalRing(f); out.asc = L === 'tropical' ? NAT.asc.trop : SID_ASC;
     out.cusps = L === 'tropical' ? NAT_CUSPS : [...Array(12)].map((_, i) => (Math.floor(SID_ASC / 30) + i) % 12 * 30); out.whole = L === 'sidereal' || !!natalChart.wholeSign;
     out.aspects = NATAL_ASPECTS.map(a => ({ a: a.p1, b: a.p2, type: a.type, glyph: a.glyph, orb: a.orbVal, orbStr: a.orb, desc: a.desc, natal: a }));
-    out.caption = L === 'tropical' ? 'Natal · tropical · ' + (natalChart.wholeSign ? 'whole sign (Placidus is undefined at this latitude)' : 'Placidus') : `Natal · sidereal (Lahiri ${orbSec(natalChart.ayanamsa)}) · whole sign from ${SIGNS[Math.floor(SID_ASC / 30)]}`;
+    out.caption = L === 'tropical' ? 'Natal · tropical · ' + (natalChart.houseFallback ? `whole sign (${houseWord()} is undefined at this latitude)` : houseWord()) : `Natal · sidereal (${ayWord()} ${orbSec(natalChart.ayanamsa)}) · whole sign from ${SIGNS[Math.floor(SID_ASC / 30)]}`;
   } else if (L === 'draconic') {
     out.inner = natalRing('drac'); out.outer = natalRing('trop').map(p => Object.assign(p, { key: 'o:' + p.id }));
     out.asc = NAT.asc.drac; out.cusps = DRAC_CUSPS; out.whole = !!natalChart.wholeSign;
@@ -163,7 +163,7 @@ function layer() {
       out.outer = pIds.map(id => ({ id, key: 'b:' + id, lon: PB.nat[id][f], sid: PB.nat[id].sid, retro: PB.nat[id].retro, house: tu() ? null : (S.synSid ? ((Math.floor(PB.nat[id].sid / 30) - Math.floor(SID_ASC / 30) + 12) % 12 + 1) : E.houseOf(PB.nat[id].trop, NAT_CUSPS)), name: `${PB.rec.name || 'Partner'} ${nm(id)}` }));
       out.aspects = synastryCrossAspects(out.outer, out.inner, S.synSid);
       out.partner = PB;
-      out.caption = `Synastry (${S.synSid ? 'Sidereal Lahiri' : 'Tropical Placidus'}) · ${CUR.name || 'Chart A'} (inner) & ${PB.rec.name || 'Chart B'} (outer)`;
+      out.caption = `Synastry (${S.synSid ? 'Sidereal ' + ayWord() : 'Tropical ' + houseWord()}) · ${CUR.name || 'Chart A'} (inner) & ${PB.rec.name || 'Chart B'} (outer)`;
     } else {
       out.caption = 'Synastry · add or import a second chart to compare';
     }

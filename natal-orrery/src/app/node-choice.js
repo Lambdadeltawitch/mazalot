@@ -15,8 +15,11 @@ function applyNode() {
 }
 function setNode(v) {
   if (!['true', 'mean'].includes(v) || v === S.node) return;
-  S.node = v; store.set('node', v); applyNode();
-  // everything that was worked out from the other version goes; a new cache that holds node places belongs here too
+  S.node = v; store.set('node', v); applyNode(); frameReset();
+}
+// Everything that was worked out from another node, zodiac or house system goes.
+function frameReset() {
+  // a new cache that holds node, sidereal or house places belongs here too
   PARTNER_CACHE = { key: '', val: null }; EPH_CACHE = { key: '', val: null }; SUM_CACHE = { key: '', rows: [] }; EC_CACHE.clear();
   Object.keys(JY_CACHE).forEach(k => delete JY_CACHE[k]);
   recomputeRectified();

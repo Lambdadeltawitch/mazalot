@@ -168,7 +168,11 @@
     return { 'Lot of Fortune': fortune, 'Lot of Spirit': spirit, 'Lot of Eros': eros, 'Lot of Necessity': necessity };
   }
   const obliq = t => A.e_tilt(t).tobl;
-  function lahiri(t) { const T = Tc(t); return 23.85306 + (5029.0966 * T + 1.11113 * T * T) / 3600; }
+  function lahiri0(t) { const T = Tc(t); return 23.85306 + (5029.0966 * T + 1.11113 * T * T) / 3600; }
+  // The page's ayanamsa. Lahiri unless setAyanamsa gives another, as a function of the date; it holds for every chart after it.
+  let AYF = null;
+  const setAyanamsa = f => { AYF = f || null; };
+  const lahiri = t => (AYF ? AYF(t.date) : lahiri0(t));
   function angles(t, lat, lng) {
     const ramc = norm(A.SiderealTime(t) * 15 + lng), e = obliq(t) * d2r, R = ramc * d2r, ph = lat * d2r;
     const mc = norm(Math.atan2(Math.sin(R), Math.cos(R) * Math.cos(e)) * r2d);
@@ -192,6 +196,24 @@
     const c = { 1: asc, 10: mc, 4: norm(mc + 180), 7: norm(asc + 180), 11: cusp(30, 1 / 3, true), 12: cusp(60, 2 / 3, true), 2: cusp(120, 2 / 3, false), 3: cusp(150, 1 / 3, false) };
     c[5] = norm(c[11] + 180); c[6] = norm(c[12] + 180); c[8] = norm(c[2] + 180); c[9] = norm(c[3] + 180);
     return [1,2,3,4,5,6,7,8,9,10,11,12].map(h => c[h]);
+  }
+  // Other house systems, from the same angles. Each gives cusps 11, 12, 2 and 3; the opposite ones follow.
+  let HSYS = 'placidus';
+  const setHouses = v => { HSYS = v || 'placidus'; };
+  function houseCusps(t, lat, lng, sys = HSYS) {
+    if (sys === 'placidus') return placidus(t, lat, lng);
+    const { mc, asc, ramc, e } = angles(t, lat, lng), ph = lat * d2r;
+    if (sys === 'whole' || sys === 'equal') { const s = sys === 'whole' ? Math.floor(asc / 30) * 30 : asc; return [...Array(12)].map((_, i) => norm(s + i * 30)); }
+    const at = (oa, pole) => { const R = (oa - 90) * d2r; return norm(Math.atan2(Math.cos(R), -(Math.sin(R) * Math.cos(e) + Math.tan(pole) * Math.sin(e))) * r2d); }; // the ecliptic point rising at this oblique ascension under this pole
+    const ra = x => norm(Math.atan2(Math.sin(x * d2r), Math.cos(x * d2r) * Math.cos(e)) * r2d); // right ascension to longitude
+    let q; // [11, 12, 2, 3]
+    if (sys === 'porphyry') { const a = norm(asc - mc) / 3, b = norm(mc + 180 - asc) / 3; q = [mc + a, mc + 2 * a, asc + b, asc + 2 * b]; }
+    else if (sys === 'regiomontanus') { const a = Math.atan(Math.tan(ph) / 2), b = Math.atan(Math.tan(ph) * Math.sqrt(3) / 2); q = [at(ramc + 30, a), at(ramc + 60, b), at(ramc + 120, b), at(ramc + 150, a)]; }
+    else if (sys === 'campanus') { const a = Math.asin(Math.sin(ph) / 2), b = Math.asin(Math.sqrt(3) / 2 * Math.sin(ph)), xa = Math.atan(Math.sqrt(3) / Math.cos(ph)) * r2d, xb = Math.atan(1 / Math.sqrt(3) / Math.cos(ph)) * r2d; q = [at(ramc + 90 - xa, a), at(ramc + 90 - xb, b), at(ramc + 90 + xb, b), at(ramc + 90 + xa, a)]; }
+    else if (sys === 'koch') { const s = Math.sin(mc * d2r) * Math.sin(e) / Math.cos(ph), c = Math.atan(Math.tan(ph) / Math.sqrt(1 - s * s)), ad = Math.asin(Math.sin(c) * s) * r2d / 3; q = [at(ramc + 30 - 2 * ad, ph), at(ramc + 60 - ad, ph), at(ramc + 120 + ad, ph), at(ramc + 150 + 2 * ad, ph)]; }
+    else { const dec = Math.asin(Math.sin(asc * d2r) * Math.sin(e)), sda = Math.acos(-Math.tan(ph) * Math.tan(dec)) * r2d, d = sda / 3, n = (180 - sda) / 3; q = [ra(ramc + d), ra(ramc + 2 * d), ra(ramc + 180 - 2 * n), ra(ramc + 180 - n)]; } // Alcabitius
+    const [c11, c12, c2, c3] = q.map(norm);
+    return [asc, c2, c3, norm(mc + 180), norm(c11 + 180), norm(c12 + 180), norm(asc + 180), norm(c2 + 180), norm(c3 + 180), mc, c11, c12];
   }
   function houseOf(l, cusps) { for (let h = 0; h < 12; h++) { const a = cusps[h], b = cusps[(h + 1) % 12]; if (norm(l - a) < norm(b - a)) return h + 1; } return 12; }
   const sign = l => SIGNS[Math.floor(norm(l) / 30)];
@@ -234,8 +256,8 @@
   const nodeLon = (t, v = NODE) => (v === 'mean' ? meanNode(t) : trueNode(t));
   function chart(date, lat, lng, opts = {}) {
     const t = time(date), ay = lahiri(t), ang = angles(t, lat, lng);
-    let cusps = placidus(t, lat, lng), wholeSign = false;
-    if (cusps.some(c => !isFinite(c))) { wholeSign = true; const s0 = Math.floor(ang.asc / 30); cusps = [...Array(12)].map((_, i) => ((s0 + i) % 12) * 30); }
+    let cusps = houseCusps(t, lat, lng), wholeSign = HSYS === 'whole', houseFallback = false;
+    if (cusps.some(c => !isFinite(c))) { wholeSign = houseFallback = true; const s0 = Math.floor(ang.asc / 30); cusps = [...Array(12)].map((_, i) => ((s0 + i) % 12) * 30); }
     const pts = {};
     for (const p of PLANETS) pts[p] = { lon: lon(p, t), speed: speed(p, t) };
     pts['North Node'] = { lon: nodeLon(t) };
@@ -251,7 +273,7 @@
     pts['Mean Perigee'] = { lon: meanPerigee(t) }; pts['Interp Perigee'] = { lon: opts.fast ? meanPerigee(t) : interpPerigee(t) };
     const lts = lots(pts); for (const lk in lts) pts[lk] = { lon: lts[lk] };
     for (const k in pts) { const P = pts[k]; P.sid = norm(P.lon - ay); P.house = houseOf(P.lon, cusps); P.sign = sign(P.lon); P.deg = degIn(P.lon); P.nak = nak(P.sid); P.retro = P.speed !== undefined && P.speed < 0; }
-    return { date, t, lat, lng, cusps, wholeSign, ayanamsa: ay, pts, galPlane: gal.plane };
+    return { date, t, lat, lng, cusps, wholeSign, houseFallback, ayanamsa: ay, pts, galPlane: gal.plane };
   }
   function vimshottari(birthDate, moonSid) {
     const nk = nak(moonSid), lords = NAK_LORD, start = nk.i % 9;
@@ -554,6 +576,6 @@
     }
     return { date, days: (birth - t) / DAY, waxing, above, moonOff: sep(moon(date), target), degOff: sep(ang(date), m0), rise };
   }
-  const API = { A, conception, SIGNS, NAK, NAK_LORD, PLANETS, YOGINIS, chart, vimshottari, yoginiDasha, firdaria, profection, midpoint, compositePlacidus, eclToHor, bodyEcl, helioEcl, orbitRingHelio, solveParans, vargaLagnaWindow, progElong, progressed, solarArc, solarReturn, moonPhase, planetaryHours, lilithCrossings, varga, gandanta, aspect, sep, nak, sign, degIn, norm, fmt, lahiri, meanLilith, interpLilith, trueLilith, mandoccas, lots, meanNode, galactic, planetNodes, meanPerigee, interpPerigee, prenatalSyzygy, prenatalEclipses, raDecToEcl, trueNode, nodeLon, setNode, houseOf, time, YEAR, ASPECTS };
+  const API = { A, conception, SIGNS, NAK, NAK_LORD, PLANETS, YOGINIS, chart, vimshottari, yoginiDasha, firdaria, profection, midpoint, compositePlacidus, eclToHor, bodyEcl, helioEcl, orbitRingHelio, solveParans, vargaLagnaWindow, progElong, progressed, solarArc, solarReturn, moonPhase, planetaryHours, lilithCrossings, varga, gandanta, aspect, sep, nak, sign, degIn, norm, fmt, lahiri, lahiri0, setAyanamsa, setHouses, houseCusps, meanLilith, interpLilith, trueLilith, mandoccas, lots, meanNode, galactic, planetNodes, meanPerigee, interpPerigee, prenatalSyzygy, prenatalEclipses, raDecToEcl, trueNode, nodeLon, setNode, houseOf, time, YEAR, ASPECTS };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.Chart = API;
 })(typeof window !== 'undefined' ? window : globalThis);

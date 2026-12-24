@@ -1,5 +1,5 @@
 // ---------- wheel ----------
-const ASP_COLOR = { Conjunction: 'var(--gold)', Opposition: 'var(--rose)', Square: 'var(--rose)', Trine: 'var(--teal)', Sextile: 'var(--blue)', Quincunx: 'var(--muted)' };
+const ASP_COLOR = { Conjunction: 'var(--gold)', Opposition: 'var(--rose)', Square: 'var(--rose)', Trine: 'var(--teal)', Sextile: 'var(--blue)', Quincunx: 'var(--muted)', Semisextile: 'var(--muted)', Semisquare: 'var(--muted)', Quintile: 'var(--violet)', Sesquiquadrate: 'var(--muted)', Biquintile: 'var(--violet)' };
 function threadIds() { const on = Object.keys(THREADS).filter(t => S.threads[t]); const s = new Set(); on.forEach(t => THREADS[t].ids.forEach(i => s.add(i))); return { any: on.length > 0, set: s, on }; }
 const f1 = x => x.toFixed(1);
 function ptColor(p, L, outer) {
