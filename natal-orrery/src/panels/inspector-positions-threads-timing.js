@@ -109,7 +109,7 @@ function overview(L) {
   const hasSec = !!(CUR.time && CUR.time.length > 5);
   const utc = BIRTH.date.toISOString().slice(0, hasSec ? 19 : 16).replace('T', ' ') + ' UT';
   const note = noteOf('overview');
-  return box('Natal chart · ' + LAYERS[L.name].label, `${natalChart.wholeSign ? '<p class="note">Placidus houses are undefined at this latitude (near or beyond the polar circle), so whole-sign houses from the rising sign are used instead.</p>' : ''}${note ? noteHTML(note) : NO_NOTES}
+  return box('Natal chart · ' + LAYERS[L.name].label, `${natalChart.houseFallback ? '<p class="note">These houses are undefined at this latitude (near or beyond the polar circle), so whole-sign houses from the rising sign are used instead.</p>' : ''}${note ? noteHTML(note) : NO_NOTES}
     <div class="kv">
       <div><b>Born</b><span>${esc(CUR.date)} ${CUR.time == null ? 'time unknown (12:00 used)' : esc(CUR.time) + (S.redact ? '' : ' local')}<br>${S.redact ? 'location hidden' : esc(utc) + ' · ' + esc(CUR.tz)}</span></div>
       <div><b>Tropical</b><span>☉ ${sg('sun', 'trop')} · ☽ ${sg('moon', 'trop')} · AC ${tu() ? 'unknown' : sg('asc', 'trop')}</span></div>
@@ -213,7 +213,7 @@ function positions(L) {
       rows.push(tr(cells, `class="click" tabindex="${rows.length ? '-1' : '0'}" aria-describedby="kb-hint" data-key="${p.key}" data-id="${p.id}"`));
     }
     const heads = ['Point', 'Natal sidereal', `${L.name} sign`, 'House'].concat(hasDei ? [lensHead('varga')] : [], [lensHead('graha')], ['To edge']);
-    return box(`${L.name} positions`, table(heads, rows) + '<p class="tiny">"To edge" is the distance to the nearest varga boundary: under about 0.1° can shift with another ayanamsa, and high division lagnas shift within seconds or minutes of birth time.</p>') + nodeBox(L);
+    return box(`${L.name} positions`, table(heads, rows) + '<p class="tiny">"To edge" is the distance to the nearest varga boundary: under about 0.1° can shift with another ayanamsa, and high division lagnas shift within seconds or minutes of birth time.</p>') + nodeBox(L) + frameBox();
   }
   for (const p of pts) {
     const nk = E.nak(p.sid);
@@ -222,13 +222,14 @@ function positions(L) {
   }
   let extra = '';
   if (L.name === 'return' && L.cusps) extra = box('Natal points in the return houses', table(['Natal point', 'Position', 'Return house'], natalIds().filter(id => NAT[id]).map(id => tr([glyphHTML(id) + ' ' + esc(nm(id)), posShort(NAT[id].trop), E.houseOf(NAT[id].trop, L.cusps)]))));
-  return box(`${LAYERS[L.name].label} positions`, table(['Point', L.name === 'sidereal' ? 'Sidereal' : 'Position', L.name === 'sidereal' ? 'Vedic house' : 'House', 'Nakshatra', 'Lord', lensHead('nak'), lensHead('graha'), ''], rows) + `<p class="tiny">${esc(L.caption)}</p>`) + extra + nodeBox(L) + (['tropical', 'sidereal', 'draconic'].includes(L.name) ? deepSkyPositionsBox() + prenatalBox() : '') + (S.decans ? decanBox() : '') + (S.antiscia && ['tropical', 'sidereal', 'draconic'].includes(L.name) ? antisciaBox() : '');
+  return box(`${LAYERS[L.name].label} positions`, table(['Point', L.name === 'sidereal' ? 'Sidereal' : 'Position', L.name === 'sidereal' ? 'Vedic house' : 'House', 'Nakshatra', 'Lord', lensHead('nak'), lensHead('graha'), ''], rows) + `<p class="tiny">${esc(L.caption)}</p>`) + extra + nodeBox(L) + frameBox() + (['tropical', 'sidereal', 'draconic'].includes(L.name) ? deepSkyPositionsBox() + prenatalBox() : '') + (S.decans ? decanBox() : '') + (S.antiscia && ['tropical', 'sidereal', 'draconic'].includes(L.name) ? antisciaBox() : '');
 }
 function aspectsPane(L) {
   if (LAYERS[L.name].n) return box('Aspects by sign', '<p class="muted small">Divisional charts are read by sign, so these are whole-sign aspects: the same sign, the 3rd or 11th (sextile), 4th or 10th (square), 5th or 9th (trine) and 7th (opposition). The degrees inside a division carry no weight.</p>' + table(['Aspect', 'Point', 'To', 'Signs'], (L.aspects || []).map((a, i) => tr([a.glyph + ' ' + a.type, esc(nm(a.a)), esc(nm(a.b)), SIGNS[a.sa] + (a.sa === a.sb ? '' : ' – ' + SIGNS[a.sb])], `class="click" tabindex="${i === 0 ? '0' : '-1'}" aria-describedby="kb-hint" data-asp='${esc(JSON.stringify([a.a, a.b, a.type]))}'`))));
   const rows = (L.aspects || []).map((a, i) => tr([a.glyph + ' ' + a.type, L.outer && L.name !== 'draconic' ? `${{ 't:': 'transit ', 'p:': 'prog. ', 'd:': 'arc ', 'r:': 'return ' }[a.a.slice(0, 2)] || ''}${esc(nm(a.aid || a.a))}` : esc(nm(a.a)), (L.outer && L.name !== 'draconic' ? 'natal ' : '') + esc(nm(a.b)), a.orbStr || orbFmt(a.orb)], `class="click" tabindex="${i === 0 ? '0' : '-1'}" aria-describedby="kb-hint" data-asp='${esc(JSON.stringify([a.a, a.b, a.type]))}'`));
   let h = box(L.name === 'return' ? 'Return to natal' : L.outer ? (L.name === 'draconic' ? 'Draconic to natal crossings' : 'To the natal chart') : 'Natal aspects', rows.length ? table(['Aspect', 'Point', 'To', 'Orb'], rows) : '<p class="muted">No contacts within orb.</p>');
   if (L.name === 'return') h += box('Within the return chart', table(['Aspect', 'Point', 'To', 'Orb'], (L.internal || []).map(a => tr([a.glyph + ' ' + a.type, nm(a.aid), nm(a.bid), orbFmt(a.orb)]))));
+  if (['tropical', 'sidereal'].includes(L.name)) h += orbBox();
   return h;
 }
 // ---------- threads ----------

@@ -26,7 +26,7 @@ function jyTransit() {
     return out;
   });
 }
-const jyMoonBenefic = elong => elong < 180; // bright half benefic, dark half malefic
+const jyMoonBenefic = elong => V5.moonRule === 'ashtami' ? elong >= 84 && elong < 276 : elong < 180; // bright half, or the 8th of the bright half to the 8th of the dark
 function jyIsBenefic(id, map, elong) {
   if (id === 'moon') return jyMoonBenefic(elong);
   if (id === 'mercury') { const s = signOfSid(map.mercury.sid); return !['sun', 'mars', 'saturn', 'node_true', 'snode_true'].some(m => map[m] && signOfSid(map[m].sid) === s); }
@@ -39,7 +39,7 @@ function nak28(sid) { sid = E.norm(sid); const a0 = 276 + 2 / 3, a1 = 280 + 8 / 
 const NAK_SHORT = n => ({ 'Purva Phalguni': 'P.Phal', 'Uttara Phalguni': 'U.Phal', 'Purva Ashadha': 'P.Ash', 'Uttara Ashadha': 'U.Ash', 'Purva Bhadrapada': 'P.Bha', 'Uttara Bhadrapada': 'U.Bha', Mrigashira: 'Mriga', Punarvasu: 'Punar', Shatabhisha: 'Shata', Dhanishta: 'Dhani', Shravana: 'Shrav', Vishakha: 'Visha', Anuradha: 'Anur', Jyeshtha: 'Jyesh', Ashlesha: 'Ashle', Krittika: 'Kritt', Ashwini: 'Ashwi', Bharani: 'Bhara', Rohini: 'Rohi', Abhijit: 'Abhi' }[n] || n);
 const jyGlyph = (id, cls) => `<tspan class="${cls || ''}">${JY_SHORT[id] || id}</tspan>`;
 const tag = (txt, kind) => `<span class="pill ${kind || ''}">${txt}</span>`;
-const GUESS = (t, srcs) => `<p class="note jyguess" role="note"><b>Method:</b> ${t}${srcs ? `<br><span class="tiny"><b>Source:</b> ${srcs.map(([g, x]) => `${esc(x)} <i class="muted">(${g})</i>`).join('; ')}.</span>` : ''}</p>`;
+const GUESS = (t, srcs) => frameText(`<p class="note jyguess" role="note"><b>Method:</b> ${t}${srcs ? `<br><span class="tiny"><b>Source:</b> ${srcs.map(([g, x]) => `${esc(x)} <i class="muted">(${g})</i>`).join('; ')}.</span>` : ''}</p>`);
 // provenance of each Method note: [tag, source]; tags are classical text, modern author, software convention, this tool's interpretation
 const GUESS_S = (k, t) => GUESS(t, METHOD_SRC[k]);
 function jyNeedTime(what) { return box(what, '<p class="note" role="note">This needs the birth time (it is built on the rising sign). Press Edit and add it to see it.</p>'); }
@@ -504,6 +504,6 @@ function jyotishPane(L) {
   try {
     body = JY_EXTRA[sub] ? JY_EXTRA[sub]() : sub === 'sudarsana' ? sudarsanaPane() : sub === 'ashtaka' ? ashtakaPane() : sub === 'sbc' ? sbcPane() : sub === 'kota' ? kotaPane() : sub === 'arudha' ? arudhaPane() : sub === 'saturn' ? saturnPane() : sub === 'trident' ? tridentPane() : tripatakiPane();
   } catch (e) { console.error(e); body = box('Something went wrong', `<p class="mono small">${esc(e.message)}</p>`); }
-  return nav + note + body;
+  return nav + note + frameText(body);
 }
 

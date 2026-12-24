@@ -9,7 +9,7 @@ function ayTrueChitra(d) { // Spica (alpha Virginis) held at 180° sidereal: J20
   return E.norm(Math.atan2(e.y, e.x) * r2d - 180);
 }
 const AYANAMSAS = [
-  ['lahiri', 'Lahiri (this page)', d => jyAy(d), 'Indian Calendar Reform Committee (1956), as used across this page'],
+  ['lahiri', 'Lahiri', d => E.lahiri0(E.time(d)), 'Indian Calendar Reform Committee (1956), the page\'s default'],
   ['chitra', 'True Chitra', ayTrueChitra, 'Spica kept at exactly 0° Libra (180°) on the date'],
   ['raman', 'Raman', AY_FROM(2415020, 360 - 338.98556), 'B. V. Raman: 21°00′52″ at 1900'],
   ['kp', 'Krishnamurti (KP)', AY_FROM(2415020, 360 - 337.636111), 'K. S. Krishnamurti: 22°21′50″ at 1900'],

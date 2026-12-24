@@ -26,10 +26,10 @@ function sbDrishti(d, from) { // BPHS aspect value (virupas) for arc d from the 
   return v;
 }
 function shadbala() {
-  return jyMemo('shadbala', '', () => {
+  return jyMemo('shadbala', V5.moonRule, () => {
     const P = {}, lag = NAT.asc.sid, mc = NAT.mc.sid, d = BIRTH.date, A = E.A, obs = new A.Observer(BIRTH.lat, BIRTH.lng, 0), t = E.time(d);
     SB_G.forEach(g => { P[g] = { sid: NAT[g].sid, s: v5Sgn(g) }; });
-    const elong = natElong(), benefic = g => g === 'moon' ? elong < 180 : g === 'mercury' ? jyIsBenefic('mercury', NAT, elong) : ['jupiter', 'venus'].includes(g);
+    const elong = natElong(), benefic = g => g === 'moon' ? jyMoonBenefic(elong) : g === 'mercury' ? jyIsBenefic('mercury', NAT, elong) : ['jupiter', 'venus'].includes(g);
     // compound relations
     const temp = (a, b) => [2, 3, 4, 10, 11, 12].includes((P[b].s - P[a].s + 12) % 12 + 1) ? 1 : -1;
     const comp = (a, b) => a === b ? 2 : (SB_NAT[a][b] || 0) + temp(a, b); // 2 great friend ... -2 great enemy
@@ -107,7 +107,7 @@ function shadbalaPane() {
   if (tu()) return jyNeedTime('Shadbala');
   const SBD = shadbala(), O = SBD.out, f1 = v => v.toFixed(1), f2 = v => v.toFixed(2);
   let h = `<p class="lead">Shadbala weighs each graha by six kinds of strength: place (sthana), direction (dig), time (kala), motion (cheshta), nature (naisargika) and aspect (drik). Totals are in virupas; 60 virupas make one rupa. A graha at or above its required minimum is strong enough to give its results.</p>`;
-  h += v5Chips('sbView', [['graha', 'Grahas'], ['parts', 'All parts'], ['phala', 'Ishta and Kashta'], ['vims', 'Vimshopaka'], ['bhava', 'Bhava bala']], 'Show');
+  h += v5Chips('sbView', [['graha', 'Grahas'], ['parts', 'All parts'], ['phala', 'Ishta and Kashta'], ['vims', 'Vimshopaka'], ['bhava', 'Bhava bala']], 'Show') + moonRuleChips();
   if (V5.sbView === 'bhava') {
     const max = Math.max(...SBD.bhava.map(b => b.total));
     h += table(['House', 'Sign', 'Lord\'s shadbala', 'Dig', 'Drishti', 'Total', 'Rupas', ''], SBD.bhava.map(b => tr([b.h, SIGNS[b.s], `${esc(nm(b.lord))} ${f1(b.lordB)}`, f1(b.dig), f1(b.drik), f1(b.total), f2(b.rupa), b.rupa >= 7 ? tag('strong', 'm') : tag('below 7', '')], b.total === max ? 'class="cur"' : '')));
