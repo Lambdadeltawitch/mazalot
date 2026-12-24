@@ -303,40 +303,48 @@ function yoginiBox(yg) {
 }
 // ---------- timing ----------
 const LORD_COLOR = { Ketu: '#9aa0b5', Venus: '#e7a6c8', Sun: '#f2c14e', Moon: '#d9dde8', Mars: '#ef6f5c', Rahu: '#7fd3c3', Jupiter: '#f0a64b', Saturn: '#8f8fd8', Mercury: '#86d38a' };
+// the parts of this tab, so that only the open one is drawn
+const TIMING_GROUPS = [['now', 'Now'], ['periods', 'Periods'], ['moon', 'Moon & hours'], ['slow', 'Slow sky']];
+const timingGroups = () => TIMING_GROUPS.filter(x => S.advanced || x[0] !== 'slow');
+const timingGroup = () => timingGroups().some(x => x[0] === V5.tgroup) ? V5.tgroup : 'now';
+document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('[data-tgroup]'); if (!t) return; V5.tgroup = t.dataset.tgroup; v5Save(); REFOCUS = KEEP = `[data-tgroup="${V5.tgroup}"]`; render(); });
 function timingPane(L) {
   const now = S.date, { md, ad, pd } = currentDasha(now), yg = currentYogini(now), fd = currentFirdar(now), p = place();
   const by0 = BIRTH.date.getUTCFullYear(), span0 = Date.UTC(by0, 0, 1), span1 = Date.UTC(by0 + 81, 0, 1), pct = t => ((t - span0) / (span1 - span0) * 100);
   let bar = `<div class="bar">${DASHA.filter(m => m.end.getTime() > span0 && m.start.getTime() < span1).map(m => `<div style="width:${pct(Math.min(m.end, span1)) - pct(Math.max(m.start, span0))}%;background:${LORD_COLOR[m.lord]}" title="${m.lord} ${iso(m.start)} to ${iso(m.end)}">${m.lord}</div>`).join('')}<span class="now" style="left:${Math.max(0, Math.min(100, pct(now.getTime())))}%"></span></div><p class="tiny">Mahadashas from birth to ${by0 + 80}; the line marks the scrubbed date.</p>`;
   const adRows = md ? md.antar.map(a => tr([a.lord, fdate(a.start), fdate(a.end)], a === ad ? 'class="cur"' : '')) : [];
   const pdRows = ad && ad.praty ? ad.praty.map(pr => tr([pr.lord, fdate(pr.start), fdate(pr.end)], pr === pd ? 'class="cur"' : '')) : [];
-  let h = temporalScrubberHTML();
-  if (S.advanced) h += timeLordsBox();
-  h += box(`1 · Vimshottari dasha (${S.advanced ? '5-level MD / AD / PD / SD / PrD' : '3-level MD / AD / PD'})`, `<p class="lead">${md ? `<strong>${md.lord}</strong> mahadasha (${iso(md.start)} to ${iso(md.end)}), <strong>${ad ? ad.lord : ''}</strong> antardasha until ${ad ? fdate(ad.end) : ''}${pd ? `, <strong>${pd.lord}</strong> pratyantardasha until ${fdate(pd.end)}` : ''}.` : 'Selected date precedes birth.'}</p>${bar}${dashaNowHTML(md, ad, pd, now)}<h4>Antardashas of ${md ? md.lord : ''}</h4>${table(['Antardasha', 'From', 'To'], adRows)}${pdRows.length ? `<h4>Pratyantardashas of ${md.lord}–${ad.lord}</h4>` + table(['Pratyantar', 'From', 'To'], pdRows) : ''}${S.advanced && pd ? vimDeepHTML(md, ad, pd, now) : ''}`);
-  if (S.advanced && YOGINI.length) h += yoginiBox(yg);
-  if (S.advanced) h += ephPane();
-  if (S.advanced) h += zrPane() + charaPane();
-  if (S.advanced && !tu() && fd.md) {
+  const g = timingGroup(), on = k => g === k; let h = on('now') || on('slow') ? temporalScrubberHTML() : '';
+  if (S.advanced && on('now')) h += timeLordsBox();
+  if (on('periods')) h += box(`1 · Vimshottari dasha (${S.advanced ? '5-level MD / AD / PD / SD / PrD' : '3-level MD / AD / PD'})`, `<p class="lead">${md ? `<strong>${md.lord}</strong> mahadasha (${iso(md.start)} to ${iso(md.end)}), <strong>${ad ? ad.lord : ''}</strong> antardasha until ${ad ? fdate(ad.end) : ''}${pd ? `, <strong>${pd.lord}</strong> pratyantardasha until ${fdate(pd.end)}` : ''}.` : 'Selected date precedes birth.'}</p>${bar}${dashaNowHTML(md, ad, pd, now)}<h4>Antardashas of ${md ? md.lord : ''}</h4>${table(['Antardasha', 'From', 'To'], adRows)}${pdRows.length ? `<h4>Pratyantardashas of ${md.lord}–${ad.lord}</h4>` + table(['Pratyantar', 'From', 'To'], pdRows) : ''}${S.advanced && pd ? vimDeepHTML(md, ad, pd, now) : ''}`);
+  if (S.advanced && on('periods') && YOGINI.length) h += yoginiBox(yg);
+  if (S.advanced && on('slow')) h += ephPane();
+  if (S.advanced && on('periods')) h += zrPane() + charaPane();
+  if (S.advanced && on('periods') && !tu() && fd.md) {
     const fdRows = fd.md.subs.map(s => tr([s.lord, fdate(s.start), fdate(s.end)], s === fd.sd ? 'class="cur"' : ''));
     h += box(`5 · Persian Firdaria (${fd.md.isDay ? 'Diurnal' : 'Nocturnal'} 75-year sequence)`, `<p class="lead"><strong>${fd.md.lord}</strong> major firdar (${fd.md.yrs}y: ${iso(fd.md.start)} to ${iso(fd.md.end)})${fd.sd ? `, <strong>${fd.sd.lord}</strong> sub-period until ${fdate(fd.sd.end)}` : ''}.</p>` + table(['Sub-ruler', 'From', 'To'], fdRows));
   }
-  if (S.advanced && !tu()) {
+  if (S.advanced && on('periods') && !tu()) {
     const pf = E.profection(BIRTH.date, now, NAT.asc.trop, SID_ASC);
     h += box('6 · Annual & Monthly Profections', `<div class="kv"><div><b>Activated House</b><span>${ORD(pf.house)} house (age ${pf.age})</span></div><div><b>Tropical Time Lord</b><span>${SIGNS[pf.tropSign]} · <strong>${pf.lord}</strong></span></div><div><b>Sidereal Time Lord</b><span>${SIGNS[pf.sidSign]} · <strong>${pf.sidLord}</strong></span></div><div><b>Monthly Profection</b><span>${ORD(pf.monthHouse)} house · ${SIGNS[pf.monthSign]} (${pf.monthLord})</span></div></div>`);
   }
   // sky now
+  if (on('now') || on('moon')) {
   const ph = E.moonPhase(now), tch = E.chart(now, p.lat, p.lng), mn = tch.pts.Moon;
   const ph24 = E.planetaryHours(now, p.lat, p.lng, tzOf()) || { hours: [], ruler: '—', sunrise: null, sunset: null, none: true }, cur = ph24.hours.find(x => now >= x.start && now < x.end);
-  h += box(`The sky · ${fdt(now)} · ${esc(p.name)}`, `<div class="kv"><div><b>Moon</b><span>${pos(mn.lon)}<br>${E.nak(mn.sid).name} ${E.nak(mn.sid).pada}</span></div><div><b>Phase</b><span>${ph.phase}, tithi ${ph.tithi} (${ph.waxing ? 'waxing' : 'waning'})</span></div><div><b>Day ruler</b><span>${ph24.ruler}</span></div><div><b>Hour</b><span>${cur ? `${cur.n} · ${cur.ruler}` : 'outside the day computed'}</span></div><div><b>Sunrise · sunset</b><span>${ph24.none ? 'the Sun does not rise or set' : ftime(ph24.sunrise) + ' · ' + ftime(ph24.sunset)}</span></div><div><b>Lilith now</b><span>${pos(tch.pts.Lilith.lon)}</span></div></div>
-    <h4>Planetary hours for this day</h4>${ph24.none ? '<p class="muted small">The Sun does not rise or set at this place on this day, so there are no planetary hours.</p>' : table(['Hour', 'Ruler', 'From', 'To'], ph24.hours.map(x => tr([x.n, x.ruler, ftime(x.start), ftime(x.end)], x === cur ? 'class="cur"' : '')))}<p class="tiny">Chaldean order from sunrise; day hours are a twelfth of sunrise to sunset, night hours a twelfth of sunset to the next sunrise.</p>`);
-  h += moonCalendarBox();
-  h += muhurtaPane();
+  if (on('now')) h += box(`The sky · ${fdt(now)} · ${esc(p.name)}`, `<div class="kv"><div><b>Moon</b><span>${pos(mn.lon)}<br>${E.nak(mn.sid).name} ${E.nak(mn.sid).pada}</span></div><div><b>Phase</b><span>${ph.phase}, tithi ${ph.tithi} (${ph.waxing ? 'waxing' : 'waning'})</span></div><div><b>Day ruler</b><span>${ph24.ruler}</span></div><div><b>Hour</b><span>${cur ? `${cur.n} · ${cur.ruler}` : 'outside the day computed'}</span></div><div><b>Sunrise · sunset</b><span>${ph24.none ? 'the Sun does not rise or set' : ftime(ph24.sunrise) + ' · ' + ftime(ph24.sunset)}</span></div><div><b>Lilith now</b><span>${pos(tch.pts.Lilith.lon)}</span></div></div>`);
+  if (on('moon')) h += box(`Planetary hours · ${fdate(now)} · ${esc(p.name)}`, `${ph24.none ? '<p class="muted small">The Sun does not rise or set at this place on this day, so there are no planetary hours.</p>' : table(['Hour', 'Ruler', 'From', 'To'], ph24.hours.map(x => tr([x.n, x.ruler, ftime(x.start), ftime(x.end)], x === cur ? 'class="cur"' : '')))}<p class="tiny">Chaldean order from sunrise; day hours are a twelfth of sunrise to sunset, night hours a twelfth of sunset to the next sunrise.</p>`);
+  }
+  if (on('moon')) h += moonCalendarBox() + muhurtaPane();
   // progressions summary
+  if (S.advanced && on('slow')) {
   const pr = E.progressed(BIRTH.date, BIRTH.lat, BIRTH.lng, now, natalChart);
   const phaseName = ['New', 'Crescent', 'First quarter', 'Gibbous', 'Full', 'Disseminating', 'Last quarter', 'Balsamic'][Math.floor(pr.elong / 45)];
   const phaseMeaning = { New: 'a new 30-year cycle seeded', Crescent: 'pushing the new against the old', 'First quarter': 'crisis in action, building', Gibbous: 'refining and perfecting', Full: 'fulfillment, seeing clearly', Disseminating: 'sharing what was learned', 'Last quarter': 'crisis in consciousness, reorienting', Balsamic: 'release, surrender and seeding: endings that prepare a new start' };
   const nextPhase = findProgPhase(now, Math.floor(pr.elong / 45) * 45 + 45);
-  if (S.advanced) h += box('Progressed Moon', `<p><strong>${phaseName}</strong> progressed lunar phase: ${phaseMeaning[phaseName]}. Progressed Moon at ${pos(pr.pts.Moon.lon)}${tu() ? '' : ` (natal house ${pr.pts.Moon.house})`}; progressed Sun at ${pos(pr.pts.Sun.lon)}. The next phase begins about ${nextPhase ? fdate(nextPhase) : '—'}.</p>`);
-  return timingJump(h);
+  h += box('Progressed Moon', `<p><strong>${phaseName}</strong> progressed lunar phase: ${phaseMeaning[phaseName]}. Progressed Moon at ${pos(pr.pts.Moon.lon)}${tu() ? '' : ` (natal house ${pr.pts.Moon.house})`}; progressed Sun at ${pos(pr.pts.Sun.lon)}. The next phase begins about ${nextPhase ? fdate(nextPhase) : '—'}.</p>`);
+  }
+  return `<div class="subnav" role="group" aria-label="Parts of Timing">${timingGroups().map(([k, n]) => `<button type="button" class="chip ${g === k ? 'on' : ''}" data-tgroup="${k}" aria-pressed="${g === k}">${n}</button>`).join('')}</div>` + timingJump(h);
 }
 // a row of links to the boxes of this tab, which stays in sight while they scroll
 function timingJump(h) {

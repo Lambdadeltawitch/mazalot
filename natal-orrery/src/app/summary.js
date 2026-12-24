@@ -25,13 +25,13 @@ const SUM_LINES = [
   { panel: 'Ishta-devata seat', tab: 'yours', sub: ['ysub', 'ishta'], adv: 1, priv: 1, pick: r => sumSel(r, '.extread p', 'Extended reading (not traditional Jyotish)') }
 ];
 function sumRender(e, L) {
-  const save = { tab: S.tab, jsub: S.jsub, ysub: S.ysub, w: WSUB, sel: S.sel };
+  const save = { tab: S.tab, jsub: S.jsub, ysub: S.ysub, w: WSUB, sel: S.sel, tg: V5.tgroup };
   try {
-    S.tab = e.tab; S.sel = null;
+    S.tab = e.tab; S.sel = null; V5.tgroup = 'now';
     if (e.sub) { if (e.sub[0] === 'wsub') WSUB = e.sub[1]; else S[e.sub[0]] = e.sub[1]; }
     const f = { inspect: inspector, timing: timingPane, yours: yoursPane, jyotish: jyotishPane, world: worldPane }[e.tab];
     const t = document.createElement('template'); t.innerHTML = f(L); return t.content;
-  } catch (err) { return null; } finally { S.tab = save.tab; S.jsub = save.jsub; S.ysub = save.ysub; WSUB = save.w; S.sel = save.sel; }
+  } catch (err) { return null; } finally { S.tab = save.tab; S.jsub = save.jsub; S.ysub = save.ysub; WSUB = save.w; S.sel = save.sel; V5.tgroup = save.tg; }
 }
 let SUM_CACHE = { key: '', rows: [] }; // holds node places: setNode empties it
 function summaryRows(L) {
