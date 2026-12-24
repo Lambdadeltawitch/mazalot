@@ -3,10 +3,10 @@ id: TASK-42
 title: >-
   natal-orrery: a composite with an untimed partner draws Aries as the lagna
   with houses 1 to 12
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-24T17:49:01Z'
-updated_date: '2026-12-24T20:56:51Z'
+updated_date: '2026-12-24T21:17:13Z'
 labels: []
 dependencies: []
 priority: medium
