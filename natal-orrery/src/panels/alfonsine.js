@@ -107,8 +107,8 @@ function synastryPane(L) {
   const f = S.synSid ? 'sid' : 'trop';
   const toolbar = `<div class="controls" style="margin-bottom:8px"><label>Partner <select id="partsel">${others.map(c => `<option value="${esc(c.id)}" ${c.id === PB.rec.id ? 'selected' : ''}>${esc(chartLabel(c))}</option>`).join('')}</select></label><div class="seg sm" role="group" aria-label="Synastry zodiac"><button type="button" class="${!S.synSid ? 'on' : ''}" data-act="syn-trop">Tropical</button><button type="button" class="${S.synSid ? 'on' : ''}" data-act="syn-sid">Sidereal (Lahiri)</button></div><button type="button" class="chip ${S.layer === 'synastry' ? 'on' : ''}" data-layer="synastry">Bi-wheel</button><button type="button" class="chip ${S.layer === 'composite' ? 'on' : ''}" data-layer="composite">Composite wheel</button></div>`;
 
-  // Chara Karakas (7 grahas)
-  const karakas = nat => GRAHA.slice().sort((p, q) => (nat[q].sid % 30) - (nat[p].sid % 30));
+  // Chara Karakas, by the page's choice of seven or eight
+  const karakas = nat => karakaRank(+V5.karakas, nat);
   const kA = karakas(NAT), kB = karakas(PB.nat);
   const akA = kA[0], dkA = kA[kA.length - 1], akB = kB[0], dkB = kB[kB.length - 1];
   const akAsp = E.aspect(NAT[akA].sid, PB.nat[akB].sid, 6), akDk1 = E.aspect(NAT[akA].sid, PB.nat[dkB].sid, 6), akDk2 = E.aspect(NAT[dkA].sid, PB.nat[akB].sid, 6);
@@ -153,14 +153,14 @@ function synastryPane(L) {
 
   let h = toolbar;
   h += box(`Soul, Karaka & Gana Architecture · ${Aname} × ${Bname}`, `<div class="kv">
-    <div><b>${Aname} AK / DK</b><span>AK ${cap(akA)} (${posShort(NAT[akA].sid)})<br>DK ${cap(dkA)} (${posShort(NAT[dkA].sid)})</span></div>
-    <div><b>${Bname} AK / DK</b><span>AK ${cap(akB)} (${posShort(PB.nat[akB].sid)})<br>DK ${cap(dkB)} (${posShort(PB.nat[dkB].sid)})</span></div>
+    <div><b>${Aname} AK / DK</b><span>AK ${nm(akA)} (${posShort(NAT[akA].sid)})<br>DK ${nm(dkA)} (${posShort(NAT[dkA].sid)})</span></div>
+    <div><b>${Bname} AK / DK</b><span>AK ${nm(akB)} (${posShort(PB.nat[akB].sid)})<br>DK ${nm(dkB)} (${posShort(PB.nat[dkB].sid)})</span></div>
     <div><b>Moon & Lagna Gana</b><span>${Aname}: ☽ ${moonGA} · AC ${lagGA}<br>${Bname}: ☽ ${moonGB} · AC ${lagGB}</span></div>
     <div><b>Rakshasa / Deva / Manushya</b><span>${Aname}: ${cntGana(NAT, 'Rakshasa').length}R · ${cntGana(NAT, 'Deva').length}D · ${cntGana(NAT, 'Manushya').length}M<br>${Bname}: ${cntGana(PB.nat, 'Rakshasa').length}R · ${cntGana(PB.nat, 'Deva').length}D · ${cntGana(PB.nat, 'Manushya').length}M</span></div>
   </div>` + ul([
-    akAsp ? `<strong>Atmakaraka lock:</strong> ${Aname} AK ${cap(akA)} ${akAsp.glyph} ${akAsp.type.toLowerCase()} ${Bname} AK ${cap(akB)} (${orbSec(akAsp.orb)}).` : '',
-    akDk1 ? `<strong>AK–DK lock:</strong> ${Aname} AK ${cap(akA)} ${akDk1.glyph} ${akDk1.type.toLowerCase()} ${Bname} DK ${cap(dkB)} (${orbSec(akDk1.orb)}).` : '',
-    akDk2 ? `<strong>DK–AK lock:</strong> ${Aname} DK ${cap(dkA)} ${akDk2.glyph} ${akDk2.type.toLowerCase()} ${Bname} AK ${cap(akB)} (${orbSec(akDk2.orb)}).` : '',
+    akAsp ? `<strong>Atmakaraka lock:</strong> ${Aname} AK ${nm(akA)} ${akAsp.glyph} ${akAsp.type.toLowerCase()} ${Bname} AK ${nm(akB)} (${orbSec(akAsp.orb)}).` : '',
+    akDk1 ? `<strong>AK–DK lock:</strong> ${Aname} AK ${nm(akA)} ${akDk1.glyph} ${akDk1.type.toLowerCase()} ${Bname} DK ${nm(dkB)} (${orbSec(akDk1.orb)}).` : '',
+    akDk2 ? `<strong>DK–AK lock:</strong> ${Aname} DK ${nm(dkA)} ${akDk2.glyph} ${akDk2.type.toLowerCase()} ${Bname} AK ${nm(akB)} (${orbSec(akDk2.orb)}).` : '',
     d9Locks.length ? `<strong>Navamsha (D9) locks:</strong> ${d9Locks.join('; ')}.` : '',
     d20Locks.length ? `<strong>Vimshamsha (D20) shared goddesses:</strong> ${d20Locks.join('; ')}.` : '',
     sharedStars.length ? `<strong>Shared Alfonsine stars:</strong> ${sharedStars.join('; ')}.` : ''

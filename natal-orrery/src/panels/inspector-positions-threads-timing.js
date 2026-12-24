@@ -104,7 +104,7 @@ function inspectSel(sel, L) {
 function overview(L) {
   const { md, ad } = currentDasha(new Date()), ph = E.moonPhase(new Date());
   const sg = (id, f) => SIGNS[Math.floor(NAT[id][f] / 30)];
-  const ak = GRAHA.slice().sort((a, b) => (NAT[b].sid % 30) - (NAT[a].sid % 30))[0];
+  const ak = atmaOf();
   const lordT = RULER[Math.floor(NAT.asc.trop / 30)], lordS = RULER[Math.floor(NAT.asc.sid / 30)];
   const hasSec = !!(CUR.time && CUR.time.length > 5);
   const utc = BIRTH.date.toISOString().slice(0, hasSec ? 19 : 16).replace('T', ' ') + ' UT';
@@ -115,7 +115,7 @@ function overview(L) {
       <div><b>Tropical</b><span>☉ ${sg('sun', 'trop')} · ☽ ${sg('moon', 'trop')} · AC ${tu() ? 'unknown' : sg('asc', 'trop')}</span></div>
       <div><b>Sidereal</b><span>☉ ${sg('sun', 'sid')} · ☽ ${sg('moon', 'sid')} · AC ${tu() ? 'unknown' : sg('asc', 'sid')}</span></div>
       <div><b>Chart lord</b><span>${tu() ? 'needs the birth time' : cap(lordT) + ' (tropical) · ' + cap(lordS) + ' (Vedic)'}</span></div>
-      <div><b>Atmakaraka</b><span>${cap(ak)}, ${pos(NAT[ak].sid)}${lensDeity('graha', ak) ? ` · ${lensHead('graha')} ${esc(lensDeity('graha', ak))}` : ''}</span></div>
+      <div><b>Atmakaraka</b><span>${nm(ak)}, ${pos(NAT[ak].sid)}${lensDeity('graha', ak) ? ` · ${lensHead('graha')} ${esc(lensDeity('graha', ak))}` : ''}</span></div>
       <div><b>Yoni</b><span>☽ ${yoniLine(NAT.moon.sid)}${tu() ? '' : `<br>AC ${yoniLine(NAT.asc.sid)}`}</span></div>
       <div><b>Dasha now</b><span>${md ? md.lord : ''}–${ad ? ad.lord : ''} to ${ad ? fdate(ad.end) : ''}</span></div>
       <div><b>Moon now</b><span>${ph.phase}, tithi ${ph.tithi}${S.shakta ? ` · Nitya ${esc(lensDeity('tithi', ph.tithi))}` : ''}</span></div>
@@ -271,7 +271,7 @@ function threadsPane(L) {
     `<strong>The Moon:</strong> ${pos(NAT.moon.trop)}, house ${NAT.moon.placH}; sidereally ${dignityOf('moon')}, ${nkOf('moon')}${Math.floor(NAT.moon.sid / 30) === Math.floor(NAT.moon.trop / 30) ? ' (same sign in both zodiacs)' : ''}.`,
     `<strong>Saturn:</strong> ${pos(NAT.saturn.trop)}, house ${NAT.saturn.placH}${NAT.saturn.retro ? ' ℞' : ''}; sidereally ${dignityOf('saturn')}, ${nkOf('saturn')}.`,
     ...(() => {
-      const ak = GRAHA.slice().sort((a, b) => (NAT[b].sid % 30) - (NAT[a].sid % 30))[0], ll = tu() ? null : RULER[Math.floor(E.norm(NAT.asc.sid) / 30)];
+      const ak = atmaOf(), ll = tu() ? null : RULER[Math.floor(E.norm(NAT.asc.sid) / 30)];
       const line = (id, role) => `<strong>${role}, ${esc(nm(id))}:</strong> ${pos(NAT[id].trop)}, house ${NAT[id].placH}${NAT[id].retro ? ' ℞' : ''}; sidereally ${dignityOf(id)}, ${nkOf(id)}.`;
       const out = [['moon', 'saturn'].includes(ak) ? `<strong>Atmakaraka:</strong> the ${esc(nm(ak))}, above: the soul planet sits inside this thread.` : line(ak, 'Atmakaraka (soul planet)')];
       if (ll) out.push(ll === ak ? `<strong>Chart lord:</strong> the ${esc(nm(ll))} again, lord of the Vedic rising sign as well as the soul planet.` : ['moon', 'saturn'].includes(ll) ? `<strong>Chart lord:</strong> the ${esc(nm(ll))}, above: lord of the Vedic rising sign.` : line(ll, 'Chart lord (Vedic rising sign)'));

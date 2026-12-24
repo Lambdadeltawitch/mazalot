@@ -1,5 +1,7 @@
 // ---------- one everyday line at the top of each panel, before the technical text ----------
 const PLAIN = {
+  trident: 'Counts the stars out from a planet along the prongs of a trident, to show which ones cut and which protect.',
+  ayurdaya: 'The old ways of reckoning a span of life. They disagree with one another, and none of them is a forecast.',
   sudarsana: 'Looks at the chart from three starting points at once, and shows which planets do well or badly from all three.',
   ashtaka: 'Counts how much support each sign gets. A sign with many points carries its planets easily.',
   sbc: 'Shows which of today\'s planets are touching the sensitive stars of this chart.',
@@ -49,3 +51,16 @@ const PLAIN = {
 };
 // goes under the title of the panel's first box
 const withPlain = (html, k) => PLAIN[k] ? html.replace('</h3>', `</h3><p class="plainline"><b>In plain words:</b> ${esc(PLAIN[k])}</p>`) : html;
+// the main tabs that have no panels of their own to choose from
+const PLAIN_TAB = {
+  summary: 'The whole chart on one page, with links to the parts that go deeper.',
+  inspect: 'Tells you about whatever you press on the wheel. With nothing pressed, it gives the chart in short.',
+  positions: 'Lists where everything stands, by sign, house and star.',
+  aspects: 'Lists which planets are at a telling angle to each other, closest first.',
+  synastry: 'Sets this chart beside another, and shows where the two touch.',
+  threads: 'Follows one theme at a time through the whole chart.',
+  alfonsine: 'Shows which fixed stars stand beside the planets, from the star list of King Alfonso.',
+  timing: 'Shows what is running now, what ends next and what comes after.',
+  reading: 'Puts the chart into sentences.'
+};
+const withPlainTab = (html, k) => PLAIN_TAB[k] ? html.replace('</h3>', `</h3><p class="plainline"><b>In plain words:</b> ${esc(PLAIN_TAB[k])}</p>`) : html;

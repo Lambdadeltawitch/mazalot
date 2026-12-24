@@ -107,11 +107,12 @@ function shadbalaPane() {
   if (tu()) return jyNeedTime('Shadbala');
   const SBD = shadbala(), O = SBD.out, f1 = v => v.toFixed(1), f2 = v => v.toFixed(2);
   let h = `<p class="lead">Shadbala weighs each graha by six kinds of strength: place (sthana), direction (dig), time (kala), motion (cheshta), nature (naisargika) and aspect (drik). Totals are in virupas; 60 virupas make one rupa. A graha at or above its required minimum is strong enough to give its results.</p>`;
-  h += v5Chips('sbView', [['graha', 'Grahas'], ['parts', 'All parts'], ['phala', 'Ishta and Kashta'], ['vims', 'Vimshopaka'], ['bhava', 'Bhava bala']], 'Show') + moonRuleChips();
+  h += v5Chips('sbView', [['graha', 'Grahas'], ['cards', 'Cards'], ['parts', 'All parts'], ['phala', 'Ishta and Kashta'], ['vims', 'Vimshopaka'], ['bhava', 'Bhava bala']], 'Show') + moonRuleChips();
   if (V5.sbView === 'bhava') {
     const max = Math.max(...SBD.bhava.map(b => b.total));
-    h += table(['House', 'Sign', 'Lord\'s shadbala', 'Dig', 'Drishti', 'Total', 'Rupas', ''], SBD.bhava.map(b => tr([b.h, SIGNS[b.s], `${esc(nm(b.lord))} ${f1(b.lordB)}`, f1(b.dig), f1(b.drik), f1(b.total), f2(b.rupa), b.rupa >= 7 ? tag('strong', 'm') : tag('below 7', '')], b.total === max ? 'class="cur"' : '')));
+    h += table(['House', 'Sign', 'Lord\'s shadbala', 'Dig', 'Drishti', 'Total', 'Rupas', 'Rank', ''], SBD.bhava.map(b => tr([b.h, SIGNS[b.s], `${esc(nm(b.lord))} ${f1(b.lordB)}`, f1(b.dig), f1(b.drik), f1(b.total), f2(b.rupa), SBD.bhava.filter(x => x.total > b.total).length + 1, b.rupa >= 7 ? tag('strong', 'm') : tag('below 7', '')], b.total === max ? 'class="cur"' : '')));
     h += `<p class="tiny">A house of 7 rupas or more counts as strong. Strongest: house ${SBD.bhava.find(b => b.total === max).h}.</p>`;
+  } else if (V5.sbView === 'cards') { h += strengthCards(O);
   } else if (V5.sbView === 'phala') { h += phalaHTML(O); } else if (V5.sbView === 'vims') { h += vimsHTML();
   } else if (V5.sbView === 'parts') {
     const rows = [['Uchcha', 'uchcha'], ['Saptavargaja', 'saptavarga'], ['Oja-yugma', 'oja'], ['Kendradi', 'kendra'], ['Drekkana', 'drekkana'], ['<b>Sthana</b>', 'sthana'], ['<b>Dig</b>', 'dig'], ['Natonnata', 'natonnata'], ['Paksha', 'paksha'], ['Tribhaga', 'tribhaga'], ['Abda (year)', 'abda'], ['Masa (month)', 'masa'], ['Vara (day)', 'vara'], ['Hora (hour)', 'hora'], ['Ayana', 'ayana'], ['Yuddha (war)', 'yuddha'], ['<b>Kala</b>', 'kala'], ['<b>Cheshta</b>', 'cheshta'], ['<b>Naisargika</b>', 'naisargika'], ['<b>Drik</b>', 'drik'], ['<b>Total</b>', 'total']];

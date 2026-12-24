@@ -1,7 +1,7 @@
 // ---------- Release markers: traditional moksha tests, one per row, for the true and the mean node ----------
 function releaseTests(N) {
   const sg = id => signOfSid(N[id].sid), d9 = id => E.varga(N[id].sid, 9).sign, lag = signOfSid(N.asc.sid), el = natElong(), water = s => s % 4 === 3;
-  const ak = GRAHA.reduce((a, b) => N[b].sid % 30 > N[a].sid % 30 ? b : a), kk = d9(ak), seat = (kk + 11) % 12, ben = GRAHA.filter(g => jyIsBenefic(g, N, el) && d9(g) === seat);
+  const ak = atmaOf(N), kk = d9(ak), seat = (kk + 11) % 12, ben = GRAHA.filter(g => jyIsBenefic(g, N, el) && d9(g) === seat);
   const hs = (id, ref) => (sg(id) - ref + 12) % 12 + 1, l12 = RULER[(lag + 11) % 12], al = arudha12(N), d60l = E.varga(N.asc.sid, 60).sign, k60 = (E.varga(N.snode_true.sid, 60).sign - d60l + 12) % 12 + 1, jh = hs('jupiter', lag), js = sg('jupiter');
   return [
     ['Ketu 12th from the karakamsha', 'Jaimini', kk !== undefined && d9('snode_true') === seat, `Karakamsha ${SIGNS[kk]} (${nm(ak)}); Ketu's navamsha is ${SIGNS[d9('snode_true')]}, the ${ord((d9('snode_true') - kk + 12) % 12 + 1)} from it.`],
@@ -22,7 +22,7 @@ function releasePane() {
   h += table(['Test', 'From', `${nodeWord()[0].toUpperCase() + nodeWord().slice(1)} node`, `${nodeOther()[0].toUpperCase() + nodeOther().slice(1)} node`, 'In this chart'], A.map((a, i) => { const b = B[i]; return tr([`<strong>${esc(a[0])}</strong>`, `<span class="tiny">${esc(a[1])}</span>`, yes(a[2]), yes(b[2]), esc(a[3]) + (a[3] !== b[3] ? `<br><span class="tiny">With the ${nodeOther()} node: ${esc(b[3])}</span>` : '')]); }));
   const df = A.filter((a, i) => a[2] !== B[i][2]);
   if (df.length) h += v5Need(`<b>The two nodes disagree</b> on ${df.map(a => esc(a[0])).join('; ')}. Treat ${df.length > 1 ? 'those rows' : 'that row'} as open.`);
-  h += GUESS_S('release', 'Sidereal (Lahiri), whole-sign houses. The atmakaraka is chosen from the seven grahas, Rahu left out. The rising sign of D60 changes about every two minutes, so the D60 row needs a birth time known to the minute or better. Brihat Jataka also asks that the other grahas be weak and, for Pisces rising, that the navamsha be a benefic\'s; those conditions are not tested. "Practitioners" marks readings in common use that are not traced to a verse here.');
+  h += GUESS_S('release', 'Sidereal (Lahiri), whole-sign houses. The atmakaraka follows the choice of seven or eight karakas under Upagrahas & karakas. The rising sign of D60 changes about every two minutes, so the D60 row needs a birth time known to the minute or better. Brihat Jataka also asks that the other grahas be weak and, for Pisces rising, that the navamsha be a benefic\'s; those conditions are not tested. "Practitioners" marks readings in common use that are not traced to a verse here.');
   return box('Release markers', h);
 }
 JY_SUBS.push(['release', 'Release markers']); JY_EXTRA.release = releasePane;
