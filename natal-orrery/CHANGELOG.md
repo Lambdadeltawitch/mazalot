@@ -20,6 +20,7 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 - Lunar return is a chart of its own in the Timing layers.
 - The trees can stand beside the partner's tree.
 - Every panel starts with a line in plain words.
+- World has three new panels. Hebrew: the birth date, its molad and mazal, the letters of Sefer Yetzirah, and the weekday and hour of Shabbat 156a. Babylonian: a birth note in the manner of the horoscope tablets, with the star-fixed zodiac, the micro-zodiac and the secret places. Persian: the Zoroastrian birth day in three calendars, the almuten figuris, and the Jupiter and Saturn conjunctions.
 - In a return chart, Threads gives Lilith her house. It said "undefined".
 - Both trees have a key to their lines.
 
