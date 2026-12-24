@@ -6360,14 +6360,14 @@ function qlCond(id) {
 }
 function qliphPane() {
   const qm = TM.tree === 'qliph', lab = (q, i) => qm ? (i === 3 ? 'Daath' : q[1].split(' (')[0]) : q[0];
-  const on = QLIPH.map(qlOn), col = { Conjunction: 'var(--gold)', Opposition: 'var(--rose)', Square: 'var(--rose)', Trine: 'var(--blue)', Sextile: 'var(--teal)' };
+  const on = QLIPH.map(qlOn);
   const aspBetween = (i, j) => on[i] && on[j] ? NATAL_ASPECTS.find(a => (a.p1 === on[i] && a.p2 === on[j]) || (a.p1 === on[j] && a.p2 === on[i])) : null;
   let svg = `<svg viewBox="-36 4 372 536" class="jysvg" role="img" aria-label="Qliphothic Tree with the birth planets in their spheres" style="max-width:420px;display:block;margin:0 auto">`;
   const pathKey = new Set(QL_PATHS.map(([i, j]) => i + '-' + j));
-  QL_PATHS.forEach(([i, j]) => { const a = aspBetween(i, j), A = QLIPH[i], B = QLIPH[j]; svg += `<line x1="${A[4]}" y1="${A[5]}" x2="${B[4]}" y2="${B[5]}" stroke="${a ? col[a.type] : 'var(--line2)'}" stroke-width="${a ? 2.4 : 1.2}" opacity="${a ? .9 : .7}"><title>${esc(`${lab(A, i)} – ${lab(B, j)}${a ? `: ${nm(on[i])} ${a.type.toLowerCase()} ${nm(on[j])} (${a.orb})` : ''}`)}</title></line>`; });
+  QL_PATHS.forEach(([i, j]) => { const a = aspBetween(i, j), A = QLIPH[i], B = QLIPH[j]; svg += `<line x1="${A[4]}" y1="${A[5]}" x2="${B[4]}" y2="${B[5]}" stroke="${a ? ASP_COLOR[a.type] : 'var(--line2)'}" stroke-width="${a ? 2.4 : 1.2}" opacity="${a ? .9 : .7}"><title>${esc(`${lab(A, i)} – ${lab(B, j)}${a ? `: ${nm(on[i])} ${a.type.toLowerCase()} ${nm(on[j])} (${a.orb})` : ''}`)}</title></line>`; });
   // aspects between spheres that no path joins
   const extra = [];
-  for (let i = 0; i < QLIPH.length; i++) for (let j = i + 1; j < QLIPH.length; j++) { if (pathKey.has(i + '-' + j)) continue; const a = aspBetween(i, j); if (a) { extra.push([i, j, a]); const A = QLIPH[i], B = QLIPH[j]; svg += `<line x1="${A[4]}" y1="${A[5]}" x2="${B[4]}" y2="${B[5]}" stroke="${col[a.type]}" stroke-width="1.2" stroke-dasharray="3 4" opacity=".75"><title>${esc(`${nm(on[i])} ${a.type.toLowerCase()} ${nm(on[j])} (${a.orb}), no path between these spheres`)}</title></line>`; } }
+  for (let i = 0; i < QLIPH.length; i++) for (let j = i + 1; j < QLIPH.length; j++) { if (pathKey.has(i + '-' + j)) continue; const a = aspBetween(i, j); if (a) { extra.push([i, j, a]); const A = QLIPH[i], B = QLIPH[j]; svg += `<line x1="${A[4]}" y1="${A[5]}" x2="${B[4]}" y2="${B[5]}" stroke="${ASP_COLOR[a.type]}" stroke-width="1.2" stroke-dasharray="3 4" opacity=".75"><title>${esc(`${nm(on[i])} ${a.type.toLowerCase()} ${nm(on[j])} (${a.orb}), no path between these spheres`)}</title></line>`; } }
   QLIPH.forEach((q, i) => {
     const id = on[i], [x, y] = [q[4], q[5]], daath = i === 3;
     svg += `<g><title>${esc(`${qm ? `${q[1]}, the averse of ${q[0]}` : `${q[0]}, ${SEPH_MEAN[i]}`}${id ? `: ${nm(id)} in ${SIGNS[Math.floor(NAT[id].trop / 30)]}` : ''}`)}</title><circle cx="${x}" cy="${y}" r="18" fill="var(--panel2)" stroke="${id ? 'var(--violet)' : 'var(--line2)'}" stroke-width="${id ? 1.8 : 1}" ${daath ? 'stroke-dasharray="3 3"' : ''}/>`;

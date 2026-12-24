@@ -2,6 +2,10 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## Unreleased
+
+- On the Tree of Life and the Qliphothic tree, trines are teal and sextiles blue, as on the wheel and in its legend. They were the other way round.
+
 ## 1.8.1
 
 - The South, East and diamond charts no longer say "whole sign from" twice.
