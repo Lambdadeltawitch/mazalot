@@ -336,6 +336,12 @@ function timingPane(L) {
   const phaseMeaning = { New: 'a new 30-year cycle seeded', Crescent: 'pushing the new against the old', 'First quarter': 'crisis in action, building', Gibbous: 'refining and perfecting', Full: 'fulfillment, seeing clearly', Disseminating: 'sharing what was learned', 'Last quarter': 'crisis in consciousness, reorienting', Balsamic: 'release, surrender and seeding: endings that prepare a new start' };
   const nextPhase = findProgPhase(now, Math.floor(pr.elong / 45) * 45 + 45);
   if (S.advanced) h += box('Progressed Moon', `<p><strong>${phaseName}</strong> progressed lunar phase: ${phaseMeaning[phaseName]}. Progressed Moon at ${pos(pr.pts.Moon.lon)}${tu() ? '' : ` (natal house ${pr.pts.Moon.house})`}; progressed Sun at ${pos(pr.pts.Sun.lon)}. The next phase begins about ${nextPhase ? fdate(nextPhase) : '—'}.</p>`);
-  return h;
+  return timingJump(h);
 }
+// a row of links to the boxes of this tab, which stays in sight while they scroll
+function timingJump(h) {
+  const L = []; const out = h.replace(/<section class="box ([^"]*)"><h3>([\s\S]*?)<\/h3>/g, (m, c, t) => { const n = L.length, name = t.replace(/<[^>]*>/g, '').replace(/^\d+ · /, '').split(/ · | \(|: /)[0]; L.push(name); return `<section class="box ${c}" id="tj${n}" tabindex="-1"><h3>${t}</h3>`; });
+  return L.length < 4 ? out : `<nav class="jumpbar" aria-label="Jump to a part of Timing">${L.map((n, i) => `<button type="button" class="chip" data-tjump="tj${i}">${n}</button>`).join('')}</nav>${out}`;
+}
+document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('[data-tjump]'); if (!t) return; const e = document.getElementById(t.dataset.tjump), b = t.closest('.jumpbar'); if (e) { window.scrollTo({ top: e.getBoundingClientRect().top + window.scrollY - b.offsetHeight - 8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); e.focus({ preventScroll: true }); } });
 function findProgPhase(from, target) { target = E.norm(target); let t = from.getTime(); const el = d => E.progElong(BIRTH.date, new Date(d)); let prev = E.norm(el(t) - target); for (let k = 0; k < 140; k++) { const t2 = t + 30 * 864e5; const v = E.norm(el(t2) - target); if (v < prev && prev > 300 && v < 60) { let lo = t, hi = t2; for (let j = 0; j < 25; j++) { const mid = (lo + hi) / 2; E.norm(el(mid) - target) > 180 ? lo = mid : hi = mid; } return new Date(hi); } t = t2; prev = v; } return null; }
