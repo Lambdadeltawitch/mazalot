@@ -7,10 +7,10 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 - Positions has a Zodiac and houses box: one choice of ayanamsa (Lahiri, True Chitra, Raman, Krishnamurti or Surya Siddhanta) and one of eight house systems, for the whole page.
 - Aspects has an Orbs box: each natal aspect can be hidden, narrowed or widened, and six minor aspects can be shown. The usual orbs have not changed.
 - New Jyotish panels: Argala, Release markers, Natures & ages, and Doshas with their exceptions.
-- Yogas also tests the yogas of the Sun and the Moon, the Nabhasa patterns, Parijata and Matru Sneha.
-- Shadbala also shows Ishta and Kashta phala, Vimshopaka bala and Vaisheshikamsha, and lets you choose when the Moon counts as benefic.
+- Yogas also tests the yogas of the Sun and the Moon, the Nabhasa patterns, Parijata, Pushkala and Matru Sneha.
+- Shadbala also shows Ishta and Kashta phala, Vimshopaka bala and Vaisheshikamsha, ranks the houses, has a card for each planet, and lets you choose when the Moon counts as benefic.
 - A divisional chart has "What if the birth time is off?": each rising sign up to ten minutes either way, with the houses it gives.
-- New Jyotish panels: Upagrahas & karakas (with Varnada and Pranapada lagna, and seven against eight karakas), Sahams & sphutas (with the Yogi points), the Kalachakra wheel of directions, and Two vargas together.
+- New Jyotish panels: Upagrahas & karakas (with Varnada and Pranapada lagna, and seven against eight karakas, with one choice for the whole page), Sahams & sphutas (with the Yogi points), the Kalachakra wheel of directions, and Two vargas together.
 - Sarvatobhadra fills its inner cells with letters, signs, tithi groups and weekdays, and shows which of the chart's own cells a vedha passes over. The special stars can be counted from the rising star, or with 28 stars.
 - Sudarsana can use any divisional chart, show upagrahas or special lagnas, and lists its twelve years and the twelve parts of the running one.
 - Varshaphal adds Harsha bala and Dwadasha-vargiya bala.
@@ -19,7 +19,7 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 - Timing has a month of the Moon: phase, sign, star, tithi, void of course and day ruler for each day. Press a day to go there.
 - Lunar return is a chart of its own in the Timing layers.
 - The trees can stand beside the partner's tree.
-- Every panel starts with a line in plain words.
+- Every tab and panel starts with a line in plain words.
 - World has three new panels. Hebrew: the birth date, its molad and mazal, the letters of Sefer Yetzirah, and the weekday and hour of Shabbat 156a. Babylonian: a birth note in the manner of the horoscope tablets, with the star-fixed zodiac, the micro-zodiac and the secret places. Persian: the Zoroastrian birth day in three calendars, the almuten figuris, and the Jupiter and Saturn conjunctions.
 - In a return chart, Threads gives Lilith her house. It said "undefined".
 - Both trees have a key to their lines.
