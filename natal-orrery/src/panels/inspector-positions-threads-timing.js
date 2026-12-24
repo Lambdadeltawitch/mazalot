@@ -80,7 +80,7 @@ function rectBarHTML(L) {
     <button type="button" class="chip" data-rectstep="10">+10s</button>
     ${S.rectSec ? `<button type="button" class="chip on" data-act="rect-commit" title="Write this rectified time permanently to the chart">Apply Δt</button>` : ''}
     <span class="mono tiny muted">${L.name.toUpperCase()} Lagna <strong>${SIGNS[win.sign]}</strong> · flips −${fmtS(win.back.sec)} → ${SIGNS[win.back.sign]} | +${fmtS(win.fwd.sec)} → ${SIGNS[win.fwd.sign]}</span>
-  </div>`;
+  </div>` + vargaTimesHTML(n);
 }
 function chapterOf(date) { const { md, ad } = currentDasha(date); return md ? `${md.lord}–${ad ? ad.lord : ''}` : ''; }
 function sidLabel(sid) { const n = E.nak(sid); return `${posShort(sid)} · ${n.name} ${n.pada}`; }
