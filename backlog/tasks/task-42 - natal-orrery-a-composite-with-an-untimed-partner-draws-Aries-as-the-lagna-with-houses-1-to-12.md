@@ -3,9 +3,10 @@ id: TASK-42
 title: >-
   natal-orrery: a composite with an untimed partner draws Aries as the lagna
   with houses 1 to 12
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-24T17:49:01Z'
+updated_date: '2026-12-24T20:56:51Z'
 labels: []
 dependencies: []
 priority: medium
@@ -30,3 +31,8 @@ draws Aries (LAGNA 00°00′) as the lagna and numbers houses 1 to 12.
 Suggested shape: one "this layer has no lagna" check used by all three sites,
 plus a test with a timed chart and an untimed partner in each style. Also check
 whether line 216 (`out.asc = 0` again) can reach them.
+
+Fix in PR #149 (hyleg-fixes-firstscreen): one `lagnaSign()` helper, `asc = null`
+for a composite without a timed partner, the diamond routed to an explanatory
+note, the caption suffix naming why, and the browser test with the timed and
+untimed partners. Done at merge; the stale `compositeNoTime` flag is removed.
