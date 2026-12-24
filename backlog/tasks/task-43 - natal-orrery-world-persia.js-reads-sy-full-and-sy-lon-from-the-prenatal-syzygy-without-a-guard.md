@@ -3,9 +3,10 @@ id: TASK-43
 title: >-
   natal-orrery: world/persia.js reads sy.full and sy.lon from the prenatal
   syzygy without a guard
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-24T21:04:17Z'
+updated_date: '2026-12-24T21:38:17Z'
 labels: []
 dependencies: []
 priority: medium
