@@ -313,7 +313,7 @@ function returnsPane() {
   h += `<h4>Planetary returns near ${fdate(now, tz)}</h4>` + table(['Planet', 'Passes over the birth degree', 'Age'], rows.sort((a, b) => a.g[0].date - b.g[0].date).map(r => tr([esc(r.name), pass(r.g), ageAt(r.g[0].date)], r.g[0].date <= now && r.g[r.g.length - 1].date.getTime() + 0 >= now - 30 * 864e5 ? 'class="cur"' : '')));
   h += `<p class="tiny">Mercury, Venus and Mars: about a year back to two or three years ahead. Jupiter and Saturn: every return in about a 13- and 31-year window. ℞: the planet crosses backwards.</p>`;
   h += `<h4>Life cycles</h4>` + table(['Cycle', 'Passes', 'Age'], cyc.sort((a, b) => a.g[0].date - b.g[0].date).map(r => tr([esc(r.label), pass(r.g), ageAt(r.g[0].date)], r.g[0].date <= now && now - r.g[r.g.length - 1].date < 200 * 864e5 ? 'class="cur"' : '')));
-  h += `<p class="tiny">The solar return has its own chart: choose Solar return in the Timing layers.</p>`;
+  h += `<p class="tiny">Both returns have a chart of their own: choose Solar return or Lunar return in the Timing layers. The lunar one follows the date in the controls.</p>`;
   h += GUESS_S('returns', `Returns are found to the minute on the apparent geocentric longitude${sid ? ' minus the Lahiri ayanamsa of the moment (sidereal returns drift about 20 minutes later per year against tropical ones)' : ''}. Passes within a few months of each other count as one return. The return chart's angles are cast for the place in the controls.`);
   return box('Returns', h);
 }
@@ -387,7 +387,7 @@ function proPane() {
   try { body = sub === 'mid' ? midPane() : sub === 'dial' ? dialPane() : sub === 'harm' ? harmPane() : sub === 'lots' ? lotsPane() : sub === 'parans' ? paransPane() : sub === 'returns' ? returnsPane() : sub === 'ast' ? astPane() : sub === 'acg' ? acgPane() : primaryPane(); }
   catch (e) { console.error(e); body = box('Something went wrong', `<p class="mono small">${esc(e.message)}</p>`); }
   const note = ['returns', 'primary'].includes(sub) ? `<p class="tiny muted">"You are here" follows the date in the controls (${fdt(S.date)}).</p>` : '';
-  return nav + note + body;
+  return nav + note + withPlain(body, sub);
 }
 document.addEventListener('click', ev => {
   const t = ev.target.closest('[data-pro]'); if (!t) return;

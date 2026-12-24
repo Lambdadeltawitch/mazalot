@@ -183,6 +183,6 @@ function yoursPane(L) {
   let body;
   try { body = sub === 'gates' ? gatesPane() : sub === 'chakras' ? bodyChakraPane() : sub === 'gana' ? ganaPane() : sub === 'knots' ? knotsPane() : sub === 'ishta' ? ishtaPane() : sub === 'eclipses' ? eclipsePane() : sub === 'qliph' ? qliphPane() : flagsPane(); }
   catch (e) { console.error(e); body = box('Something went wrong', `<p class="mono small">${esc(e.message)}</p>`); }
-  return nav + body;
+  return nav + withPlain(body, sub);
 }
 

@@ -30,6 +30,7 @@ const LAYERS = {
   progressed: { label: 'Progressions', group: 'Timing', desc: 'Secondary progressions, one day after birth for each year of life; angles by solar arc. Outer ring: progressed; inner: natal.' },
   solararc: { label: 'Solar arc', group: 'Timing', desc: 'Solar arc directions: every natal point and angle advanced by the progressed Sun\'s arc (about 1° per year). Outer ring: directed; inner: natal.' },
   return: { label: 'Solar return', group: 'Timing', desc: 'The chart for the Sun\'s return to its natal degree in the chosen year, at the chosen place. Inner ring: the return with its own houses; outer ring: natal.' },
+  lunar: { label: 'Lunar return', group: 'Timing', desc: 'The chart for the Moon\'s return to her natal degree, for the lunar month running on the chosen date, at the chosen place. Inner ring: the return with its own houses; outer ring: natal.' },
   synastry: { label: 'Synastry', group: 'Relationship', desc: 'Bi-wheel comparison: active chart (inner ring) against the chosen partner chart (outer ring), with arcsecond cross-aspects, house overlays, and Vedic karaka / gana locks.' },
   composite: { label: 'Composite', group: 'Relationship', desc: 'Midpoint composite chart: shortest-arc midpoints of every planet, node, Black Moon, and angle between the active chart and the partner chart.' }
 };
@@ -109,6 +110,11 @@ function natalRing(field) {
   return out;
 }
 // The rising sign at the end of a caption is left out where the chart says it itself, or has no birth time to know it.
+// the Moon's last return to her birth degree, on or before a moment
+function lunarReturnDate(d) {
+  return new Date(jyMemo('lrdate', Math.floor(d / 6e4) + '|' + NAT.moon.trop, () => { const r = findCrossings('Moon', NAT.moon.trop, new Date(d - 29 * 864e5), new Date(+d + 6e4), STEP.Moon, false).filter(x => x.date <= d); return r.length ? r[r.length - 1].date.getTime() : +BIRTH.date; }));
+}
+const layerLabel = L => LAYERS[L.lunar ? 'lunar' : L.name].label;
 function captionNoLagna(c) { return c.replace(/ · whole sign from \S+$/, ''); }
 function layer() {
   const L = S.layer, key = (CUR ? CUR.id : '') + '|' + L + '|' + S.rectSec + '|' + S.shakta + '|' + S.partnerId + '|' + S.synSid + '|' + S.all + '|' + S.lots + '|' + S.apsides + '|' + S.astWheel + '|' + dsKey() + '|' + S.redact + '|' + (S.date && S.date.getTime()) + '|' + S.place + '|' + S.srYear + '|' + (S.here ? S.here.lat : '');
@@ -146,12 +152,13 @@ function layer() {
     out.chart = ch; out.inner = natalRing('trop'); out.outer = engineRing(ch, 'd:').map(x => { x.house = E.houseOf(x.lon, NAT_CUSPS); return x; }); out.whole = !!natalChart.wholeSign;
     out.asc = NAT.asc.trop; out.cusps = NAT_CUSPS; out.aspects = crossAspects(out.outer, 'solararc');
     out.caption = `Solar arc to ${fdate(S.date)} · age ${ch.age.toFixed(2)} · arc ${ch.arc.toFixed(2)}°`;
-  } else if (L === 'return') {
-    const p = place(), ch = E.solarReturn(NAT.sun.trop, S.srYear, p.lat, p.lng);
+  } else if (L === 'return' || L === 'lunar') {
+    const p = place(), moon = L === 'lunar', ch = moon ? E.chart(lunarReturnDate(S.date), p.lat, p.lng) : E.solarReturn(NAT.sun.trop, S.srYear, p.lat, p.lng);
+    out.name = 'return'; out.lunar = moon;
     out.chart = ch; out.inner = engineRing(ch, 'r:'); out.outer = natalRing('trop').map(x => Object.assign(x, { key: 'o:' + x.id }));
     out.asc = ch.pts.Ascendant.lon; out.cusps = ch.cusps;
     out.whole = !!ch.wholeSign; out.internal = internalAspects(out.inner); out.aspects = crossAspects(out.inner, 'return');
-    out.caption = `Solar return ${S.srYear} · ${fdt(ch.date)} · ${p.name}`;
+    out.caption = `${moon ? 'Lunar return' : 'Solar return ' + S.srYear} · ${fdt(ch.date)} · ${p.name}`;
   } else if (L === 'synastry') {
     const PB = partnerBundle(), f = S.synSid ? 'sid' : 'trop';
     out.inner = natalRing(f);

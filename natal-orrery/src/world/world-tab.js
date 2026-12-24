@@ -7,7 +7,7 @@ function worldPane(L) {
   const sub = WS_SUBS.some(x => x[0] === WSUB) ? WSUB : (WS_SUBS[0] || [''])[0];
   const nav = `<div class="subnav" role="group" aria-label="World">${WS_SUBS.map(([k, v]) => `<button class="chip ${sub === k ? 'on' : ''}" data-wsub="${k}" aria-pressed="${sub === k}">${esc(v)}</button>`).join('')}</div>`;
   let body; try { body = WS_PANE[sub](L); } catch (e) { console.error(e); body = box('Something went wrong', `<p class="mono small">${esc(e.message)}</p>`); }
-  return nav + body;
+  return nav + withPlain(body, sub);
 }
 // local wall-clock parts of a moment in a time zone
 function wsLocal(d, tz) {

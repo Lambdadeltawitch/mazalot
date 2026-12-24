@@ -14,6 +14,13 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 - Sarvatobhadra fills its inner cells with letters, signs, tithi groups and weekdays, and shows which of the chart's own cells a vedha passes over. The special stars can be counted from the rising star, or with 28 stars.
 - Sudarsana can use any divisional chart, show upagrahas or special lagnas, and lists its twelve years and the twelve parts of the running one.
 - Varshaphal adds Harsha bala and Dwadasha-vargiya bala.
+- Timing opens with every period system on one line (Vimshottari, Yogini, Chara, Firdaria, profections and Zodiacal Releasing), the next changes in order, and a switch that rings the current lords on the wheel.
+- The Vimshottari box says what ends next and when, with progress bars, all periods as a tree, and how the ruling planets stand in this chart.
+- Timing has a month of the Moon: phase, sign, star, tithi, void of course and day ruler for each day. Press a day to go there.
+- Lunar return is a chart of its own in the Timing layers.
+- The trees can stand beside the partner's tree.
+- Every panel starts with a line in plain words.
+- In a return chart, Threads gives Lilith her house. It said "undefined".
 - Both trees have a key to their lines.
 
 ## 1.9.0

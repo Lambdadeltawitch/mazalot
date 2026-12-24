@@ -430,7 +430,7 @@ function wheelSVG(L) {
   // points
   const cw = (q, html, r) => q.p.conv ? `<g class="convg">${html}${convDecor(q, X, Y, r)}</g>` : html;
   if (L.outer) layoutTracks(convMerge(L.outer), outerTracks, 25).forEach(q => { s += cw(q, pointDisc(q, L, true, X, Y, outerTracks[q.t], T, rZi, -1), outerTracks[q.t]); });
-  layoutTracks(convMerge(L.inner), innerTracks, 25).forEach(q => { if (PRF && q.p.id === PRF.id) s += profLordHalo(q, X, Y, innerTracks[q.t]); s += cw(q, pointDisc(q, L, false, X, Y, innerTracks[q.t], T, bi ? rDiv : rZi, -1), innerTracks[q.t]); });
+  layoutTracks(convMerge(L.inner), innerTracks, 25).forEach(q => { if (PRF && q.p.id === PRF.id) s += profLordHalo(q, X, Y, innerTracks[q.t]); s += lordRings(L, q, X, Y, innerTracks[q.t]); s += cw(q, pointDisc(q, L, false, X, Y, innerTracks[q.t], T, bi ? rDiv : rZi, -1), innerTracks[q.t]); });
   return s + `</svg>`;
 }
 // ---------- North Indian diamond ----------
@@ -812,7 +812,7 @@ function drawOrrery3D(ctx, W, H, L) {
   const note = drawAst3D(ctx, cx, cy, R, dt, helio, inner);
   ctx.fillStyle = 'rgba(230,228,239,0.78)'; ctx.font = '11px "JetBrains Mono", monospace'; ctx.textAlign = 'left';
   const wrap = (parts, sep) => parts.reduce((rows, part) => { const wide = rows.length ? rows[rows.length - 1] + sep + part : part; if (rows.length && ctx.measureText(wide).width <= W - 24) rows[rows.length - 1] = wide; else rows.push(part); return rows; }, []);
-  const capt = wrap([helio ? 'Heliocentric ecliptic 3D' : 'Geocentric ecliptic 3D', L.name === 'return' ? 'solar return' : useTiming ? LAYERS[L.name].label.toLowerCase() + ', selected date' : 'birth moment', dt.toISOString().slice(0, 19).replace('T', ' ') + ' UT'], ' · ');
+  const capt = wrap([helio ? 'Heliocentric ecliptic 3D' : 'Geocentric ecliptic 3D', L.name === 'return' ? layerLabel(L).toLowerCase() : useTiming ? layerLabel(L).toLowerCase() + ', selected date' : 'birth moment', dt.toISOString().slice(0, 19).replace('T', ' ') + ' UT'], ' · ');
   const top = (marks.length ? wrap(['Gana: D Deva,', 'M Manushya,', 'R Rakshasa'], ' ') : []).concat(note ? wrap(note.split(' '), ' ') : []);
   const lines = capt.map((t, i) => ({ t, y: H - 12 - 15 * (capt.length - 1 - i) })).concat(top.map((t, i) => ({ t, y: 14 + 15 * i })));
   ctx.textBaseline = 'middle'; ctx.strokeStyle = '#0d0e18'; ctx.lineWidth = 5; ctx.lineJoin = 'round';

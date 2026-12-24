@@ -144,14 +144,14 @@ function timingExtras(L) {
 }
 function chartReading(L) {
   const name = L.name, els = elementsFor(L), note = noteOf(name);
-  let h = box(esc(LAYERS[name].label), `<p class="lead">${esc(LAYERS[name].desc)}</p>${note ? noteHTML(note) : NO_NOTES}${['transits', 'progressed', 'solararc', 'return'].includes(name) ? `<p class="mono tiny">${esc(L.caption)}</p>` : ''}`) + sealedHTML(name);
+  let h = box(esc(layerLabel(L)), `<p class="lead">${esc(LAYERS[L.lunar ? 'lunar' : name].desc)}</p>${note ? noteHTML(note) : NO_NOTES}${['transits', 'progressed', 'solararc', 'return'].includes(name) ? `<p class="mono tiny">${esc(L.caption)}</p>` : ''}`) + sealedHTML(name);
   h += timingExtras(L);
   h += galReadingBox(L);
   h += box('Every element in this chart', `<p class="small muted">Select a name to see it on the chart.</p>` + els.map(e => elementHTML(e, L)).join(''));
   h += box('How the elements interact', interactions(L, els));
   const links = echoes(L);
   if (links.length) h += box('How this chart speaks to the others', ul(links));
-  return h;
+  return L.lunar ? h.replace(/The year's frame/g, 'The month\'s frame').replace(/\b([Tt])he year\b(?! rose)/g, '$1he month') : h;
 }
 function synthesisReading() {
   let h = '';
@@ -176,11 +176,11 @@ function synthesisReading() {
 function readingPane(L) {
   if (tu()) return box('Reading', '<p class="note" role="note">The written readings are built around the rising sign and the houses, which need the birth time. Press Edit and add it to see them.</p>');
   const sub = S.rsub || 'chart';
-  const nav = `<div class="subnav">${[['chart', 'This chart: ' + LAYERS[L.name].label], ['all', 'Across all charts']].map(([k, v]) => `<button class="chip ${sub === k ? 'on' : ''}" data-rsub="${k}">${esc(v)}</button>`).join('')}</div><p class="tiny muted">Every layer above has its own reading: choose a layer to read it.</p>`;
+  const nav = `<div class="subnav">${[['chart', 'This chart: ' + layerLabel(L)], ['all', 'Across all charts']].map(([k, v]) => `<button class="chip ${sub === k ? 'on' : ''}" data-rsub="${k}">${esc(v)}</button>`).join('')}</div><p class="tiny muted">Every layer above has its own reading: choose a layer to read it.</p>`;
   return (S.advanced ? nav : '') + (sub === 'all' && S.advanced ? synthesisReading() : chartReading(L) + (S.advanced ? aiBox(L) : ''));
 }
 function elementCard(sel, L) {
   if (tu()) return ''; // its text is built around the houses, which need the birth time (as readingPane says)
-  try { const e = elementsFor(L).find(x => x.key === sel.key || (x.id === sel.id && !sel.key)); if (!e) return ''; return box(`In this chart · ${esc(LAYERS[L.name].label)}`, elementHTML(e, L)); } catch (err) { return ''; }
+  try { const e = elementsFor(L).find(x => x.key === sel.key || (x.id === sel.id && !sel.key)); if (!e) return ''; return box(`In this chart · ${esc(layerLabel(L))}`, elementHTML(e, L)); } catch (err) { return ''; }
 }
 // ---------- render ----------
