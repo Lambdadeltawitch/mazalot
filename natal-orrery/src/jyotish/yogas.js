@@ -103,6 +103,7 @@ function yogaList() {
       add('Parivartana', `Parivartana: ${nm(a)} ↔ ${nm(b)}`, 'formed', 'Two grahas each in the other\'s sign: their houses trade places.', `${nm(a)} in ${SIGNS[v5Sgn(a)]} (${ord(ha)}), ${nm(b)} in ${SIGNS[v5Sgn(b)]} (${ord(hb)}): ${kind}.`);
     }));
     if (!any) add('Parivartana', 'Parivartana yoga', 'absent', 'Two grahas each in the other\'s sign.', 'No two grahas exchange signs.'); }
+  yogaMore(add);
   return { rows: out, ref };
 }
 function yogaPane() {
