@@ -23,8 +23,13 @@ test('the tab list here is the tab list on the page', async ({ page }) => {
 for (const tab of TABS) test(`tab ${tab}: every view fits the screen`, async ({ page }) => {
   await openChart(page); await page.locator(`.tabs [data-tab="${tab}"]`).click(); expect.soft(await faults(page), tab).toEqual([]);
   // the first subnav row switches the views inside the tab; click by position, because every click redraws the page
-  const row = page.locator('.pane .subnav').first(), n = await row.count() ? await row.locator('button').count() : 0;
+  // on Jyotish that row is a list of groups, each with a row of its own
+  const walk = async rowSel => {
+  const row = page.locator(rowSel).first(), n = await row.count() ? await row.locator('button').count() : 0;
   for (let i = 0; i < n; i++) { const b = row.locator('button').nth(i); if (!await b.count()) break; const label = (await b.textContent()).trim(); if (/^(copy|download|save|print)/i.test(label)) continue; await b.click(); expect.soft(await faults(page), `${tab} > ${label}`).toEqual([]); }
+  };
+  const groups = page.locator('.pane [data-jgroup]'), g = await groups.count(); if (!g) return walk('.pane .subnav');
+  for (let i = 0; i < g; i++) { await groups.nth(i).click(); await walk('.pane .jypanels'); }
 });
 
 test('every tab can be seen without scrolling sideways', async ({ page }) => {

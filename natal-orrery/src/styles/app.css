@@ -371,3 +371,11 @@ svg .shklit,svg text.shklit{animation:none;fill:var(--gold)!important;font-weigh
 .aiprovnote{margin:4px 0 8px; max-width:70ch} #aimodelsel{max-width:100%}
 .heb{font-family:var(--heb)}
 .plainline{color:var(--muted); font-size:12.5px; border-left:2px solid var(--line2); padding-left:8px}
+
+.jumpbar{position:sticky; top:0; z-index:5; display:flex; gap:6px; overflow-x:auto; padding:8px 0; margin-bottom:8px; background:var(--panel); scrollbar-width:thin}
+.jumpbar .chip{flex:none; white-space:nowrap}
+.box[tabindex="-1"]:focus{outline:none}
+.jygroups{margin-bottom:4px} .jypanels{padding-left:8px; border-left:2px solid var(--line2)}
+.mcday{display:grid; grid-template-columns:104px 1fr; align-items:center; gap:2px 10px; padding:8px 4px; border-top:1px solid var(--line)}
+.mcday.cur{outline:2px solid var(--gold); outline-offset:-2px}
+.mcday > div:first-child{display:flex; align-items:center; gap:6px; white-space:nowrap}

@@ -470,9 +470,11 @@ test('on a short window the wheel starts at its top at Fit, also after zooming',
 });
 
 // Expected signs worked out by a separate count, not read off the page
+// the Jyotish panels are in groups, and only the open group's buttons are on the page
+const openPanel = async (page, sub) => { const b = page.locator(`.pane [data-jsub=${sub}]`), g = page.locator('.pane [data-jgroup]'); for (let i = 0; !await b.count() && i < await g.count(); i++) await g.nth(i).click(); await b.click(); };
 const openJyotish = async (page, date, time, sub, at = { tz: 'UTC', lat: 10, lng: 0 }) => {
   await importChart(page, madeUp(`Made-up ${date} ${time || 'untimed'}`, { date, time, ...at, place: 'Made-up place' }));
-  await page.locator('.tabs [data-tab=jyotish]').click(); await page.locator(`.pane [data-jsub=${sub}]`).click(); return page.locator('.pane');
+  await page.locator('.tabs [data-tab=jyotish]').click(); await openPanel(page, sub); return page.locator('.pane');
 };
 test('the 12th from the arudha lagna: the exception, Ketu, and the two versions of the nodes', async ({ page }) => {
   await knownVisitor(page); await page.goto(PAGE);
@@ -543,7 +545,7 @@ test('the button under the wheel opens the section on the station stars, from th
 test('the trident is Adi Devi\'s under the Shakta lens and Shiva\'s under the classical one', async ({ page }) => {
   await openChart(page); const b = page.locator('#shaktabtn'), ov = page.locator('[data-ovtoggle]'), name = [];
   for (let i = 0; i < 2; i++) {
-    await page.locator('.tabs [data-tab=jyotish]').click(); const chip = page.getByRole('button', { name: /'s trident$/ }); await chip.click(); name.push((await chip.innerText()).trim());
+    await page.locator('.tabs [data-tab=jyotish]').click(); await openPanel(page, 'trident'); const chip = page.getByRole('button', { name: /'s trident$/ }); await chip.click(); name.push((await chip.innerText()).trim());
     await expect(page.locator('.pane h3').filter({ hasText: 'Shoola and Kalanala' })).toHaveText(`Shoola and Kalanala: ${name[i]}`);
     if (!i) { if (!await b.count()) await ov.click(); await b.click(); }
   }

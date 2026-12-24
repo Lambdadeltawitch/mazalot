@@ -400,6 +400,14 @@ svg .shklit,svg text.shklit{animation:none;fill:var(--gold)!important;font-weigh
 .aiprovnote{margin:4px 0 8px; max-width:70ch} #aimodelsel{max-width:100%}
 .heb{font-family:var(--heb)}
 .plainline{color:var(--muted); font-size:12.5px; border-left:2px solid var(--line2); padding-left:8px}
+
+.jumpbar{position:sticky; top:0; z-index:5; display:flex; gap:6px; overflow-x:auto; padding:8px 0; margin-bottom:8px; background:var(--panel); scrollbar-width:thin}
+.jumpbar .chip{flex:none; white-space:nowrap}
+.box[tabindex="-1"]:focus{outline:none}
+.jygroups{margin-bottom:4px} .jypanels{padding-left:8px; border-left:2px solid var(--line2)}
+.mcday{display:grid; grid-template-columns:104px 1fr; align-items:center; gap:2px 10px; padding:8px 4px; border-top:1px solid var(--line)}
+.mcday.cur{outline:2px solid var(--gold); outline-offset:-2px}
+.mcday > div:first-child{display:flex; align-items:center; gap:6px; white-space:nowrap}
 </style>
 </head>
 <body>
@@ -3559,6 +3567,7 @@ function findGo(e) {
     for (const [a, v] of steps) {
       if (a === 'layer') { const b = document.querySelector(`[data-layer="${v}"]`); if (b) b.click(); else { const s = document.querySelector('#layersel,#varsel'); if (s) { s.value = v; s.dispatchEvent(new Event('change', { bubbles: true })); } } continue; }
       if (a === 'sel') { let el = document.querySelector(v); if (!el && !S.ovOpen) { S.ovOpen = true; render(); el = document.querySelector(v); } if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.focus({ preventScroll: true }); el.classList.add('findhit'); setTimeout(() => el.classList.remove('findhit'), 2400); } continue; }
+      if (a === 'data-jsub' && S.jsub !== v) { S.jsub = v; render(); continue; } // its button may be in a group that is not open
       const el = document.querySelector(`[${a}="${v}"]`); if (el) el.click();
     }
     const last = steps[steps.length - 1];
@@ -4083,8 +4092,14 @@ function timingPane(L) {
   const phaseMeaning = { New: 'a new 30-year cycle seeded', Crescent: 'pushing the new against the old', 'First quarter': 'crisis in action, building', Gibbous: 'refining and perfecting', Full: 'fulfillment, seeing clearly', Disseminating: 'sharing what was learned', 'Last quarter': 'crisis in consciousness, reorienting', Balsamic: 'release, surrender and seeding: endings that prepare a new start' };
   const nextPhase = findProgPhase(now, Math.floor(pr.elong / 45) * 45 + 45);
   if (S.advanced) h += box('Progressed Moon', `<p><strong>${phaseName}</strong> progressed lunar phase: ${phaseMeaning[phaseName]}. Progressed Moon at ${pos(pr.pts.Moon.lon)}${tu() ? '' : ` (natal house ${pr.pts.Moon.house})`}; progressed Sun at ${pos(pr.pts.Sun.lon)}. The next phase begins about ${nextPhase ? fdate(nextPhase) : '—'}.</p>`);
-  return h;
+  return timingJump(h);
 }
+// a row of links to the boxes of this tab, which stays in sight while they scroll
+function timingJump(h) {
+  const L = []; const out = h.replace(/<section class="box ([^"]*)"><h3>([\s\S]*?)<\/h3>/g, (m, c, t) => { const n = L.length, name = t.replace(/<[^>]*>/g, '').replace(/^\d+ · /, '').split(/ · | \(|: /)[0]; L.push(name); return `<section class="box ${c}" id="tj${n}" tabindex="-1"><h3>${t}</h3>`; });
+  return L.length < 4 ? out : `<nav class="jumpbar" aria-label="Jump to a part of Timing">${L.map((n, i) => `<button type="button" class="chip" data-tjump="tj${i}">${n}</button>`).join('')}</nav>${out}`;
+}
+document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('[data-tjump]'); if (!t) return; const e = document.getElementById(t.dataset.tjump), b = t.closest('.jumpbar'); if (e) { window.scrollTo({ top: e.getBoundingClientRect().top + window.scrollY - b.offsetHeight - 8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); e.focus({ preventScroll: true }); } });
 function findProgPhase(from, target) { target = E.norm(target); let t = from.getTime(); const el = d => E.progElong(BIRTH.date, new Date(d)); let prev = E.norm(el(t) - target); for (let k = 0; k < 140; k++) { const t2 = t + 30 * 864e5; const v = E.norm(el(t2) - target); if (v < prev && prev > 300 && v < 60) { let lo = t, hi = t2; for (let j = 0; j < 25; j++) { const mid = (lo + hi) / 2; E.norm(el(mid) - target) > 180 ? lo = mid : hi = mid; } return new Date(hi); } t = t2; prev = v; } return null; }
 // ---------- reading ----------
 // ---------- readings: every chart, every element, every interaction ----------
@@ -5006,9 +5021,14 @@ function tripatakiPane() {
   return box('Tripataki year', h);
 }
 
+// the panels by kind, so the menu stays short; a panel no group names goes to the last one
+const JY_GROUPS = [['Chart & strength', ['sudarsana', 'ashtaka', 'shadbala', 'yogas', 'doshas', 'natures', 'argala', 'arudha']], ['Points', ['points', 'sahams', 'release']], ['Wheels & grids', ['sbc', 'kota', 'trident', 'directions', 'chakra']], ['Vargas & systems', ['vpair', 'cooc', 'ayanamsa', 'tally']], ['Time & birth day', ['panchanga', 'saturn', 'tripataki', 'varsha', 'tithipravesha', 'kalachakra', 'adhana', 'ayurdaya']]];
+function jyGroups() { const all = JY_SUBS.map(x => x[0]), named = JY_GROUPS.flatMap(g => g[1]), G = JY_GROUPS.map(([n, l]) => [n, l.filter(k => all.includes(k))]); G[G.length - 1][1].push(...all.filter(k => !named.includes(k))); return G; }
+document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('[data-jgroup]'); if (!t) return; const k = t.dataset.jgroup, g = jyGroups().find(x => x[1][0] === k); if (g && g[1].includes(S.jsub)) return; S.jsub = k; REFOCUS = KEEP = `[data-jgroup="${k}"]`; render(); });
 function jyotishPane(L) {
   const sub = JY_SUBS.some(x => x[0] === S.jsub) ? S.jsub : 'sudarsana';
-  const nav = `<div class="subnav" role="group" aria-label="Jyotish chakras">${JY_SUBS.map(([k, v]) => `<button class="chip ${sub === k ? 'on' : ''}" data-jsub="${k}" aria-pressed="${sub === k}">${esc(v)}</button>`).join('')}</div>`;
+  const G = jyGroups(), g = G.find(x => x[1].includes(sub)) || G[0], lab = k => (JY_SUBS.find(x => x[0] === k) || ['', k])[1];
+  const nav = `<div class="subnav jygroups" role="group" aria-label="Kinds of Jyotish panel">${G.map(x => `<button class="chip ${x === g ? 'on' : ''}" data-jgroup="${x[1][0]}" aria-pressed="${x === g}">${esc(x[0])}</button>`).join('')}</div><div class="subnav jypanels" role="group" aria-label="${esc(g[0])}">${g[1].map(k => `<button class="chip ${sub === k ? 'on' : ''}" data-jsub="${k}" aria-pressed="${sub === k}">${esc(lab(k))}</button>`).join('')}</div>`;
   const note = ['ashtaka', 'sbc', 'kota', 'trident', 'saturn', 'tripataki'].includes(sub) ? `<p class="tiny muted">Transits and "you are here" follow the date in the controls (${fdt(S.date)}).</p>` : '';
   let body;
   try {
@@ -7524,7 +7544,7 @@ function timeLordRows(from, to) {
 function currentLords() { const R = timeLordRows(new Date(+S.date - 1), new Date(+S.date + 1)), o = {}; for (const k in R) R[k].forEach(p => { if (S.date >= p.start && S.date < p.end) (o[p.id] = o[p.id] || []).push(k); }); return o; }
 function timeLordsBox() {
   const yr = 365.2425 * 864e5, from = new Date(Math.max(+BIRTH.date, +S.date - 4 * yr)), to = new Date(+from + 14 * yr), R = timeLordRows(from, to), keys = TL_SYS.filter(([k]) => R[k] && R[k].length), W = 720, x0 = 128, H = 24, top = 22, X = t => x0 + (Math.min(Math.max(t, from), to) - from) / (to - from) * (W - x0 - 4);
-  let s = `<svg viewBox="0 0 ${W} ${top + keys.length * H + 6}" class="jysvg" style="max-width:100%;width:100%" role="img" aria-label="Time lords from ${from.getFullYear()} to ${to.getFullYear()}">`;
+  let s = `<svg viewBox="0 0 ${W} ${top + keys.length * H + 6}" class="jysvg" style="max-width:none;width:100%;min-width:640px" role="img" aria-label="Time lords from ${from.getFullYear()} to ${to.getFullYear()}">`;
   for (let y = from.getUTCFullYear() + 1; y <= to.getUTCFullYear(); y++) { const x = X(new Date(Date.UTC(y, 0, 1))); s += `<line x1="${x}" y1="${top - 4}" x2="${x}" y2="${top + keys.length * H}" stroke="var(--line2)" stroke-width=".6"/><text x="${x + 2}" y="12" font-size="9" font-family="var(--mono)" fill="var(--muted)">${y}</text>`; }
   keys.forEach(([k, lab], i) => { const y = top + i * H; s += `<text x="${/^its/.test(lab) ? 12 : 0}" y="${y + 14}" font-size="${/^its/.test(lab) ? 9.5 : 11}" fill="var(--${/^its/.test(lab) ? 'muted' : 'text'})">${lab}</text>`;
     R[k].forEach((p, j) => { const a = X(p.start), b = X(p.end), w = b - a, cur = S.date >= p.start && S.date < p.end, n = Math.floor((w - 6) / 6.1); s += `<g><title>${esc(`${lab === TL_SYS.find(q => q[0] === k)[1] && /^its/.test(lab) ? 'Sub-period' : lab}: ${p.t}${p.id ? ', ' + nm(p.id) : ''}, ${iso(p.start)} to ${iso(p.end)}${p.peak ? ', a peak period' : ''}${p.lb ? ', loosing of the bond' : ''}`)}</title><rect x="${a.toFixed(1)}" y="${y}" width="${Math.max(.8, w - 1).toFixed(1)}" height="${H - 5}" rx="2" fill="color-mix(in srgb, ${TL_COL[k]} ${cur ? 42 : p.peak ? 24 : j % 2 ? 9 : 15}%, transparent)" stroke="${p.lb ? 'var(--rose)' : cur ? TL_COL[k] : 'none'}"/>${n > 2 ? `<text x="${(a + 3).toFixed(1)}" y="${y + 13}" font-size="9.5" fill="var(--text)" pointer-events="none">${esc(p.t.length > n ? p.t.slice(0, n) : p.t)}</text>` : ''}</g>`; }); });
@@ -7572,16 +7592,21 @@ function moonVoids(a, b) {
   });
 }
 function moonCalendarBox() {
-  const tz = tzOf(), loc = localInput(S.date, tz).slice(0, 10).split('-').map(Number), base = new Date(Date.UTC(loc[0], loc[1] - 1 + V5.mcOff, 1)), Y = base.getUTCFullYear(), M = base.getUTCMonth(), nd = new Date(Date.UTC(Y, M + 1, 0)).getUTCDate(), at = (d, h) => zonedToUtc(Y, M + 1, d, h, 0, tz), V = moonVoids(+at(1, 0), +at(nd, 23) + 3600e3), now = `${loc[0]}-${loc[1]}-${loc[2]}`, G = ['●', '☽', '◐', '◑', '○', '◑', '◐', '☾'];
-  const ev = []; for (let d = 1; d <= nd; d++) { const a = +at(d, 0), b = d < nd ? +at(d + 1, 0) : +at(nd, 23) + 3600e3, e0 = E.moonPhase(new Date(a)).elong, e1 = E.moonPhase(new Date(b)).elong; [[0, 'New Moon'], [90, 'First quarter'], [180, 'Full Moon'], [270, 'Last quarter']].forEach(([g, n]) => { if (E.norm(g - e0) < E.norm(e1 - e0)) ev[d] = n; }); }
-  const lead = (base.getUTCDay() + 7) % 7, cells = Array(lead).fill('<td></td>');
+  const tz = tzOf(), loc = localInput(S.date, tz).slice(0, 10).split('-').map(Number), base = new Date(Date.UTC(loc[0], loc[1] - 1 + V5.mcOff, 1)), Y = base.getUTCFullYear(), M = base.getUTCMonth(), nd = new Date(Date.UTC(Y, M + 1, 0)).getUTCDate(), at = (d, h) => zonedToUtc(Y, M + 1, d, h, 0, tz), now = `${loc[0]}-${loc[1]}-${loc[2]}`, G = ['●', '☽', '◐', '◑', '○', '◑', '◐', '☾'];
+  const grid = jyMemo('mgrid', [Y, M, now, tz, MOB(), S.ay].join('|'), () => {
+  const V = moonVoids(+at(1, 0), +at(nd, 23) + 3600e3), ev = []; for (let d = 1; d <= nd; d++) { const a = +at(d, 0), b = d < nd ? +at(d + 1, 0) : +at(nd, 23) + 3600e3, e0 = E.moonPhase(new Date(a)).elong, e1 = E.moonPhase(new Date(b)).elong; [[0, 'New Moon'], [90, 'First quarter'], [180, 'Full Moon'], [270, 'Last quarter']].forEach(([g, n]) => { if (E.norm(g - e0) < E.norm(e1 - e0)) ev[d] = n; }); }
+  const phone = MOB(), lead = (base.getUTCDay() + 7) % 7, cells = phone ? [] : Array(lead).fill('<td></td>');
   for (let d = 1; d <= nd; d++) { const noon = at(d, 12), ph = E.moonPhase(noon), sid = muMoon(noon), lon = E.bodyEcl('Moon', noon).lon, a = +at(d, 0), b = a + 864e5, vo = V.filter(v => v.b > a && v.a < b && v.b - v.a > 60e3), wd = (base.getUTCDay() + d - 1) % 7, on = `${Y}-${M + 1}-${d}` === now;
+    if (phone) { cells.push(`<div class="mcday${on ? ' cur' : ''}"><div><button type="button" class="linkbtn" data-mcday="${Y}-${M + 1}-${d}" aria-label="${esc(`${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][wd]} ${d}: go to this day`)}"><strong>${d}</strong></button> <span class="g">${GLYPH[lordId(SB_DAYN[wd])]}&#xFE0E;</span><span class="tiny">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][wd]}</span></div><div class="small">${ev[d] ? `<strong class="gold">${ev[d]}</strong> · ` : ''}Moon in ${SIGNS[Math.floor(lon / 30)]}, ${esc(sid.nak.name)}<br><span class="tiny">tithi ${ph.tithi}${vo.length ? ` · <span class="rose">${vo.some(v => v.a <= a && v.b >= b) ? 'void all day' : 'void ' + vo.map(v => `${v.a <= a ? '' : ftime(new Date(v.a))}–${v.b >= b ? '' : ftime(new Date(v.b))}`).join(', ')}</span>` : ''}</span></div></div>`); continue; }
     cells.push(`<td style="vertical-align:top;padding:4px;${on ? 'outline:2px solid var(--gold);outline-offset:-2px;' : ''}"><button type="button" class="linkbtn" data-mcday="${Y}-${M + 1}-${d}" aria-label="${esc(`${d} ${iso(noon).slice(0, 7)}: go to this day`)}"><strong>${d}</strong></button> <span class="g" title="${ph.phase}">${GLYPH[lordId(SB_DAYN[wd])]}&#xFE0E;</span><div class="tiny">${ev[d] ? `<strong class="gold">${ev[d]}</strong><br>` : ''}${SIGNS[Math.floor(lon / 30)].slice(0, 3)} · ${esc(sid.nak.name)}<br>tithi ${ph.tithi}${vo.length ? `<br><span class="rose">${vo.some(v => v.a <= a && v.b >= b) ? 'void all day' : 'void ' + vo.map(v => `${v.a <= a ? '' : ftime(new Date(v.a))}–${v.b >= b ? '' : ftime(new Date(v.b))}`).join(', ')}</span>` : ''}</div></td>`); }
+  if (phone) return cells.join('');
   while (cells.length % 7) cells.push('<td></td>');
   const rows = []; for (let i = 0; i < cells.length; i += 7) rows.push(`<tr>${cells.slice(i, i + 7).join('')}</tr>`);
+    return `<div class="tw"><table style="table-layout:fixed;min-width:560px"><thead><tr>${SB_DAYN.map((g, i) => `<th>${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][i]}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+  });
   const mon = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][M];
   let h = `<div class="subnav" role="group" aria-label="Month"><button type="button" class="chip" data-v5="mcOff:${V5.mcOff - 1}">Earlier month</button><button type="button" class="chip" data-v5="mcOff:0">This month</button><button type="button" class="chip" data-v5="mcOff:${V5.mcOff + 1}">Later month</button></div><h4>${mon} ${Y}</h4>`;
-  h += `<div class="tw"><table style="table-layout:fixed;min-width:560px"><thead><tr>${SB_DAYN.map((g, i) => `<th>${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][i]}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+  h += grid;
   h += '<p class="tiny">Press a day to move the date there; the planetary hours, the muhurta table and everything else that follows the date go with it. The glyph beside each number is the day\'s ruler.</p>';
   h += GUESS_S('mooncal', 'Sign (tropical), nakshatra (sidereal) and tithi are those of local noon. Void of course runs from the Moon\'s last exact conjunction, sextile, square, trine or opposition to the Sun, Mercury, Venus, Mars, Jupiter or Saturn until she enters the next sign; modern lists that add Uranus, Neptune and Pluto give shorter times. Times are found to about a minute or two.');
   return box('A month of the Moon', h);

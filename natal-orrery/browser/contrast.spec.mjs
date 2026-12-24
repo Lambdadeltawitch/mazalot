@@ -11,9 +11,13 @@ for (const theme of ['dark', 'light']) test(`all text meets AA contrast in the $
   await look('start'); const tabs = await all('.tabs [data-tab]', 'data-tab'); expect(tabs.length).toBeGreaterThan(8);
   for (const t of tabs) {
     await press(`.tabs [data-tab="${t}"]`); await look(t);
+    const groups = page.locator('.pane [data-jgroup]'); // Jyotish: open each group in turn
+    for (let g = 0; g < Math.max(1, await groups.count()); g++) {
+    if (await groups.count()) { await groups.nth(g).click(); await look(`${t} group ${g}`); }
     const subs = await page.locator('.pane .subnav button').evaluateAll(l => l.map(e => [...e.attributes].filter(a => a.name.startsWith('data-')).map(a => `[${a.name}="${a.value}"]`).join('')));
     // a switch inside one section is gone when the next section is open
     for (const s of subs.filter(Boolean)) if (await page.locator('.pane .subnav button' + s).count()) { await press('.pane .subnav button' + s); await look(`${t} ${s}`); }
+    }
   }
   await press(`.tabs [data-tab="${tabs[0]}"]`);
   const views = await all('[data-view]', 'data-view'); expect(views.length).toBeGreaterThan(2);
