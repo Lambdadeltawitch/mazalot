@@ -370,3 +370,4 @@ svg .shklit,svg text.shklit{animation:none;fill:var(--gold)!important;font-weigh
 .chakragrid > *{min-width:0}
 .aiprovnote{margin:4px 0 8px; max-width:70ch} #aimodelsel{max-width:100%}
 .heb{font-family:var(--heb)}
+.plainline{color:var(--muted); font-size:12.5px; border-left:2px solid var(--line2); padding-left:8px}

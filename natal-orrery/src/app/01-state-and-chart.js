@@ -107,7 +107,7 @@ const NO_NOTES_TXT = '<p class="empty">No notes for this chart.</p>';
 const NO_NOTES = { toString: () => (S.redact ? '' : NO_NOTES_TXT) };
 const orbSec = o => { const t = Math.round(o * 3600), p = n => String(n).padStart(2, '0'); return `${Math.floor(t / 3600)}°${p(Math.floor(t % 3600 / 60))}′${p(t % 60)}″`; };
 const tu = () => !!(CUR && CUR.time == null); // birth time unknown: 12:00 local is used and time-sensitive parts are hidden
-const TU_OFF = k => tu() && (k === 'return' || (LAYERS[k] && LAYERS[k].n >= 10)); // layers that need an exact birth time
+const TU_OFF = k => tu() && (k === 'return' || k === 'lunar' || (LAYERS[k] && LAYERS[k].n >= 10)); // layers that need an exact birth time
 function utcOf(rec) { const [y, mo, d] = rec.date.split('-').map(Number), [h, mi, sc = 0] = (rec.time || '12:00').split(':').map(Number); return zonedToUtc(y, mo, d, h, mi, rec.tz, sc); }
 function buildAspects() {
   const ids = BASE.concat(EXTRA).filter(id => NAT[id] && !['snode_true', 'snode_mean'].includes(id) && !(tu() && ['asc', 'mc'].includes(id))), out = [];
