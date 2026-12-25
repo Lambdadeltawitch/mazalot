@@ -763,3 +763,16 @@ test('Western: Simple mode opens four panels, Advanced all of them, and Find and
   await page.locator('[data-pinset]').click(); await page.locator('.tabs [data-tab=aspects]').click(); await page.locator('[data-pin="western:wxhor"]').click(); await expect(page.locator('#wxtopic')).toHaveValue('10');
   await page.locator('#findq').fill('mutual reception'); await page.locator('#findres [role=option]').first().click(); await expect(page.locator('.pane h3').first()).toHaveText('Dignities');
 });
+
+test('the Inspector describes the Davison chart itself, not the active chart', async ({ page }) => {
+  await openInside(page);
+  const P = (id, name, date, time) => ({ id, name, date, time, tz: 'Europe/Paris', place: 'Made-up town', lat: 48.85, lng: 2.35 });
+  const r = await page.evaluate(charts => {
+    T.CHARTS.splice(0, Infinity, ...charts); T.loadChart(T.CHARTS[0]);
+    const show = (partnerId, sel) => { Object.assign(T.S, { partnerId, layer: 'davison', tab: 'inspect', sel }); T.render(); return document.querySelector('.pane').innerText; }, house = { kind: 'house', n: 4 };
+    const over = show('b', null), L = T.layer(), sign = id => T.E.SIGNS[Math.floor(L.inner.find(x => x.id === id).trop / 30)];
+    return { over, signs: `☉ ${sign('sun')} · ☽ ${sign('moon')} · AC ${sign('asc')}`, sun: show('b', { kind: 'point', id: 'sun', key: 'n:sun' }), house: show('b', house), noHouse: show('c', house), untimed: show('c', null) };
+  }, [P('a', 'Rowan', '1990-04-12', '08:16'), P('b', 'Aldous', '1992-01-20', '19:03'), P('c', 'Sage', '1988-09-03', null)]);
+  expect(r.over).toContain('Davison chart'); expect(r.over).toContain('Rowan + Aldous'); expect(r.over).toContain(r.signs); for (const t of ['1990-04-12', '08:16', 'made of midpoints']) expect(r.over).not.toContain(t);
+  expect(r.sun).toContain('Davison Sun'); expect(r.sun).not.toMatch(/composite|D60|In this chart/i); expect(r.house).toContain('on the cusp'); expect(r.noHouse).toContain('This Davison chart has no houses'); expect(r.untimed).toContain('AC none');
+});
