@@ -111,6 +111,9 @@ jobs:
     - name: Western rules (against Swiss Ephemeris, and worked cases)
       run: node natal-orrery/check/western.js
 
+    - name: Kuta matching (worked pairs)
+      run: node natal-orrery/check/kuta.js
+
     - name: The accuracy check fails when it should
       run: node natal-orrery/check/cmp-gate.js
 

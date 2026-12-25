@@ -12,6 +12,7 @@ All versions are single offline HTML pages. Charts used in testing are made up.
   - Tertiary & minor progressions, Through the bounds (distributions of the Ascendant or Midheaven), Decennials to three levels, Vertex & East Point, and Star risings (heliacal risings and settings around the birth, with the Behenian stars marked).
   - Horary: the chart of a question with the old cautions, significators, perfection, prohibition, translation and collection of light. Choosing a moment: the best half hours of the next two weeks, with the reasons.
 - New Jyotish panel, Prashna: the chart of a question by the moment, by a number from 1 to 108, or by Krishnamurti's 1 to 249.
+- Synastry has a new section, Kuta matching: the eight kutas with their 36 points, or the ten southern poruthams, counted with each person in either seat, with the exceptions that lift the Bhakuta and Nadi faults, Kuja (Manglik) in both charts, and the range of points where a birth time is unknown. `check/kuta.js` holds the rules to worked pairs. The cells of the Vashya and Gana tables follow Panditsuman01/kundli (AGPL-3.0).
 - New layer, Davison: the chart for the moment and place midway between two births.
 - Two more house systems: Topocentric and Morinus.
 - The written reading of the Composite layer calls both ends of an aspect composite. It called the second one natal.

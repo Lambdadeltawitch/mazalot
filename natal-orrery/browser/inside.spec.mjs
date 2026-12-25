@@ -588,3 +588,14 @@ test('Choosing a moment: the picks lie in the two weeks, three hours apart, best
   const got = await page.evaluate(() => { const t0 = Date.UTC(2026, 2, 1), R = T.wxElect(7, t0, { lat: 40, lng: 10 }), p = R.pick; return { n: p.length, span: p.every(x => x.t >= t0 && x.t < t0 + 14 * 864e5), apart: p.every((x, i) => p.every((y, j) => i === j || Math.abs(x.t - y.t) >= 3 * 36e5)), order: p.every((x, i) => !i || x.s <= p[i - 1].s), sums: p.every(x => x.why.reduce((a, w) => a + w[0], 0) === x.s), better: p[0].s > R.now.s, asc: p.map(x => T.E.sep(x.asc, T.E.chart(new Date(x.t), 40, 10, { fast: true }).pts.Ascendant.lon)).every(d => d < 1e-6) }; });
   expect(got).toEqual({ n: 8, span: true, apart: true, order: true, sums: true, better: true, asc: true });
 });
+
+test('Kuta matching: swapping the two people swaps the two totals, and an unknown birth time gives a range that holds the timed answer', async ({ page }) => {
+  await openInside(page);
+  const read = (people, sys) => load(page, people).then(() => page.evaluate(sys => { T.V5.kuSys = sys; const d = new DOMParser().parseFromString(T.synastryPane(T.layer()), 'text/html'), b = [...d.querySelectorAll('section.box')].find(x => x.querySelector('h3').textContent === 'Kuta matching'), r = [...b.querySelectorAll('tr.cur td')].slice(1); return { sums: r.map(x => x.querySelector('strong').textContent), spans: r.map(x => x.querySelector('.tiny')?.textContent || ''), text: b.textContent }; }, sys));
+  const num = s => +s.replace('½', '.5');
+  for (const sys of ['eight', 'ten']) {
+    const a = await read([ANN, ZEB], sys), b = await read([ZEB, ANN], sys), u = await read([ANN, { ...ZEB, time: null }], sys);
+    expect(b.sums, sys).toEqual([...a.sums].reverse()); expect(a.spans).toEqual(['', '']); for (const x of [a, b, u]) expect(x.text).not.toMatch(/NaN|undefined|null/); expect(u.text).toContain('no birth time');
+    u.spans.forEach((s, i) => { const m = s.match(/from (\S+) to (\S+)/); if (m) { expect(num(a.sums[i])).toBeGreaterThanOrEqual(num(m[1])); expect(num(a.sums[i])).toBeLessThanOrEqual(num(m[2])); } else expect(u.sums[i]).toBe(a.sums[i]); });
+  }
+});
