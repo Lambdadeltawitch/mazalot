@@ -506,3 +506,32 @@ test('the hyleg walk covers the rest of the paths: Dorotheus passes from an unpl
   expect(got.nullSy.dNoUndefined, 'the Dorothean pane renders no “undefined” with no syzygy').toBe(true);
   expect(got.nullSy.noUndefined, 'the pane renders no “undefined” with no syzygy').toBe(true);
 });
+
+test('More dashas: lists run to their end, no node is a lord in a condition, and a year keeps its parts inside it', async ({ page }) => {
+  await openInside(page); await load(page, [ANN]);
+  const got = await page.evaluate(() => {
+    const out = { ends: [], nodes: [], outlive: 0, spill: 0, broken: [], open: 0, places: [] }, near = { lat: 35, lng: 139 };
+    for (let i = 0; i < 48; i++) {
+      T.CHARTS.splice(0, Infinity, { id: 'd' + i, name: 'Made ' + i, date: `${1950 + i}-0${1 + i % 9}-1${i % 10}`, time: `${String(i * 7 % 24).padStart(2, '0')}:2${i % 10}`, tz: 'UTC', place: 'Nowhere', lat: i % 50 - 20, lng: i * 7 - 170 }); T.loadChart(T.CHARTS[0]);
+      const N = T.dxRun('naisargika'); out.ends.push(N.md.length + ' ' + N.md.at(-1).id);
+      for (const k of ['chaturashiti', 'ashtottari', 'dwisaptati']) { const why = T.DX_STAR[k][2]()[1]; if (/Node \(\w+\)[^,;.]*(, lord| \((lagna|7th) lord)/.test(why)) out.nodes.push(why); }
+      for (const k in T.DX_YEAR) { const R = T.dxRun(k); R.md.forEach(m => { if (m.sub.some(q => q.end - m.end > 1000)) out.outlive++; }); if (R.md.at(-1).end - R.md[0].start > 365.2564 * 864e5) out.spill++; }
+      const K = T.dxRun('karaka'); if (K.md && K.by !== K.md[0].id) out.broken.push(i);
+      if (T.dxRun('ayu').md.at(-1).open) out.open++;
+    }
+    const first = () => +T.dxRun('patyayini').md[0].start; const a = first(); T.S.here = near; T.S.place = 'here'; const kept = T.varshaData(); out.places = [a, first(), +kept.rd]; return out;
+  });
+  expect(new Set(got.ends)).toEqual(new Set(['8 asc'])); expect(got.nodes).toEqual([]); expect([got.outlive, got.spill, got.broken.length]).toEqual([0, 0, 0]); expect(got.open).toBe(48);
+  expect(got.places[1], 'the year chart follows the place').toBe(got.places[2]);
+});
+
+test('More dashas: the minute before sunrise is dawn, a short winter day still ends in dusk, and Shri has her name under each lens', async ({ page }) => {
+  await openInside(page);
+  const got = await page.evaluate(() => {
+    const at = (date, time, lat, lng) => { T.CHARTS.splice(0, Infinity, { id: date + time, name: 'Made', date, time, tz: 'UTC', place: 'Nowhere', lat, lng }); T.loadChart(T.CHARTS[0]); return T.dxPart(); };
+    const every = (date, lat) => { let s = ''; for (let m = 0; m < 1440; m += m >= 350 && m < 390 ? 1 : 10) { const p = at(date, `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`, lat, 0); if (!s.endsWith(p)) s += ' ' + p; } return s.trim(); };
+    const seat = sh => { T.S.shakta = sh; return T.DX_SIGN.sudasa[2]; };
+    return { spring: every('2001-03-21', 0), winter: every('2001-12-21', 65.5), shakta: seat(true), classical: seat(false) };
+  });
+  expect(got.spring).toBe('night dawn day dusk night'); expect(got.winter).toBe('night dawn dusk night'); expect(got.shakta).toContain('Kamala'); expect(got.classical).toContain('Lakshmi');
+});

@@ -3,7 +3,7 @@
 const DX = (() => {
   const G9 = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn', 'node_true', 'snode_true'], LORDS = ['mars', 'venus', 'mercury', 'moon', 'sun', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'saturn', 'jupiter'];
   const m12 = x => ((x % 12) + 12) % 12, sg = x => Math.floor((((x % 360) + 360) % 360) / 30), odd = s => s % 2 === 0, evenFooted = s => s % 6 >= 3, mode = s => s % 3, N12 = [...Array(12).keys()]; // mode: 0 movable, 1 fixed, 2 dual
-  // places by dignity: 5 own, 4 exalted, 3 friend, 2 neutral, 1 enemy, 0 debilitated
+  // places by dignity, one to a place, so Mercury in Virgo stands as own and not as exalted: 5 own, 4 exalted, 3 friend, 2 neutral, 1 enemy, 0 debilitated
   const DIG = { sun: [4, 1, 2, 2, 5, 2, 0, 3, 3, 1, 1, 3], moon: [2, 4, 3, 5, 3, 3, 2, 0, 2, 2, 2, 2], mars: [5, 2, 1, 0, 3, 1, 2, 5, 3, 4, 2, 3], mercury: [2, 3, 5, 1, 3, 5, 3, 2, 2, 2, 2, 0], jupiter: [3, 1, 1, 4, 3, 1, 1, 3, 5, 0, 2, 5], venus: [2, 5, 3, 1, 1, 0, 5, 2, 3, 3, 3, 4], saturn: [0, 3, 3, 1, 1, 3, 4, 1, 2, 5, 5, 2], node_true: [1, 4, 4, 1, 1, 3, 3, 0, 0, 3, 1, 3], snode_true: [1, 0, 0, 1, 1, 3, 3, 4, 4, 3, 1, 3] };
   // sign sight: movable signs see the fixed ones but the next, fixed ones the movable but the one before, dual signs one another
   const sees = s => N12.filter(t => t !== s && (mode(s) === 0 ? mode(t) === 1 && t !== m12(s + 1) : mode(s) === 1 ? mode(t) === 0 && t !== m12(s - 1) : mode(t) === 2));
@@ -51,7 +51,7 @@ const DX = (() => {
     sudasa: (P, x) => { // from the Shri lagna: its kendras, then the houses after them, each group from its strongest sign
       const sl = sg(x.shri), d = mode(sl) === 2 || odd(sl) ? 1 : -1, md = [0, 1, 2].flatMap(k => { const g = [0, 3, 6, 9].map(h => m12(sl + k + h)), i = g.indexOf(strongest(P, g)); return [0, 1, 2, 3].map(j => g[((i + d * j) % 4 + 4) % 4]); });
       const sub = s => { const seed = orSeventh(P, s); let e = odd(seed) ? 1 : -1; if (has(P, 'saturn', seed)) e = 1; else if (has(P, 'snode_true', seed)) e = -e; return run(seed, e); };
-      return { seed: md[0], md: once(md, s => years(P, s)), sub, gone: (x.shri % 30) / 30 };
+      return { seed: md[0], md: once(md, s => years(P, s)), sub, gone: years(P, md[0]) > 0 ? (x.shri % 30) / 30 : 0 }; // a first sign without years has nothing to take off
     },
     shoola: P => { const seed = orSeventh(P, at(P, 'asc')); return { seed, md: once(run(seed, 1), () => 9), sub: s => run(orSeventh(P, s), 1) }; },
     niryana: P => { const L = at(P, 'asc'), seed = strongerSign(P, m12(L + 1), m12(L + 7)); return { seed, md: twice(run(seed, odd(seed) ? 1 : -1), signYears), sub: s => narayanaSubs(P, s) }; },
@@ -81,6 +81,7 @@ const DX = (() => {
     varnada: (P, x) => { const seed = strongerSign(P, at(P, 'asc'), x.hora); return { seed, md: once(run(seed, odd(seed) ? 1 : -1), s => m12(s - x.varnada)), sub: s => run(s, odd(s) ? 1 : -1) }; },
     yogardha: P => { const seed = orSeventh(P, at(P, 'asc')); return { seed, md: once(run(seed, odd(seed) ? 1 : -1), s => (years(P, s) + signYears(s)) / 2), sub: s => narayanaSubs(P, s) }; }
   };
+  // the sign a lagna in an even sign is mirrored in, by Rath's list as PyJHora gives it: Capricorn goes to Saturn's other sign, where plain mirroring would give Leo
   const ADARSA = { 1: 6, 3: 10, 5: 2, 7: 0, 9: 10, 11: 8 };
   // ----- the conditional star dashas: lords in order with their years, the star the count starts from, and its direction -----
   const STAR = {
@@ -94,6 +95,12 @@ const DX = (() => {
     shashtihayani: { n: 60, L: [['jupiter', 10], ['sun', 10], ['mars', 10], ['moon', 6], ['mercury', 6], ['venus', 6], ['saturn', 6], ['node_true', 6]], blocks: [[0, 3], [3, 4], [7, 3], [10, 4], [14, 3], [17, 3], [20, 3], [23, 4]], share: [3, 4, 3, 4, 3, 4, 3, 4] },
     shattrimsha: { n: 36, L: [['moon', 1], ['sun', 2], ['jupiter', 3], ['mars', 4], ['mercury', 5], ['saturn', 6], ['venus', 7], ['node_true', 8]], from: 21 }
   };
+  // the three conditions that ask where a lord stands. They mean the seven grahas: a node is never taken for the lord of Scorpio or Aquarius here
+  const COND = {
+    chaturashiti: P => { const t = m12(at(P, 'asc') + 9), l = LORDS[t]; return { t, l, ok: at(P, l) === t }; },
+    ashtottari: P => { const L = at(P, 'asc'), l = LORDS[L], r = at(P, 'node_true'), h = m12(r - at(P, l)) + 1; return { l, h, inLagna: r === L, ok: [1, 4, 5, 7, 9, 10].includes(h) && r !== L }; },
+    dwisaptati: P => { const L = at(P, 'asc'), s = m12(L + 6), a = LORDS[L], b = LORDS[s]; return { a, b, ok: at(P, a) === s || at(P, b) === L }; }
+  };
   // the lord the Moon's star opens with, and how much of his period had passed at birth
   function starStart(k, moon) {
     const T = STAR[k], x = (((moon % 360) + 360) % 360) / (40 / 3), n = Math.floor(x), f = x - n, m27 = v => ((v % 27) + 27) % 27;
@@ -101,5 +108,5 @@ const DX = (() => {
     if (T.blocks) { const i = T.blocks.findIndex(([a, c]) => n >= a && n < a + c); return { i, gone: f / T.share[i] }; }
     return { i: (T.back ? m27(T.from - n) : m27(n - T.from)) % T.L.length, gone: f };
   }
-  return { G9, LORDS, DIG, N12, m12, sg, odd, mode, sees, at, adv, years, lordOf, strongerPlanet, strongerSign, orSeventh, narayanaOrder, narayanaSubs, brahma, SIGN, STAR, starStart };
+  return { G9, LORDS, DIG, N12, m12, sg, odd, mode, sees, at, adv, years, lordOf, strongerPlanet, strongerSign, orSeventh, narayanaOrder, narayanaSubs, brahma, SIGN, STAR, COND, starStart };
 })();

@@ -749,3 +749,9 @@ test('composite cards keep to the composite: untimed partners, houses, aspects, 
   expect(r.absent, 'a point the composite lacks falls back to the overview').toContain('Composite chart');
   expect(r.aspect).toContain('Midheaven (MC) Trine Sun'); expect(r.aspect).not.toContain('natal');
 });
+
+test('More dashas: opening one from the table leaves the keyboard on the list of dashas', async ({ page }) => {
+  await openInside(page); await page.locator('#impfile').setInputFiles(EXAMPLE); await expect(page.locator('.msgbar')).toContainText('Imported');
+  await page.evaluate(() => { T.S.tab = 'jyotish'; T.S.jsub = 'dashas'; T.V5.dxSel = 'now'; T.render(); });
+  await page.locator('[data-v5="dxSel:moola"]').click(); await expect(page.locator('#dxsel')).toHaveValue('moola'); await expect(page.locator('#dxsel')).toBeFocused();
+});

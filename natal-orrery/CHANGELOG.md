@@ -13,7 +13,7 @@ All versions are single offline HTML pages. Charts used in testing are made up.
   - Twelve planet dashas: Moola, Tara, Naisargika, Karaka, Atmakaraka Kendradi, Kaala, Buddhi Gati, Ashtakavarga, Tithi Ashtottari, Tithi Yogini, Yoga Vimshottari and Karana Chaturashiti-sama.
   - Eleven rare ones: Lagnamsaka, Padanadhamsa, Sandhya, Tara Lagna, Chakra, Rashiyanka (or Rashyamshaka), Chaturvidha Uttara with its four beginnings, Panchasvara, Rashmi, Saptarishi and Ayu. Ayu orders the Ayurdaya panel's years, leaves its last period open and is hidden in public mode.
   - Two for one year at a time, beside the Mudda dasha: Patyayini and Varsha Narayana.
-  - `check/dashas.js` holds the rules to sequences from PyJHora 5 for 40 random skies.
+  - `check/dashas.js` holds the rules to sequences from PyJHora 5 for 80 random skies, 40 for each rule file.
 
 ## 1.13.0
 
