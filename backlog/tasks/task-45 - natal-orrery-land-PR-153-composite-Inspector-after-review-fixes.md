@@ -1,9 +1,10 @@
 ---
 id: TASK-45
 title: 'natal-orrery: land PR #153 (composite Inspector) after review fixes'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-25T02:37:29Z'
+updated_date: '2026-12-25T15:03:46Z'
 labels: []
 dependencies: []
 priority: medium
@@ -20,4 +21,12 @@ Contributor PR (Lambdadeltawitch fork, maintainer cannot push): the Inspector de
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-24 ~22:20 EST: Lila chose wait-for-author (over integrate-on-branch and merge-as-is) via the ask channel; Deck confirms. Merge still needs her yes at the moment of landing.
+
+2026-12-25 10:02 EST: #153 merged to main as 37e49e0 (Lila's yes via Deck 09:52; rebase merge at approved head ee766aa1). Worktree and pr-153-local cleaned up. The batch's 1.14.0 bump/tag/live-page probe ride the batch-completion step in the role Next.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Landed: PR #153 -> main 37e49e0, 2026-12-25.
+<!-- SECTION:FINAL_SUMMARY:END -->
