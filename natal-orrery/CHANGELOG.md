@@ -2,6 +2,21 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## Unreleased
+
+- New tab, Western, with eleven panels. Simple mode shows the first four; Advanced shows them all.
+  - Transit dates: the exact dates of transits, secondary progressions and solar arcs to the birth chart for one month to ten years ahead, in one list, with retrograde passes counted, sign changes and stations, in the tropical or the sidereal zodiac.
+  - Dignities: the five hosts of every planet, of the angles and of Fortune, Lilly's points, and mutual and one-way reception, with a choice of bounds and triplicity lords.
+  - Condition: sect, hayz, the Sun's light, pace, help and harm by degree or from the tenth sign, and enclosure.
+  - Progressed Moon: the dates of her phases, signs and houses through life, and the sign changes and stations of the progressed Sun, Mercury, Venus and Mars.
+  - Tertiary & minor progressions, Through the bounds (distributions of the Ascendant or Midheaven), Decennials to three levels, Vertex & East Point, and Star risings (heliacal risings and settings around the birth, with the Behenian stars marked).
+  - Horary: the chart of a question with the old cautions, significators, perfection, prohibition, translation and collection of light. Choosing a moment: the best half hours of the next two weeks, with the reasons.
+- New Jyotish panel, Prashna: the chart of a question by the moment, by a number from 1 to 108, or by Krishnamurti's 1 to 249.
+- New layer, Davison: the chart for the moment and place midway between two births.
+- Two more house systems: Topocentric and Morinus.
+- The written reading of the Composite layer calls both ends of an aspect composite. It called the second one natal.
+- `check/western.js` holds the new rules to reference values from Swiss Ephemeris and to small worked cases.
+
 ## 1.14.0
 
 - The Inspector shows the composite's own signs, rising sign, Moon's star and closest aspect in the Composite layer. It was showing the active chart's birth date, signs, atmakaraka, dasha and apsides under the title "Composite".

@@ -1,5 +1,5 @@
 // ---------- the ayanamsa and the house system, one choice each for the whole page ----------
-const HOUSE_SYS = [['placidus', 'Placidus'], ['whole', 'Whole sign'], ['equal', 'Equal'], ['porphyry', 'Porphyry'], ['koch', 'Koch'], ['regiomontanus', 'Regiomontanus'], ['campanus', 'Campanus'], ['alcabitius', 'Alcabitius']];
+const HOUSE_SYS = [['placidus', 'Placidus'], ['whole', 'Whole sign'], ['equal', 'Equal'], ['porphyry', 'Porphyry'], ['koch', 'Koch'], ['regiomontanus', 'Regiomontanus'], ['campanus', 'Campanus'], ['alcabitius', 'Alcabitius'], ['topocentric', 'Topocentric'], ['morinus', 'Morinus']];
 S.ay = store.get('ay', 'lahiri'); if (!AYANAMSAS.some(a => a[0] === S.ay)) S.ay = 'lahiri';
 S.houses = store.get('houses', 'placidus'); if (!HOUSE_SYS.some(h => h[0] === S.houses)) S.houses = 'placidus';
 function ayWord() { return AYANAMSAS.find(a => a[0] === S.ay)[1]; }
@@ -14,7 +14,7 @@ function applyFrame() {
 function frameBox() {
   const chips = (attr, list, cur, label) => `<div class="subnav" role="group" aria-label="${label}"><span class="tiny muted rowlabel">${label}</span>${list.map(([v, n]) => `<button type="button" class="chip ${cur === v ? 'on' : ''}" data-frame="${attr}:${v}" aria-pressed="${cur === v}">${n}</button>`).join('')}</div>`;
   const ch = S.ay === 'lahiri' ? '' : v5Need(`Sidereal places on the whole page now use <b>${ayWord()}</b>. Dashas, nakshatras and divisional charts can differ from the Lahiri ones.`);
-  return box('Zodiac and houses', chips('ay', AYANAMSAS.map(a => [a[0], a[1]]), S.ay, 'Ayanamsa') + ch + chips('houses', HOUSE_SYS, S.houses, 'Tropical houses') + `<p class="small">The ayanamsa sets where the sidereal zodiac starts. The house system divides the tropical chart; the sidereal chart and every Jyotish panel stay whole sign.</p>` + GUESS_S('frame', 'Both choices hold for the whole page and are saved in this browser, not in the chart file. The composite chart and the primary directions keep Placidus. Beyond the polar circles, where a system has no answer, whole sign is used and the caption says so.'));
+  return box('Zodiac and houses', chips('ay', AYANAMSAS.map(a => [a[0], a[1]]), S.ay, 'Ayanamsa') + ch + chips('houses', HOUSE_SYS, S.houses, 'Tropical houses') + `<p class="small">The ayanamsa sets where the sidereal zodiac starts. The house system divides the tropical chart; the sidereal chart and every Jyotish panel stay whole sign.${S.houses === 'morinus' ? ' Morinus houses divide the equator, so their first cusp is not the Ascendant and their tenth is not the Midheaven.' : ''}</p>` + GUESS_S('frame', 'Both choices hold for the whole page and are saved in this browser, not in the chart file. The composite chart and the primary directions keep Placidus. Beyond the polar circles, where a system has no answer, whole sign is used and the caption says so.'));
 }
 document.addEventListener('click', ev => {
   const b = ev.target.closest && ev.target.closest('[data-frame]'); if (!b) return;

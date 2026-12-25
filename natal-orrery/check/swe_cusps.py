@@ -5,7 +5,7 @@ import sys
 
 import swisseph as swe
 
-SYSTEMS = {"placidus": b"P", "whole": b"W", "equal": b"A", "porphyry": b"O", "koch": b"K", "regiomontanus": b"R", "campanus": b"C", "alcabitius": b"B"}
+SYSTEMS = {"placidus": b"P", "whole": b"W", "equal": b"A", "porphyry": b"O", "koch": b"K", "regiomontanus": b"R", "campanus": b"C", "alcabitius": b"B", "topocentric": b"T", "morinus": b"M"}
 rows = []
 for t in ((1990, 5, 15, 14.5), (2024, 4, 8, 3.25), (1932, 11, 2, 20.0)):
     for lat, lng in ((40.0, 25.0), (-33.0, -70.0), (60.0, 100.0)):

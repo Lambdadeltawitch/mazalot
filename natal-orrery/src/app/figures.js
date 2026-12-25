@@ -1,5 +1,5 @@
 // ---------- aspect figures (ported from v6.11): detection, wheel pills, spotlight ----------
-const FIG_LAYERS = ['tropical', 'sidereal', 'composite'];
+const FIG_LAYERS = ['tropical', 'sidereal', 'composite', 'davison'];
 const FIG_IDS = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto', 'lilith_mean', 'node_true', 'chiron'];
 const FIG_ORB = { 0: 8, 60: 5, 90: 7, 120: 7, 150: 3, 180: 8 };
 const FIG_EL = ['Fire', 'Earth', 'Air', 'Water'], FIG_MOD = ['Cardinal', 'Fixed', 'Mutable'];

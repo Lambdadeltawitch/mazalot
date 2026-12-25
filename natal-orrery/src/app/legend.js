@@ -15,7 +15,7 @@ function legendHTML() {
     ['Outer ring', 'One cultural ring outside the zodiac: Chinese Xiu, Egyptian decans or the MUL.APIN paths. Click a slice for its card. Ring frame sets the decan ring in the tropical or sidereal zodiac.', 'Advanced'],
     ['Apsides', 'Planetary aphelia, the Sun\'s apogee (mandoccas) and the apsidal skeleton.', 'Advanced'],
     ['Alfonsine', 'Stars of the Alfonsine Tables and the twelve classical zodiac constellations around the wheel.', 'Advanced'],
-    ['Figure pills', 'Above the wheel, one pill per aspect figure (grand trine, kite, T-square, grand cross, yod, mystic rectangle, stellium). A pill spotlights its figure; a second press clears it.', 'tropical, sidereal and composite layers'],
+    ['Figure pills', 'Above the wheel, one pill per aspect figure (grand trine, kite, T-square, grand cross, yod, mystic rectangle, stellium). A pill spotlights its figure; a second press clears it.', 'tropical, sidereal, composite and Davison layers'],
     ['Chart style', 'Wheel, the North Indian Diamond, the South and East Indian charts, and the Zenith 3D and Orrery 3D views; SVG and PNG save the drawing.', 'the 3D views are Advanced'],
     ['Simple / Advanced', 'Simple keeps the core chart and adds the Start here guide; Advanced adds the divisional charts, the overlays, the 3D views and the Jyotish, Your layer, Pro math, Alfonsine and World tabs.', ''],
     ['Public mode', 'In the ⋯ menu at the top. Hides the birthplace, private notes and personal panels for sharing; exports made in it leave out the place and round the coordinates.', '']

@@ -32,7 +32,8 @@ const LAYERS = {
   return: { label: 'Solar return', group: 'Timing', desc: 'The chart for the Sun\'s return to its natal degree in the chosen year, at the chosen place. Inner ring: the return with its own houses; outer ring: natal.' },
   lunar: { label: 'Lunar return', group: 'Timing', desc: 'The chart for the Moon\'s return to her natal degree, for the lunar month running on the chosen date, at the chosen place. Inner ring: the return with its own houses; outer ring: natal.' },
   synastry: { label: 'Synastry', group: 'Relationship', desc: 'Bi-wheel comparison: active chart (inner ring) against the chosen partner chart (outer ring), with arcsecond cross-aspects, house overlays, and Vedic karaka / gana locks.' },
-  composite: { label: 'Composite', group: 'Relationship', desc: 'Midpoint composite chart: shortest-arc midpoints of every planet, node, Black Moon, and angle between the active chart and the partner chart.' }
+  composite: { label: 'Composite', group: 'Relationship', desc: 'Midpoint composite chart: shortest-arc midpoints of every planet, node, Black Moon, and angle between the active chart and the partner chart.' },
+  davison: { label: 'Davison', group: 'Relationship', desc: 'A real chart for two people: the sky over the place midway between the two birthplaces, at the moment midway between the two births.' }
 };
 // The partner a relationship layer shows: the saved pick when it is still another chart,
 // else the first other chart. Read-only, so the AI scrub withholds the same person.
@@ -61,6 +62,11 @@ function partnerBundle() {
   const val = { rec, date: dt, chart: ch, nat, cusps: ch.cusps.slice(), sidAsc: nat.asc.sid, tu: rec.time == null };
   PARTNER_CACHE = { key, val };
   return val;
+}
+// the moment and the place midway between two births, the shorter way round the globe
+function davisonOf(PB) {
+  const date = new Date((BIRTH.date.getTime() + PB.date.getTime()) / 2), lat = (BIRTH.lat + PB.rec.lat) / 2, lng = E.norm(BIRTH.lng + (E.norm(PB.rec.lng - BIRTH.lng + 180) - 180) / 2 + 180) - 180;
+  return { date, lat, lng, chart: jyMemo('davison', [+date, lat, lng, S.houses, S.ay].join('|'), () => E.chart(date, lat, lng)) };
 }
 function synastryCrossAspects(outerRing, innerRing, useSid) {
   const res = [];
@@ -119,7 +125,7 @@ function captionNoLagna(c) { return c.replace(/ · whole sign from \S+$/, ''); }
 // the whole-sign index of the layer's lagna, or null where it has none: the birth time is unknown, or a composite lacks a timed partner
 function lagnaSign(L) { return !tu() && L.asc != null ? Math.floor(E.norm(L.asc) / 30) : null; }
 // why the diamond cannot be drawn from this layer — [a short line for the diamond's own placeholder, the full sentence for the chart view's note and the aria-label]
-function noLagnaText(L) { return tu() ? ['No birth time, so no rising sign.', 'The diamond chart is drawn from the rising sign, which needs the birth time.'] : L.name === 'composite' ? ['One chart has no birth time, so no rising sign.', 'The diamond chart is drawn from the rising sign; this composite has none, because one of the two charts has no birth time.'] : ['No rising sign in this chart.', 'The diamond chart is drawn from the rising sign, which this chart does not have.']; }
+function noLagnaText(L) { return tu() ? ['No birth time, so no rising sign.', 'The diamond chart is drawn from the rising sign, which needs the birth time.'] : ['composite', 'davison'].includes(L.name) ? ['One chart has no birth time, so no rising sign.', 'The diamond chart is drawn from the rising sign; this ' + (L.name === 'composite' ? 'composite' : 'Davison chart') + ' has none, because one of the two charts has no birth time.'] : ['No rising sign in this chart.', 'The diamond chart is drawn from the rising sign, which this chart does not have.']; }
 function layer() {
   const L = S.layer, key = (CUR ? CUR.id : '') + '|' + L + '|' + S.rectSec + '|' + S.shakta + '|' + S.partnerId + '|' + S.synSid + '|' + S.all + '|' + S.lots + '|' + S.apsides + '|' + S.astWheel + '|' + dsKey() + '|' + S.redact + '|' + (S.date && S.date.getTime()) + '|' + S.place + '|' + S.srYear + '|' + (S.here ? S.here.lat : '');
   if (CACHE.key === key) return CACHE.val;
@@ -177,6 +183,22 @@ function layer() {
       out.caption = `Synastry (${S.synSid ? 'Sidereal ' + ayWord() : 'Tropical ' + houseWord()}) · ${CUR.name || 'Chart A'} (inner) & ${PB.rec.name || 'Chart B'} (outer)`;
     } else {
       out.caption = 'Synastry · add or import a second chart to compare';
+    }
+  } else if (L === 'davison') {
+    const PB = partnerBundle(), f = S.synSid ? 'sid' : 'trop';
+    if (PB) {
+      const both = !tu() && !PB.tu, D = davisonOf(PB), ch = D.chart;
+      out.inner = engineRing(ch, 'n:').filter(p => natalIds().includes(p.id) && !(!both && (['asc', 'mc'].includes(p.id) || LOTS_IDS.includes(p.id)))).map(p => ({ id: p.id, key: p.key, lon: f === 'sid' ? p.sid : p.lon, trop: p.lon, sid: p.sid, retro: p.retro, name: 'Davison ' + nm(p.id) }));
+      if (both) {
+        const lagS = Math.floor(ch.pts.Ascendant.sid / 30); out.asc = f === 'sid' ? ch.pts.Ascendant.sid : ch.pts.Ascendant.lon; out.cusps = f === 'sid' ? [...Array(12)].map((_, i) => ((lagS + i) % 12) * 30) : ch.cusps; out.whole = f === 'sid' || !!ch.wholeSign;
+        out.inner.forEach(p => { p.house = out.whole ? ((Math.floor(p.lon / 30) - Math.floor(out.asc / 30) + 12) % 12 + 1) : E.houseOf(p.lon, out.cusps); });
+      } else { out.asc = null; out.cusps = null; out.whole = false; }
+      out.aspects = internalAspects(out.inner).map(x => ({ a: x.aid, b: x.bid, type: x.type, glyph: x.glyph, orb: x.orb, orbStr: orbSec(x.orb) }));
+      out.partner = PB;
+      out.caption = `Davison (${S.synSid ? 'Sidereal ' + ayWord() : 'Tropical ' + houseWord()}) · ${CUR.name || 'Chart A'} + ${PB.rec.name || 'Chart B'}${both || tu() ? '' : ' · no lagna: one of the two charts has no birth time'}`;
+    } else {
+      out.inner = natalRing(f); out.asc = NAT.asc[f]; out.cusps = NAT_CUSPS;
+      out.caption = 'Davison · add or import a second chart to build it';
     }
   } else if (L === 'composite') {
     const PB = partnerBundle(), f = S.synSid ? 'sid' : 'trop';
