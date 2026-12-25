@@ -28,4 +28,5 @@ Two low findings rode PR #152's PASS verdict (round 2, head `bc01576`); they rid
 
 <!-- SECTION:NOTES:BEGIN -->
 Source: review of PR #152 round 2 (2026-12-24). Verdict PASS, PR merged as d6b948d; lows carried per the fold practice.
+2026-12-24 (landing of #153, the composite Inspector): checked — that PR touches neither 02-layers.js nor the diamond test (it lives in browser/inside.spec.mjs; #153 touches behaviour.spec.mjs only), so no fold. Still open for the next qualifying PR.
 <!-- SECTION:NOTES:END -->
