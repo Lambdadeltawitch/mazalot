@@ -725,3 +725,27 @@ test('the Inspector describes the composite itself, not the active chart', async
   expect(r.sun).toContain('Composite Sun'); expect(r.sun, 'names both people').toMatch(/rowan[\s\S]*aldous/i); expect(r.sun, 'no natal card under it').not.toContain('D60');
   expect(r.untimed).toContain('needs both birth times'); expect(r.untimed).toContain('AC none');
 });
+
+test('composite cards keep to the composite: untimed partners, houses, aspects, sidereal and near-opposite points', async ({ page }) => {
+  await openInside(page);
+  const a = { id: 'a', name: 'Rowan', date: '1990-04-12', time: '08:16', tz: 'Europe/Paris', place: 'Made-up town', lat: 48.85, lng: 2.35 };
+  const b = { id: 'b', name: 'Aldous', date: '1992-01-20', time: '19:03', tz: 'Europe/Paris', place: 'Made-up town', lat: 48.85, lng: 2.35 };
+  const c = { id: 'c', name: 'Sage', date: '1988-09-03', time: null, tz: 'Europe/Paris', place: 'Made-up town', lat: 48.85, lng: 2.35 };
+  const d = { id: 'd', name: 'Juniper', date: '1990-10-14', time: '08:16', tz: 'Europe/Paris', place: 'Made-up town', lat: 48.85, lng: 2.35 }; // the Sun nearly opposite Rowan's
+  const r = await page.evaluate(charts => {
+    T.CHARTS.splice(0, Infinity, ...charts); T.loadChart(T.CHARTS[0]);
+    const show = (partnerId, sel, synSid = false) => { Object.assign(T.S, { partnerId, synSid, layer: 'composite', tab: 'inspect', sel }); T.render(); return document.querySelector('.pane').innerText; };
+    const sun = { kind: 'point', id: 'sun', key: 'n:sun' }, house = { kind: 'house', n: 4 }, out = {};
+    out.timed = show('b', sun); out.untimed = show('c', sun); out.sidereal = show('b', sun, true); out.opposite = show('d', sun);
+    out.house = show('b', house); out.noHouse = show('c', house); out.absent = show('c', { kind: 'point', id: 'asc', key: 'n:asc' });
+    show('b', null); const L = T.layer(); L.aspects = [{ a: 'mc', b: 'sun', type: 'Trine', glyph: '△', orb: 1, orbStr: '1°00′00″' }]; T.S.sel = { kind: 'aspect', a: ['mc', 'sun', 'Trine'] }; T.render(); out.aspect = document.querySelector('.pane').innerText;
+    return out;
+  }, [a, b, c, d]);
+  for (const k of ['timed', 'untimed', 'sidereal', 'opposite']) { expect(r[k], k).toContain('Composite Sun'); expect(r[k], `${k}: no element text with the active chart's houses`).not.toContain('In this chart'); }
+  expect(r.timed).toMatch(/composite house/i); expect(r.untimed).not.toMatch(/house/i);
+  expect(r.timed).toMatch(/rowan, tropical/i); expect(r.sidereal).toMatch(/rowan, sidereal/i);
+  expect(r.opposite).toContain('nearly opposite'); expect(r.timed).not.toContain('nearly opposite');
+  expect(r.house).toContain('on the cusp'); expect(r.noHouse).toContain('This composite has no houses'); expect(r.noHouse).not.toContain('whole sign');
+  expect(r.absent, 'a point the composite lacks falls back to the overview').toContain('Composite chart');
+  expect(r.aspect).toContain('Midheaven (MC) Trine Sun'); expect(r.aspect).not.toContain('natal');
+});
