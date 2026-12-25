@@ -5,7 +5,7 @@ const FIND_TOPICS = {
   inspect: 'overview birth data born atmakaraka chart lord dasha now nitya tithi birth star point card house card yoni animal',
   positions: 'true node mean node rahu ketu nodes planets degrees signs houses nakshatra pada star deity star devi mahavidya graha deity retrograde gandanta antiscia declination out of bounds decans list galactic center anticenter planetary nodes lunar perigee priapus syzygy prenatal eclipse saros',
   aspects: 'aspects orbs conjunction opposition trine square sextile quincunx',
-  synastry: 'synastry partner relationship compatibility composite davison atmakaraka darakaraka ak dk angle locks yoni koota kuta matching ashtakoota guna milan porutham 36 points nadi bhakoot gana manglik marriage',
+  synastry: 'synastry partner relationship compatibility composite davison atmakaraka darakaraka ak dk angle locks yoni koota kuta matching ashtakoota guna milan porutham 36 points nadi bhakoot gana manglik marriage queer',
   threads: 'lilith black moon serpent nodes rahu ketu mind and time saturn moon sade sati stars mansions nakshatra lunar mansion linked behenian parans eclipses',
   alfonsine: 'alfonsine tables fixed stars constellations parans star hits',
   timing: 'dasha vimshottari profections muhurta tara bala chandrabala planetary hours solar arc scrubber transits',
