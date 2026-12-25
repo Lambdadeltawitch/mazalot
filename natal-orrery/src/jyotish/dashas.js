@@ -131,15 +131,17 @@ const dxLink = (k, lab) => `<button type="button" class="linkbtn" style="padding
 function dashasPane() {
   if (tu()) return jyNeedTime('More dashas');
   const sel = dxInfo(V5.dxSel) ? V5.dxSel : 'now';
-  const line = k => { const R = dxRun(k); if (!R.md) return ['—', '—', '—', '—']; const m = dxNow(R.md), a = m && dxNow(m.sub); return m ? [dxName(m), dxTo(m), a ? dxName(a) : '—', a ? fdate(a.end) : '—'] : ['<span class="muted">its rounds are over, or not begun</span>', '—', '—', '—']; };
+  // the running period and its sub-period, each with its last date under it, so three columns fit a phone
+  const cell = p => dxName(p) + (p.open ? '' : `<br><span class="tiny">to ${fdate(p.end)}</span>`);
+  const line = k => { const R = dxRun(k); if (!R.md) return ['—', '—']; const m = dxNow(R.md), a = m && dxNow(m.sub); return m ? [cell(m), a ? cell(a) : '—'] : ['<span class="muted">its rounds are over, or not begun</span>', '—']; };
   const GROUPS = [['Conditional star dashas', DX_STAR], ['Sign dashas', DX_SIGN], ['Planet dashas', DX_PLANET], ['Rare dashas', DX_RARE], ['One year at a time', DX_YEAR]];
   let h = `<div class="subnav"><label class="small">Dasha <select id="dxsel"><option value="now" ${sel === 'now' ? 'selected' : ''}>All, side by side</option>${GROUPS.map(([g, O]) => `<optgroup label="${g}">${Object.keys(O).map(k => `<option value="${k}" ${k === sel ? 'selected' : ''}>${esc(O[k][0])}</option>`).join('')}</optgroup>`).join('')}</select></label></div>`;
   if (sel === 'now') {
     const ok = Object.keys(DX_STAR).filter(k => DX_STAR[k][2]()[0]);
     h += `<p class="lead">Parashara gives nine star dashas that open only when a chart meets their condition. ${ok.length ? `This chart opens <strong>${andList(ok.map(k => DX_STAR[k][0]))}</strong>.` : 'This chart opens none of them.'} The sign dashas below them run for every chart, each for its own matter, and so do the planet dashas and the rare ones after them. Press a name to see it in full.</p>`;
-    h += `<h4>The nine conditional dashas</h4>` + table(['Dasha', 'Condition', 'In this chart', 'Now', 'Until', 'Sub-period', 'Until'], Object.entries(DX_STAR).map(([k, d]) => { const [y, why] = d[2](); return tr([dxLink(k, d[0]) + `<br><span class="tiny">${DX.STAR[k].n} years</span>`, `<span class="tiny">${esc(d[1])}</span>`, `${y ? tag('open', 'm') : tag('closed', '')}<br><span class="tiny">${esc(why)}</span>`].concat(y ? line(k) : ['—', '—', '—', '—'])); }));
-    const list = (title, what, O) => `<h4>${title}</h4>` + table(['Dasha', what, 'Now', 'Until', 'Sub-period', 'Until'], Object.entries(O).map(([k, d]) => tr([dxLink(k, d[0]), `<span class="tiny">${esc(d[1])}</span>`].concat(line(k)))));
-    h += list('The sign dashas', 'Read for', DX_SIGN) + list('The planet dashas', 'Follows', DX_PLANET) + list('The rare dashas', 'Follows', DX_RARE) + list(`One year at a time: ${varshaData().Y}`, 'Follows', DX_YEAR);
+    h += `<h4>The nine conditional dashas</h4>` + table(['Dasha', 'Now', 'Within it'], Object.entries(DX_STAR).map(([k, d]) => { const [y, why] = d[2](); const what = `${dxLink(k, d[0])} ${y ? tag('open', 'm') : tag('closed', '')}<br><span class="tiny">${DX.STAR[k].n} years. ${esc(d[1])} <span class="muted">${esc(why)}</span></span>`; return y ? tr([what].concat(line(k))) : `<tr><td colspan="3">${what}</td></tr>`; }));
+    const list = (title, O) => `<h4>${title}</h4>` + table(['Dasha', 'Now', 'Within it'], Object.entries(O).map(([k, d]) => tr([`${dxLink(k, d[0])}<br><span class="tiny">${esc(d[1])}</span>`].concat(line(k)))));
+    h += list('The sign dashas', DX_SIGN) + list('The planet dashas', DX_PLANET) + list('The rare dashas', DX_RARE) + list(`One year at a time: ${varshaData().Y}`, DX_YEAR);
   } else {
     const star = DX_STAR[sel], R = dxRun(sel), m = R.md && dxNow(R.md), a = m && dxNow(m.sub);
     h += `<h4>${esc(dxInfo(sel)[0])}</h4>`;
