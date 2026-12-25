@@ -108,6 +108,9 @@ jobs:
     - name: Dasha rules (47 systems against an independent library, 2 by shape)
       run: node natal-orrery/check/dashas.js
 
+    - name: Western rules (against Swiss Ephemeris, and worked cases)
+      run: node natal-orrery/check/western.js
+
     - name: The accuracy check fails when it should
       run: node natal-orrery/check/cmp-gate.js
 

@@ -535,3 +535,56 @@ test('More dashas: the minute before sunrise is dawn, a short winter day still e
   });
   expect(got.spring).toBe('night dawn day dusk night'); expect(got.winter).toBe('night dawn dusk night'); expect(got.shakta).toContain('Kamala'); expect(got.classical).toContain('Lakshmi');
 });
+
+test('Western and Prashna: every panel and choice draws, with and without a birth time, near the pole and before the birth', async ({ page }) => {
+  test.setTimeout(120000);
+  await openInside(page);
+  const bad = []; let seen = 0;
+  for (const [who, rec] of [['timed', ANN], ['untimed', { ...ANN, time: null }], ['polar', { ...ANN, lat: 74 }], ['polar south', { ...ANN, lat: -78 }], ['equator', { ...ANN, lat: 0 }]]) {
+    await load(page, [rec, ZEB]);
+    const got = await page.evaluate(() => {
+      const V0 = { ...T.V5 }, out = [], L = T.layer(), now = T.S.date, look = (k, html) => { const x = html.replace(/<[^>]+>/g, ' '); out.push([k, (x.match(/NaN|undefined|Invalid|Something went wrong|null|Infinity/) || [''])[0], x.length]); };
+      T.S.advanced = true; const opts = { wxdates: { wxSid: [true, false], wxWho: ['slow', 'all'], wxHow: ['arc', 'all'], wxSpan: ['1', '12'] }, wxdign: { wxBounds: ['egyptian', 'ptolemaic'], wxTri: ['dorothean', 'lilly'], wxSid: [true, false] }, wxprog: { wxProg: ['secondary', 'tertiary', 'minor'] }, wxbound: { wxSig: ['asc', 'mc'], wxKey: ['naibod', 'ptolemy'], wxWin: ['all', 'near'] }, wxdec: { wxDecFrom: ['sect', 'sun', 'moon', 'asc'], wxDecCal: ['360', '365'] }, wxhor: { wxQ: [1, 4, 7, 10], wxHorSys: ['regiomontanus', 'placidus', 'whole'] }, wxelect: { wxQ: [7] } };
+      const each = (o, f) => { const ks = Object.keys(o || {}); const go = i => { if (i === ks.length) return f(ks.map(k => T.V5[k]).join('/')); for (const v of o[ks[i]]) { T.V5[ks[i]] = v; go(i + 1); } }; go(0); };
+      for (const [k] of T.WX_SUBS) { T.V5.wxSub = k; each(opts[k], t => look(k + ' ' + t, T.westernPane(L))); }
+      each({ prMode: ['time', 'n108', 'n249'], prNo: [1, 108, 249], wxQ: [1, 4, 7] }, t => look('prashna ' + t, T.JY_EXTRA.prashna()));
+      Object.assign(T.V5, V0); T.S.date = new Date(Date.UTC(1950, 1, 1)); for (const [k] of T.WX_SUBS) { T.V5.wxSub = k; look(k + ' before birth', T.westernPane(L)); }
+      Object.assign(T.V5, V0); T.S.date = now; return out;
+    });
+    seen += got.length; got.filter(x => x[1] || x[2] < 200).forEach(x => bad.push(who + ': ' + x.join(' ')));
+  }
+  expect(bad).toEqual([]); expect(seen).toBeGreaterThan(300);
+});
+
+test('Western: without a birth time no panel reads a house, an angle or the horizon of the birth', async ({ page }) => {
+  await openInside(page); await load(page, [{ ...ANN, time: null }]);
+  const got = await page.evaluate(() => { T.S.advanced = true; return Object.fromEntries(['wxdates', 'wxdign', 'wxcond', 'wxmoon', 'wxprog', 'wxbound', 'wxdec', 'wxpoint'].map(k => { T.V5.wxSub = k; return [k, T.westernPane(T.layer()).replace(/<p class="lead">.*?<\/p>/s, '').split('Method:')[0].replace(/<[^>]+>/g, ' ')]; })); });
+  for (const k of ['wxdates', 'wxprog']) expect(got[k], k).not.toMatch(/Ascendant|Midheaven|natal house/); expect(got.wxcond).not.toMatch(/at home|out of its sect|hayz|succedent/); expect(got.wxmoon).not.toMatch(/\d(st|nd|rd|th) house/);
+  for (const k of ['wxbound', 'wxdec', 'wxpoint']) expect(got[k], k).toContain('needs the birth time');
+});
+
+test('Transit dates: every date listed puts the mover on its angle, and passes are counted in order', async ({ page }) => {
+  await openInside(page); await load(page, [ANN]);
+  const got = await page.evaluate(() => {
+    Object.assign(T.V5, { wxSpan: '36', wxWho: 'all', wxHow: 'transit', wxAsp: 'major', wxSid: false }); T.S.date = new Date(Date.UTC(2026, 0, 1)); const R = T.wxDates(), N = { sun: 'Sun', mercury: 'Mercury', venus: 'Venus', mars: 'Mars', jupiter: 'Jupiter', saturn: 'Saturn', uranus: 'Uranus', neptune: 'Neptune', pluto: 'Pluto' }, A = { conjunction: 0, sextile: 60, square: 90, trine: 120, opposition: 180 }; let worst = 0, n = 0; const wrong = [];
+    R.out.filter(x => x.kind === 'transit').forEach(x => { n++; worst = Math.max(worst, Math.abs(T.E.sep(T.E.bodyEcl(N[x.mv], new Date(x.t)).lon, T.NAT[x.id].trop) - A[x.n])); });
+    const by = {}; R.out.filter(x => x.pass).forEach(x => { const [i, m] = x.pass.split(' of ').map(Number); if (i > m) wrong.push(x.pass); (by[x.mv + x.id + x.g + x.n + m] ??= []).push(i); });
+    return { n, worst, wrong, sorted: R.out.every((x, i) => !i || x.t >= R.out[i - 1].t), inside: R.out.every(x => x.t >= R.t0 && x.t <= R.t1), odd: R.out.filter(x => x.pass && ['jupiter', 'saturn', 'mars'].includes(x.mv)).every(x => +x.pass.split(' of ')[1] % 2 === 1) };
+  });
+  expect(got.n).toBeGreaterThan(300); expect(got.worst).toBeLessThan(0.001); expect(got.wrong).toEqual([]); expect([got.sorted, got.inside, got.odd]).toEqual([true, true, true]);
+});
+
+test('Davison: midway in time and place, the short way over the date line, the same from both sides, and nothing of either birth in its caption', async ({ page }) => {
+  await openInside(page); const FIJI = { ...ANN, lat: -18, lng: 178 }, SAMOA = { ...ZEB, lat: -14, lng: -172 };
+  const read = people => load(page, people).then(() => page.evaluate(() => { T.S.layer = 'davison'; const PB = T.partnerBundle(), D = T.davisonOf(PB), L = T.layer(); return { t: +D.date, mid: (+T.BIRTH.date + +PB.date) / 2, lat: D.lat, lng: D.lng, sun: L.inner.find(p => p.id === 'sun').lon, asc: L.asc, cusps: L.cusps, cap: L.caption }; }));
+  const a = await read([FIJI, SAMOA]), b = await read([SAMOA, FIJI]);
+  expect(a.t).toBe(a.mid); expect(a.lat).toBeCloseTo(-16, 6); expect(Math.abs(a.lng)).toBeCloseTo(177, 6); expect(a.lng).toBeLessThan(0); expect(b.lng).toBeCloseTo(a.lng, 6); expect(b.sun).toBeCloseTo(a.sun, 6); expect(b.asc).toBeCloseTo(a.asc, 4); expect(a.cusps).toHaveLength(12);
+  expect(a.cap).not.toMatch(/19\d\d|Testville|Mockton/);
+  const u = await read([FIJI, { ...SAMOA, time: null }]); expect([u.asc, u.cusps]).toEqual([null, null]); expect(u.cap).toContain('no lagna');
+});
+
+test('Choosing a moment: the picks lie in the two weeks, three hours apart, best first, and their reasons add up', async ({ page }) => {
+  await openInside(page); await load(page, [ANN]);
+  const got = await page.evaluate(() => { const t0 = Date.UTC(2026, 2, 1), R = T.wxElect(7, t0, { lat: 40, lng: 10 }), p = R.pick; return { n: p.length, span: p.every(x => x.t >= t0 && x.t < t0 + 14 * 864e5), apart: p.every((x, i) => p.every((y, j) => i === j || Math.abs(x.t - y.t) >= 3 * 36e5)), order: p.every((x, i) => !i || x.s <= p[i - 1].s), sums: p.every(x => x.why.reduce((a, w) => a + w[0], 0) === x.s), better: p[0].s > R.now.s, asc: p.map(x => T.E.sep(x.asc, T.E.chart(new Date(x.t), 40, 10, { fast: true }).pts.Ascendant.lon)).every(d => d < 1e-6) }; });
+  expect(got).toEqual({ n: 8, span: true, apart: true, order: true, sums: true, better: true, asc: true });
+});

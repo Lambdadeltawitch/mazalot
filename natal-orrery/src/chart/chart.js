@@ -208,14 +208,22 @@
     if (sys === 'whole' || sys === 'equal') { const s = sys === 'whole' ? Math.floor(asc / 30) * 30 : asc; return [...Array(12)].map((_, i) => norm(s + i * 30)); }
     const at = (oa, pole) => risingPoint(oa, pole / d2r, e / d2r); // the ecliptic point rising at this oblique ascension under this pole (e and pole here are radians)
     const ra = x => norm(Math.atan2(Math.sin(x * d2r), Math.cos(x * d2r) * Math.cos(e)) * r2d); // right ascension to longitude
+    if (sys === 'morinus') return [...Array(12)].map((_, i) => { const R = (ramc + 90 + 30 * i) * d2r; return norm(Math.atan2(Math.sin(R) * Math.cos(e), Math.cos(R)) * r2d); }); // the equator in twelve from the meridian, carried over by circles through the ecliptic's poles
     let q; // [11, 12, 2, 3]
     if (sys === 'porphyry') { const a = norm(asc - mc) / 3, b = norm(mc + 180 - asc) / 3; q = [mc + a, mc + 2 * a, asc + b, asc + 2 * b]; }
     else if (sys === 'regiomontanus') { const a = Math.atan(Math.tan(ph) / 2), b = Math.atan(Math.tan(ph) * Math.sqrt(3) / 2); q = [at(ramc + 30, a), at(ramc + 60, b), at(ramc + 120, b), at(ramc + 150, a)]; }
+    else if (sys === 'topocentric') { const a = Math.atan(Math.tan(ph) / 3), b = Math.atan(Math.tan(ph) * 2 / 3); q = [at(ramc + 30, a), at(ramc + 60, b), at(ramc + 120, b), at(ramc + 150, a)]; } // Polich and Page
     else if (sys === 'campanus') { const a = Math.asin(Math.sin(ph) / 2), b = Math.asin(Math.sqrt(3) / 2 * Math.sin(ph)), xa = Math.atan(Math.sqrt(3) / Math.cos(ph)) * r2d, xb = Math.atan(1 / Math.sqrt(3) / Math.cos(ph)) * r2d; q = [at(ramc + 90 - xa, a), at(ramc + 90 - xb, b), at(ramc + 90 + xb, b), at(ramc + 90 + xa, a)]; }
     else if (sys === 'koch') { const s = Math.sin(mc * d2r) * Math.sin(e) / Math.cos(ph), c = Math.atan(Math.tan(ph) / Math.sqrt(1 - s * s)), ad = Math.asin(Math.sin(c) * s) * r2d / 3; q = [at(ramc + 30 - 2 * ad, ph), at(ramc + 60 - ad, ph), at(ramc + 120 + ad, ph), at(ramc + 150 + 2 * ad, ph)]; }
     else { const dec = Math.asin(Math.sin(asc * d2r) * Math.sin(e)), sda = Math.acos(-Math.tan(ph) * Math.tan(dec)) * r2d, d = sda / 3, n = (180 - sda) / 3; q = [ra(ramc + d), ra(ramc + 2 * d), ra(ramc + 180 - 2 * n), ra(ramc + 180 - n)]; } // Alcabitius
     const [c11, c12, c2, c3] = q.map(norm);
     return [asc, c2, c3, norm(mc + 180), norm(c11 + 180), norm(c12 + 180), norm(asc + 180), norm(c2 + 180), norm(c3 + 180), mc, c11, c12];
+  }
+  // The Vertex, where the prime vertical meets the ecliptic in the west, and the East Point, the degree rising at the equator at that moment.
+  function vertexEast(date, lat, lng) {
+    const { ramc, e, mc } = angles(time(date), lat, lng), eps = e * r2d; let vx = risingPoint(ramc - 90, lat >= 0 ? 90 - lat : -90 - lat, eps);
+    if (Math.abs(lat) <= eps && norm(vx - mc) < 180) vx = norm(vx + 180); // in the tropics it can fall in the east, and is taken back to the west
+    return { vertex: vx, east: risingPoint(ramc + 90, 0, eps) };
   }
   // Inside the polar circles a system can give no cusp at all, or cusps that do not follow one another round the zodiac.
   const cuspsInOrder = c => c.every(isFinite) && Math.abs(c.reduce((sum, x, i) => sum + norm(c[(i + 1) % 12] - x), 0) - 360) < 1e-6;
@@ -580,6 +588,6 @@
     }
     return { date, days: (birth - t) / DAY, waxing, above, moonOff: sep(moon(date), target), degOff: sep(ang(date), m0), rise };
   }
-  const API = { A, conception, SIGNS, NAK, NAK_LORD, PLANETS, YOGINIS, chart, vimshottari, yoginiDasha, firdaria, profection, midpoint, compositePlacidus, eclToHor, bodyEcl, helioEcl, orbitRingHelio, solveParans, vargaLagnaWindow, progElong, progressed, solarArc, solarReturn, moonPhase, planetaryHours, lilithCrossings, varga, gandanta, aspect, sep, nak, sign, degIn, norm, fmt, lahiri, lahiri0, setAyanamsa, setHouses, houseCusps, meanLilith, interpLilith, trueLilith, mandoccas, lots, meanNode, galactic, planetNodes, meanPerigee, interpPerigee, prenatalSyzygy, prenatalEclipses, raDecToEcl, trueNode, nodeLon, setNode, houseOf, time, YEAR, ASPECTS, risingPoint, obliq: d => obliq(time(d)) };
+  const API = { A, vertexEast, conception, SIGNS, NAK, NAK_LORD, PLANETS, YOGINIS, chart, vimshottari, yoginiDasha, firdaria, profection, midpoint, compositePlacidus, eclToHor, bodyEcl, helioEcl, orbitRingHelio, solveParans, vargaLagnaWindow, progElong, progressed, solarArc, solarReturn, moonPhase, planetaryHours, lilithCrossings, varga, gandanta, aspect, sep, nak, sign, degIn, norm, fmt, lahiri, lahiri0, setAyanamsa, setHouses, houseCusps, meanLilith, interpLilith, trueLilith, mandoccas, lots, meanNode, galactic, planetNodes, meanPerigee, interpPerigee, prenatalSyzygy, prenatalEclipses, raDecToEcl, trueNode, nodeLon, setNode, houseOf, time, YEAR, ASPECTS, risingPoint, obliq: d => obliq(time(d)) };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.Chart = API;
 })(typeof window !== 'undefined' ? window : globalThis);

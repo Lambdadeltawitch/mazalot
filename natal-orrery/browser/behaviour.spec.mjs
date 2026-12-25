@@ -755,3 +755,11 @@ test('More dashas: opening one from the table leaves the keyboard on the list of
   await page.evaluate(() => { T.S.tab = 'jyotish'; T.S.jsub = 'dashas'; T.V5.dxSel = 'now'; T.render(); });
   await page.locator('[data-v5="dxSel:moola"]').click(); await expect(page.locator('#dxsel')).toHaveValue('moola'); await expect(page.locator('#dxsel')).toBeFocused();
 });
+
+test('Western: Simple mode opens four panels, Advanced all of them, and Find and a pin lead to one', async ({ page }) => {
+  await openChart(page, { advanced: false }); await page.locator('.tabs [data-tab=western]').click(); const subs = page.locator('.pane [data-v5^="wxSub:"]'); await expect(subs).toHaveCount(4);
+  await page.locator('#menubtn').click(); await page.locator('[data-adv="1"]:visible').first().click(); await page.keyboard.press('Escape'); await page.locator('.tabs [data-tab=western]').click(); await expect(subs).toHaveCount(11);
+  await page.locator('[data-v5="wxSub:wxhor"]').click(); await page.locator('#wxtopic').selectOption('10'); await expect(page.locator('#wxtopic')).toBeFocused(); await expect(page.locator('.pane')).toContainText('10th house,');
+  await page.locator('[data-pinset]').click(); await page.locator('.tabs [data-tab=aspects]').click(); await page.locator('[data-pin="western:wxhor"]').click(); await expect(page.locator('#wxtopic')).toHaveValue('10');
+  await page.locator('#findq').fill('mutual reception'); await page.locator('#findres [role=option]').first().click(); await expect(page.locator('.pane h3').first()).toHaveText('Dignities');
+});
