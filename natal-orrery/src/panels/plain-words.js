@@ -20,6 +20,7 @@ const PLAIN = {
   tithipravesha: 'A birthday chart by the Moon, from the day she stands as far from the Sun as she did at birth.',
   adhana: 'Works back from birth to an estimated moment of conception.',
   kalachakra: 'A way of dividing life into periods ruled by signs, from the birth star.',
+  dashas: 'The other ways of dividing a life into chapters, some of which open only for certain charts.',
   ayanamsa: 'Compares where different schools start the zodiac, and what would change in this chart.',
   cooc: 'Shows how often two planets meet in the same sign across the divisional charts.',
   points: 'Finds the shadow points of the day of birth, and ranks the planets by how far along their signs they are.',

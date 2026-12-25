@@ -7,6 +7,13 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 - The Inspector shows the composite's own signs, rising sign, Moon's star and closest aspect in the Composite layer. It was showing the active chart's birth date, signs, atmakaraka, dasha and apsides under the title "Composite".
 - A point pressed in the Composite layer shows its midpoint, its composite house, where it stands in each person's chart and its composite aspects, in place of the active chart's own cards, and says so when the two places are so nearly opposite that the midpoint could turn over.
 - In a layer with Placidus houses a house card no longer calls the sign on the cusp "whole sign". A composite without a rising sign says it has no houses.
+- New Jyotish panel, More dashas: 49 further period systems, with a table of what every one of them is running on the chosen date, and each in full with its sub-periods.
+  - The nine conditional star dashas of Parashara (Ashtottari, Shodashottari, Dwadashottari, Panchottari, Shatabdika, Chaturashiti-sama, Dwisaptati-sama, Shashtihayani, Shat-trimsha-sama). Each condition is tested and says why the chart meets it or does not.
+  - Fifteen sign dashas: Narayana, Drig, Sudasa, Shoola, Niryana Shoola, Sthira, Brahma, Trikona, Navamsha, Lagna Kendradi, Karaka Kendradi, Mandooka, Paryaya, Varnada and Yogardha.
+  - Twelve planet dashas: Moola, Tara, Naisargika, Karaka, Atmakaraka Kendradi, Kaala, Buddhi Gati, Ashtakavarga, Tithi Ashtottari, Tithi Yogini, Yoga Vimshottari and Karana Chaturashiti-sama.
+  - Eleven rare ones: Lagnamsaka, Padanadhamsa, Sandhya, Tara Lagna, Chakra, Rashiyanka (or Rashyamshaka), Chaturvidha Uttara with its four beginnings, Panchasvara, Rashmi, Saptarishi and Ayu. Ayu orders the Ayurdaya panel's years, leaves its last period open and is hidden in public mode.
+  - Two for one year at a time, beside the Mudda dasha: Patyayini and Varsha Narayana.
+  - `check/dashas.js` holds the rules to sequences from PyJHora 5 for 40 random skies.
 
 ## 1.13.0
 
