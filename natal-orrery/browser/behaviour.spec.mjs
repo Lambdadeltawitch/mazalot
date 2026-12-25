@@ -705,3 +705,23 @@ test('a composite with an untimed partner draws no lagna and says so in the capt
   await expect(page.locator('.wheelwrap svg')).toContainText('LAGNA');
   await expect(page.locator('.caption')).toContainText('North Indian diamond · whole sign from');
 });
+
+test('the Inspector describes the composite itself, not the active chart', async ({ page }) => {
+  await openInside(page);
+  const a = { id: 'a', name: 'Rowan', date: '1990-04-12', time: '08:16', tz: 'Europe/Paris', place: 'Made-up town', lat: 48.85, lng: 2.35 };
+  const b = { id: 'b', name: 'Aldous', date: '1992-01-20', time: '19:03', tz: 'Europe/Paris', place: 'Made-up town', lat: 48.85, lng: 2.35 };
+  const c = { id: 'c', name: 'Sage', date: '1988-09-03', time: null, tz: 'Europe/Paris', place: 'Made-up town', lat: 48.85, lng: 2.35 };
+  const r = await page.evaluate(([p, q, u]) => {
+    T.CHARTS.splice(0, Infinity, p, q, u); T.loadChart(T.CHARTS[0]);
+    Object.assign(T.S, { partnerId: 'b', layer: 'composite', tab: 'inspect', apsides: true, sel: null }); T.render();
+    const read = () => document.querySelector('.pane').innerText, L = T.layer(), sign = id => T.E.SIGNS[Math.floor(L.inner.find(x => x.id === id).trop / 30)];
+    const out = { over: read(), signs: `☉ ${sign('sun')} · ☽ ${sign('moon')} · AC ${sign('asc')}` };
+    T.S.sel = { kind: 'point', id: 'sun', key: 'n:sun' }; T.render(); out.sun = read();
+    T.S.sel = null; T.S.partnerId = 'c'; T.render(); out.untimed = read();
+    return out;
+  }, [a, b, c]);
+  expect(r.over).toContain('Rowan + Aldous'); expect(r.over).toContain(r.signs);
+  for (const t of ['1990-04-12', '08:16', 'Mandocca']) expect(r.over, `no ${t} from the active chart`).not.toContain(t);
+  expect(r.sun).toContain('Composite Sun'); expect(r.sun, 'names both people').toMatch(/rowan[\s\S]*aldous/i); expect(r.sun, 'no natal card under it').not.toContain('D60');
+  expect(r.untimed).toContain('needs both birth times'); expect(r.untimed).toContain('AC none');
+});

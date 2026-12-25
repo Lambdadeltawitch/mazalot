@@ -2,6 +2,12 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## Unreleased
+
+- The Inspector shows the composite's own signs, rising sign, Moon's star and closest aspect in the Composite layer. It was showing the active chart's birth date, signs, atmakaraka, dasha and apsides under the title "Composite".
+- A point pressed in the Composite layer shows its midpoint, its composite house, where it stands in each person's chart and its composite aspects, in place of the active chart's own card, and says so when the two places are so nearly opposite that the midpoint could turn over.
+- In a layer with Placidus houses a house card no longer calls the sign on the cusp "whole sign".
+
 ## 1.13.0
 
 - The first screen says what the page is: "This page draws a birth chart — the sky of one moment: put in the details, or see a made-up example first." — with a button that loads the made-up example chart the page ships for trying things.

@@ -3895,7 +3895,30 @@ function inspectSel(sel, L) {
   if (['nak', 'knot', 'mans', 'star', 'alf', 'const', 'decan', 'prof', 'cr'].includes(sel.kind)) return ringCard(sel, L);
   return elementCard(sel, L) + pointCard(sel, L);
 }
+// A composite has points of its own and no birth moment, so its cards read the layer's midpoints (L.inner) and never the active chart's birth data.
+const isComposite = L => L.name === 'composite' && !!L.partner;
+const compositeNames = L => [CUR.name || 'Chart A', L.partner.rec.name || 'Chart B'];
+function compositeOverview(L) {
+  const at = id => L.inner.find(p => p.id === id), sg = (id, f) => { const p = at(id); return p ? SIGNS[Math.floor(p[f] / 30)] : 'none'; };
+  const [a, b] = compositeNames(L), asc = at('asc'), moon = at('moon'), near = (L.aspects || []).slice().sort((x, y) => x.orb - y.orb)[0];
+  const cell = (h, v) => `<div><b>${h}</b><span>${v}</span></div>`, signs = f => `☉ ${sg('sun', f)} · ☽ ${sg('moon', f)} · AC ${sg('asc', f)}`;
+  return box('Composite chart', `<div class="kv">${cell('Made from', `${esc(a)} + ${esc(b)}`)}${cell('Tropical', signs('trop'))}${cell('Sidereal', signs('sid'))}`
+    + cell('Chart lord', asc ? `${cap(RULER[Math.floor(asc.trop / 30)])} (tropical) · ${cap(RULER[Math.floor(asc.sid / 30)])} (Vedic)` : 'needs both birth times')
+    + cell('Moon’s star', `${esc(E.nak(moon.sid).name)} · ${lensHead('nak')} ${esc(lensDeity('nak', E.nak(moon.sid).name))}`)
+    + (near ? cell('Closest aspect', `${esc(nm(near.a))} ${near.type} ${esc(nm(near.b))}, orb ${near.orbStr}`) : '')
+    + cell('This layer', `${esc(LAYERS[L.name].group)} · ${esc(layerLabel(L))}`)
+    + `</div><p class="small">A composite is made of midpoints and has no birth moment, so it has no birth date, birth tithi or dasha. For those, open either person’s own chart.</p><p class="muted small">${esc(layerDesc(L.name))} Select a point, a house number or an aspect line on the wheel.</p>`);
+}
+function compositeCard(p, L) {
+  const [a, b] = compositeNames(L), id = p.id, na = NAT[id], nb = L.partner.nat[id];
+  const cell = (h, v) => `<div><b>${h}</b><span>${v}</span></div>`;
+  const asp = (L.aspects || []).filter(x => x.a === id || x.b === id).sort((x, y) => x.orb - y.orb).map(x => tr([`${x.glyph} ${x.type}`, esc(nm(x.a === id ? x.b : x.a)), x.orbStr]));
+  const wide = E.sep(na.trop, nb.trop) > 175 ? `<p class="small">The two places are nearly opposite, so the midpoint could as well stand on the other side of the wheel: a small change in either birth time can turn it over.</p>` : '';
+  return box(`<span class="g">${GLYPH[id] || ''}</span> ${esc(p.name)}`, `<div class="kv">${cell('Tropical', pos(p.trop))}${cell('Sidereal', sidLabel(p.sid))}${p.house ? cell('Composite house', p.house) : ''}${cell(esc(a), pos(na.trop))}${cell(esc(b), pos(nb.trop))}</div>${wide}`
+    + (asp.length ? '<h4>In the composite</h4>' + table(['Aspect', 'Point', 'Orb'], asp) : '<p class="muted small">No aspect within orb in the composite.</p>'));
+}
 function overview(L) {
+  if (isComposite(L)) return compositeOverview(L);
   const { md, ad } = currentDasha(new Date()), ph = E.moonPhase(new Date());
   const sg = (id, f) => SIGNS[Math.floor(NAT[id][f] / 30)];
   const ak = atmaOf();
@@ -3939,6 +3962,7 @@ function allSystems(id) {
 }
 function pointCard(sel, L) {
   const id = sel.id, n = NAT[id];
+  if (isComposite(L)) { const p = L.inner.find(x => x.id === id); return p ? compositeCard(p, L) : overview(L); }
   if (AST_KEYS.includes(id)) return astCard(id);
   if ([...GAL_IDS, SGC_ID].includes(id) && NAT[id] && (!sel.key || sel.key.startsWith('n:'))) return galCard(id);
   let ring = '';
@@ -3979,7 +4003,7 @@ function houseCard(n, L) {
   const inH = (L.inner || []).filter(p => L.whole || !L.cusps ? Math.floor(E.norm(p.lon) / 30) === sgI : E.houseOf(p.lon, L.cusps) === n).map(p => nm(p.id));
   const holds = `<p class="small">${inH.length ? 'Points here: ' + inH.map(esc).join(', ') + '.' : 'No points here.'}</p>`;
   if (L.whole || !['tropical', 'transits', 'progressed', 'solararc', 'draconic'].includes(L.name)) {
-    return box(`House ${n} · ${esc(layerLabel(L))}`, `<p>${SIGNS[sgI]} (whole sign)${inH.length ? ': ' + inH.map(esc).join(', ') : ', empty'}.</p>${hc ? `<h4>${esc(hc.title)}</h4><p class="muted small">${esc(hc.whatItDoes)}</p>` : ''}${note}`);
+    return box(`House ${n} · ${esc(layerLabel(L))}`, `<p>${SIGNS[sgI]} ${L.whole || !L.cusps ? '(whole sign)' : 'on the cusp'}${inH.length ? ': ' + inH.map(esc).join(', ') : ', empty'}.</p>${hc ? `<h4>${esc(hc.title)}</h4><p class="muted small">${esc(hc.whatItDoes)}</p>` : ''}${note}`);
   }
   const ruler = RULER[sgI], rh = NAT[ruler] && NAT[ruler].placH;
   return box(esc(hc.title), `<p class="muted small mono">${esc(hc.archetype)} · cusp ${pos(c, true)}</p><p>${esc(hc.whatItDoes)}</p>${holds}<p class="small">The sign on the cusp is ruled by ${cap(ruler)}${rh ? `, which stands in the ${ORD(rh)} house` : ''}.</p>${note}`);
@@ -3989,7 +4013,7 @@ function aspectCard(a, L) {
   const nat = ['tropical', 'sidereal'].includes(L.name) ? NATAL_ASPECTS.find(x => (x.p1 === a[0] && x.p2 === a[1]) || (x.id === a[0])) : null;
   if (nat) return box(`${nat.glyph} ${esc(nm(nat.p1))} ${nat.type} ${esc(nm(nat.p2))}`, `<p class="mono small muted">orb ${nat.orb}</p><p>${PL(nat.p1)[1]} and ${PL(nat.p2)[1]} ${aspSays(nat.type)}.</p>`);
   const x = (L.aspects || []).find(y => y.a === a[0] && y.b === a[1] && y.type === a[2]);
-  if (x) return box(`${x.glyph} ${esc(x.a.slice(2) ? nm(x.aid || x.a) : x.a)} ${x.type} natal ${esc(nm(x.b))}`, `<p class="mono small muted">orb ${x.orbStr || orbFmt(x.orb)}</p>`);
+  if (x) return box(`${x.glyph} ${esc(x.a.slice(2) ? nm(x.aid || x.a) : x.a)} ${x.type} ${isComposite(L) ? '' : 'natal '}${esc(nm(x.b))}`, `<p class="mono small muted">orb ${x.orbStr || orbFmt(x.orb)}</p>`);
   return overview(L);
 }
 // ---------- positions ----------
