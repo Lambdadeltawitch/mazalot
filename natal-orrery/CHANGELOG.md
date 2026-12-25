@@ -2,6 +2,10 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## Unreleased
+
+- Whose you are follows the Include Lilith switch, and has the switch in the panel. With it off, question 4 asks only about the claiming planet, and its rate in made-up charts is the one counted that way: about 12 in 100, against 26 with the Black Moon counted.
+
 ## 1.13.0
 
 - The first screen says what the page is: "This page draws a birth chart — the sky of one moment: put in the details, or see a made-up example first." — with a button that loads the made-up example chart the page ships for trying things.
