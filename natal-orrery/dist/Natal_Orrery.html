@@ -1393,6 +1393,7 @@ Object.assign(METHOD_SRC, {
 });
 // Method-note sources for the v6 panels (tags as in method-sources.js)
 Object.assign(METHOD_SRC, {
+  dashas: [['classical text', 'Brihat Parashara Hora Shastra, the chapter on dashas: the nine conditional star dashas and their conditions'], ['classical text', 'Jaimini, Upadesha Sutras, the sign dashas'], ['modern author', 'P. V. R. Narasimha Rao, Vedic Astrology: An Integrated Approach (2000)'], ['software convention', 'the default choices of Jagannatha Hora, as documented and coded in PyJHora 5 (Sundar Sundaresan, AGPL-3.0), against which the rules were checked']],
   manazil: [['classical text', 'al-Biruni, Book of Instruction in the Elements of the Art of Astrology (1029), the 28 lunar stations'], ['classical text', 'Picatrix (Ghayat al-Hakim), Book I, chapter 4, the works of each station, paraphrased'], ['classical text', 'Agrippa, Three Books of Occult Philosophy II.33 and II.46'], ['software convention', 'equal 12°51′26″ stations from 0° Aries, as in Arabic astrological practice']],
   egdecans: [['classical text', 'Dendera round zodiac (Temple of Hathor, c. 50 BCE, now in the Louvre), decan register'], ['modern author', 'E. A. Wallis Budge, The Gods of the Egyptians (1904), decan list; O. Neugebauer and R. A. Parker, Egyptian Astronomical Texts III (1969)']],
   xiu: [['classical text', 'the determinative stars (juxing) of the 28 lodges in the Chinese astronomical treatises'], ['software convention', 'Hipparcos catalogue (ESA 1997) J2000 positions and proper motions, precessed with Astronomy Engine']],
@@ -3562,6 +3563,7 @@ const FIND_TOPICS = {
   points: 'upagrahas gulika mandi dhuma varnada pranapada lagna chara karakas seven eight', sahams: 'sahams sphutas yogi avayogi duplicate yogi punya matri trisphuta beeja kshetra', directions: 'kalachakra wheel of directions dikpalas guardians spokes hub', vpair: 'two vargas together mixed divisional charts',
   argala: 'argala virodhargala intervention obstruction bolt', release: 'release markers moksha kaivalya ketu 12th karakamsha', hold: 'whose you are devotee shakta bhakti ishta devata claims bond kaula test', natures: 'laghu parashari functional nature yogakaraka maturity ages', doshas: 'doshas kuja manglik kala sarpa ganda mula pitru shrapit exceptions',
   shadbala: 'shadbala strength rupas ishta kashta phala vimshopaka vaisheshikamsha', varsha: 'varshaphal tajika annual chart muntha year lord', tithipravesha: 'tithi pravesha birthday lunar return year', kalachakra: 'kalachakra dasha',
+  dashas: 'conditional dashas ashtottari shodashottari dwadashottari panchottari shatabdika chaturashiti sama dwisaptati shashtihayani shat-trimsha sign rashi dasha narayana drig sudasa shoola niryana sthira brahma trikona navamsha kendradi mandooka paryaya varnada yogardha moola tara naisargika karaka atmakaraka kendradi kaala buddhi gati ashtakavarga tithi yoga karana chaturashiti lagnamsaka padanadhamsa sandhya tara lagna chakra rashiyanka rashyamshaka chaturvidha uttara panchasvara rashmi saptarishi ayu patyayini varsha narayana',
   ayurdaya: 'ayurdaya longevity', ayanamsa: 'ayanamsa lahiri raman krishnamurti comparator', cooc: 'varga co-occupancy divisional signs shared grid pairs',
   gana: 'gana deva manushya rakshasa host clan counts', knots: 'gandanta knots water fire junction', ishta: 'ishta devata seat karakamsha atmakaraka deity of the heart mahavidya tally extended reading devata map',
   flags: 'transit flags sensitive stars saturn nodes', eclipses: 'eclipse hits solar lunar eclipses knots angles saros series', qliph: 'tree of life sephiroth qliphoth kabbalah spheres paths black moon gamaliel hebrew names sefirot qelipot burgos',
@@ -5098,7 +5100,7 @@ function tripatakiPane() {
 }
 
 // the panels by kind, so the menu stays short; a panel no group names goes to the last one
-const JY_GROUPS = [['Chart & strength', ['sudarsana', 'ashtaka', 'shadbala', 'yogas', 'doshas', 'natures', 'argala', 'arudha']], ['Points', ['points', 'sahams', 'release', 'hold']], ['Wheels & grids', ['sbc', 'kota', 'trident', 'directions', 'chakra']], ['Vargas & systems', ['vpair', 'cooc', 'ayanamsa', 'tally']], ['Time & birth day', ['panchanga', 'saturn', 'tripataki', 'varsha', 'tithipravesha', 'kalachakra', 'adhana', 'ayurdaya']]];
+const JY_GROUPS = [['Chart & strength', ['sudarsana', 'ashtaka', 'shadbala', 'yogas', 'doshas', 'natures', 'argala', 'arudha']], ['Points', ['points', 'sahams', 'release', 'hold']], ['Wheels & grids', ['sbc', 'kota', 'trident', 'directions', 'chakra']], ['Vargas & systems', ['vpair', 'cooc', 'ayanamsa', 'tally']], ['Time & birth day', ['panchanga', 'saturn', 'tripataki', 'varsha', 'tithipravesha', 'kalachakra', 'dashas', 'adhana', 'ayurdaya']]];
 function jyGroups() { const all = JY_SUBS.map(x => x[0]), named = JY_GROUPS.flatMap(g => g[1]), G = JY_GROUPS.map(([n, l]) => [n, l.filter(k => all.includes(k))]); G[G.length - 1][1].push(...all.filter(k => !named.includes(k))); return G; }
 document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('[data-jgroup]'); if (!t) return; const k = t.dataset.jgroup, g = jyGroups().find(x => x[1][0] === k); if (g && g[1].includes(S.jsub)) return; S.jsub = k; REFOCUS = KEEP = `[data-jgroup="${k}"]`; render(); });
 function jyotishPane(L) {
@@ -6804,7 +6806,7 @@ function guidePane(L) {
   return box('Start here', h);
 }
 // ---------- v5 shared helpers: settings, signs, houses, drishti, dignity ----------
-const V5 = Object.assign({ yAll: false, pWhen: 'birth', sbView: 'graha', vyOff: 0, tpOff: 0, kcDasha: false, ayRef: 'lahiri', kotaPlan: 'jhora', shoolaBase: 'sun', vainasika: '23', ayDetail: 'lagna', chMap: 'rulers', chZod: 'sid', ringFrame: 'trop', mansFrame: 'trop', bzSolar: true, bzZi: 'split', wsDate: 'birth', gateOrder: 'descent', mayaCorr: 584283, tgroup: 'now', argRef: 'h1', karakas: '7', argBack: true, vtOpen: false, moonRule: 'half', sudV: 1, sudPts: 'grahas', sudFrom: 'sign', sbBase: 'moon', sbCount: '27', sbLetter: '', vpA: 1, vpB: 9, tlHalo: false, kcBase: 'sun', mcOff: 0, coA: 'sun', coB: 'moon', hylegVar: 'ptolemy' }, (() => { const v = store.get('v5', {}); return v && typeof v === 'object' ? v : {}; })());
+const V5 = Object.assign({ yAll: false, pWhen: 'birth', sbView: 'graha', vyOff: 0, tpOff: 0, kcDasha: false, ayRef: 'lahiri', kotaPlan: 'jhora', shoolaBase: 'sun', vainasika: '23', ayDetail: 'lagna', chMap: 'rulers', chZod: 'sid', ringFrame: 'trop', mansFrame: 'trop', bzSolar: true, bzZi: 'split', wsDate: 'birth', gateOrder: 'descent', mayaCorr: 584283, tgroup: 'now', argRef: 'h1', karakas: '7', argBack: true, vtOpen: false, moonRule: 'half', sudV: 1, sudPts: 'grahas', sudFrom: 'sign', sbBase: 'moon', sbCount: '27', sbLetter: '', vpA: 1, vpB: 9, tlHalo: false, kcBase: 'sun', mcOff: 0, coA: 'sun', coB: 'moon', dxSel: 'now', dxUttara: 'lagna', hylegVar: 'ptolemy' }, (() => { const v = store.get('v5', {}); return v && typeof v === 'object' ? v : {}; })());
 const v5Save = () => store.set('v5', V5);
 document.addEventListener('click', ev => {
   const t = ev.target.closest && ev.target.closest('[data-v5]'); if (!t) return;
@@ -7570,6 +7572,384 @@ function kalachakraPane() {
   return box('Kalachakra', h);
 }
 JY_SUBS.push(['kalachakra', 'Kalachakra']); JY_EXTRA.kalachakra = kalachakraPane;
+// ---------- the other dasha systems, part 1: the rules alone (no page state, so check/dashas.js can run them) ----------
+// P is { sun … saturn, node_true, snode_true, asc: sidereal longitude }. Where authors differ, these follow Jagannatha Hora's defaults as PyJHora 5 (AGPL-3.0) documents them.
+const DX = (() => {
+  const G9 = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn', 'node_true', 'snode_true'], LORDS = ['mars', 'venus', 'mercury', 'moon', 'sun', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'saturn', 'jupiter'];
+  const m12 = x => ((x % 12) + 12) % 12, sg = x => Math.floor((((x % 360) + 360) % 360) / 30), odd = s => s % 2 === 0, evenFooted = s => s % 6 >= 3, mode = s => s % 3, N12 = [...Array(12).keys()]; // mode: 0 movable, 1 fixed, 2 dual
+  // places by dignity: 5 own, 4 exalted, 3 friend, 2 neutral, 1 enemy, 0 debilitated
+  const DIG = { sun: [4, 1, 2, 2, 5, 2, 0, 3, 3, 1, 1, 3], moon: [2, 4, 3, 5, 3, 3, 2, 0, 2, 2, 2, 2], mars: [5, 2, 1, 0, 3, 1, 2, 5, 3, 4, 2, 3], mercury: [2, 3, 5, 1, 3, 5, 3, 2, 2, 2, 2, 0], jupiter: [3, 1, 1, 4, 3, 1, 1, 3, 5, 0, 2, 5], venus: [2, 5, 3, 1, 1, 0, 5, 2, 3, 3, 3, 4], saturn: [0, 3, 3, 1, 1, 3, 4, 1, 2, 5, 5, 2], node_true: [1, 4, 4, 1, 1, 3, 3, 0, 0, 3, 1, 3], snode_true: [1, 0, 0, 1, 1, 3, 3, 4, 4, 3, 1, 3] };
+  // sign sight: movable signs see the fixed ones but the next, fixed ones the movable but the one before, dual signs one another
+  const sees = s => N12.filter(t => t !== s && (mode(s) === 0 ? mode(t) === 1 && t !== m12(s + 1) : mode(s) === 1 ? mode(t) === 0 && t !== m12(s - 1) : mode(t) === 2));
+  const at = (P, g) => sg(P[g]), adv = (P, g) => g.includes('node') ? 30 - (P[g] % 30) : P[g] % 30, inSign = (P, s) => G9.filter(g => at(P, g) === s);
+  // Jupiter, Mercury and the lord, counted when they are in the sign or in its sight
+  const helpers = (P, s, lord) => { const v = sees(s); return ['mercury', 'jupiter', lord].reduce((n, g) => n + (at(P, g) === s || v.includes(at(P, g)) ? 1 : 0), 0); };
+  const pick = (a, b, tests) => { for (const f of tests) { const x = f(a), y = f(b); if (x !== y) return x > y ? a : b; } return b; };
+  function strongerPlanet(P, a, b, during) { // of the two lords of Scorpio or Aquarius, one sitting in the sign yields to the other
+    const sa = at(P, a), sb = at(P, b), two = (x, y) => (a === x && b === y) || (a === y && b === x), own = two('mars', 'snode_true') ? 7 : two('saturn', 'node_true') ? 10 : -1;
+    if (own >= 0 && sa === own && sb !== own) return b; if (own >= 0 && sb === own && sa !== own) return a;
+    return pick(a, b, [g => inSign(P, at(P, g)).length, g => helpers(P, at(P, g), LORDS[at(P, g)]), g => DIG[g][at(P, g)] === 4 ? 1 : 0, g => mode(at(P, g))].concat(during ? [g => years(P, at(P, g))] : [], [g => adv(P, g)]));
+  }
+  const lordOf = (P, s, during) => s === 7 ? strongerPlanet(P, 'mars', 'snode_true', during) : s === 10 ? strongerPlanet(P, 'saturn', 'node_true', during) : LORDS[s];
+  const strongerSign = (P, a, b) => pick(a, b, [s => inSign(P, s).length, s => helpers(P, s, LORDS[s]), s => inSign(P, s).some(g => DIG[g][s] === 4) ? 1 : 0, s => odd(s) !== odd(at(P, LORDS[s])) ? 1 : 0, mode, s => adv(P, lordOf(P, s))]);
+  const strongest = (P, L) => L.reduce((w, s) => strongerSign(P, w, s));
+  const orSeventh = (P, s) => strongerSign(P, s, m12(s + 6));
+  // years of a sign: counted from it to its lord, less one; 12 with the lord at home; one more if he is exalted, one less if debilitated
+  function years(P, s) { const l = lordOf(P, s), ls = at(P, l), y = (evenFooted(s) ? m12(s - ls) : m12(ls - s)) || 12; return y + (DIG[l][ls] === 4 ? 1 : DIG[l][ls] === 0 ? -1 : 0); }
+  const run = (s, d) => N12.map(i => m12(s + d * i)), byHouse = (s, d, H) => H.map(h => m12(s + d * (h - 1))), QUAD = [1, 4, 7, 10, 2, 5, 8, 11, 3, 6, 9, 12], TRIN = [1, 5, 9, 2, 6, 10, 3, 7, 11, 4, 8, 12];
+  const has = (P, g, s) => at(P, g) === s;
+  function narayanaOrder(P, s) { // Saturn in the seed: straight on; Ketu in it: the other way round
+    if (has(P, 'saturn', s) && !has(P, 'snode_true', s)) return run(s, 1);
+    let d = [0, 6, 1, 7, 5, 11].includes(s) ? 1 : -1; if (has(P, 'snode_true', s)) d = -d;
+    return mode(s) === 0 ? run(s, d) : mode(s) === 1 ? N12.map(i => m12(s + d * 7 * i)) : [0, 9, 6, 3].flatMap(k => [0, 4, 8].map(t => m12(s + d * (k + t))));
+  }
+  function narayanaSubs(P, s) { const seed = orSeventh(P, s), st = at(P, lordOf(P, seed, true)); let d = odd(st) ? 1 : -1; if (has(P, 'saturn', seed)) d = 1; if (has(P, 'snode_true', seed)) d = -d; return run(st, d); }
+  const signYears = s => [7, 8, 9][mode(s)];
+  // a list of [sign, years], with a second round of 12 less the first where the system has one
+  const once = (L, f) => L.map(s => ({ s, y: f(s) })).filter(x => x.y > 0), twice = (L, f) => { const a = L.map(s => ({ s, y: f(s) })); return a.filter(x => x.y > 0).concat(a.map(x => ({ s: x.s, y: 12 - x.y, cyc: 1 })).filter(x => x.y > 0)); };
+  function brahma(P) { // Brahma: the strongest of the lords of the 6th, 8th and 12th from the stronger of the lagna and the 7th, the nodes left out
+    const sp = orSeventh(P, at(P, 'asc')), L = [...new Set([5, 7, 11].map(h => lordOf(P, m12(sp + h))))].filter(g => !g.includes('node'));
+    const score = g => { const s = at(P, g); return (DIG[g][s] >= 3 ? 1 : 0) + (odd(s) ? 1 : 0) + (m12(s - sp) < 7 ? 1 : 0); };
+    const top = L.map((g, i) => ({ g, i, n: score(g) })).sort((a, b) => b.n - a.n || a.i - b.i).slice(0, 2).map(x => x.g);
+    return top.length === 2 ? strongerPlanet(P, top[0], top[1]) : top[0] || null;
+  }
+  const kendradi = (P, seed) => byHouse(seed, has(P, 'saturn', seed) ? 1 : has(P, 'snode_true', seed) ? -1 : odd(seed) ? 1 : -1, QUAD);
+  // ----- the sign dashas: each gives the order with its years, the order of the sub-periods, and words on where it began -----
+  const SIGN = {
+    narayana: P => { const seed = orSeventh(P, at(P, 'asc')); return { seed, md: twice(narayanaOrder(P, seed), s => years(P, s)), sub: s => narayanaSubs(P, s) }; },
+    drig: P => {
+      const L = at(P, 'asc'), md = [8, 9, 10].flatMap(k => { const a = m12(L + k), fw = mode(a) === 1 || (mode(a) === 2 && odd(a)); return [a, ...sees(a).sort((x, y) => (fw ? m12(x - a) - m12(y - a) : m12(a - x) - m12(a - y)))]; });
+      const sub = s => { const seed = orSeventh(P, s), d = odd(s) ? 1 : -1; return mode(s) === 0 ? run(seed, d) : mode(s) === 1 ? N12.map(i => m12(seed + 5 * d * i)) : [0, 4, 8].flatMap(b => [0, 3, 6, 9].map(k => m12(seed + d * (b + k)))); };
+      return { seed: m12(L + 8), md: once(md, signYears), sub };
+    },
+    sudasa: (P, x) => { // from the Shri lagna: its kendras, then the houses after them, each group from its strongest sign
+      const sl = sg(x.shri), d = mode(sl) === 2 || odd(sl) ? 1 : -1, md = [0, 1, 2].flatMap(k => { const g = [0, 3, 6, 9].map(h => m12(sl + k + h)), i = g.indexOf(strongest(P, g)); return [0, 1, 2, 3].map(j => g[((i + d * j) % 4 + 4) % 4]); });
+      const sub = s => { const seed = orSeventh(P, s); let e = odd(seed) ? 1 : -1; if (has(P, 'saturn', seed)) e = 1; else if (has(P, 'snode_true', seed)) e = -e; return run(seed, e); };
+      return { seed: md[0], md: once(md, s => years(P, s)), sub, gone: (x.shri % 30) / 30 };
+    },
+    shoola: P => { const seed = orSeventh(P, at(P, 'asc')); return { seed, md: once(run(seed, 1), () => 9), sub: s => run(orSeventh(P, s), 1) }; },
+    niryana: P => { const L = at(P, 'asc'), seed = strongerSign(P, m12(L + 1), m12(L + 7)); return { seed, md: twice(run(seed, odd(seed) ? 1 : -1), signYears), sub: s => narayanaSubs(P, s) }; },
+    sthira: P => { const b = brahma(P); if (!b) return null; const seed = at(P, b); return { seed, by: b, md: once(run(seed, 1), signYears), sub: s => narayanaSubs(P, s) }; },
+    brahma: P => {
+      const b = brahma(P); if (!b) return null; const bs = at(P, b), seed = odd(bs) ? bs : m12(bs + 6);
+      const y = s => { const l = lordOf(P, m12(s + 5)), ls = at(P, l); return ls === s ? 0 : (odd(s) ? m12(ls - s) : m12(s - ls)) + (DIG[l][ls] === 4 ? 1 : DIG[l][ls] === 0 ? -1 : 0); };
+      return { seed, by: b, md: once(run(seed, odd(bs) ? 1 : -1), y), sub: s => run(at(P, lordOf(P, s)), 1) };
+    },
+    trikona: P => { const L = at(P, 'asc'), seed = strongest(P, [L, m12(L + 4), m12(L + 8)]); return { seed, md: once(run(seed, odd(seed) ? 1 : -1), s => years(P, s)), sub: s => { const q = orSeventh(P, s), d = odd(q) ? 1 : -1, st = [N12, N12.map(k => 5 * k % 12), [0, 3, 6, 9, 4, 7, 10, 1, 8, 11, 2, 5]][mode(q)]; return st.map(k => m12(q + d * k)); } }; },
+    navamsha: P => { const L = at(P, 'asc'), seed = odd(L) ? L : ADARSA[L]; return { seed, md: once(run(seed, 1), () => 9), sub: s => run(mode(s) === 0 ? (odd(s) ? 6 : 10) : mode(s) === 1 ? (odd(s) ? 4 : 0) : 8, 1) }; },
+    lagnakendradi: P => { const seed = orSeventh(P, at(P, 'asc')); return { seed, md: once(kendradi(P, seed), s => years(P, s)), sub: s => narayanaSubs(P, s) }; },
+    karakakendradi: (P, x) => {
+      const a = at(P, x.ak), cmp = (p, q) => strongerSign(P, p, q) === p ? -1 : 1, md = [0, 1, 2].flatMap(k => [0, 3, 6, 9].map(h => m12(a + k + h)).sort(cmp));
+      return { seed: md[0], by: x.ak, md: once(md, s => years(P, s)), sub: s => mode(s) === 2 ? run(8, odd(s) ? 1 : -1) : run(m12(s + (mode(s) === 0 ? 3 : 6)), 1) };
+    },
+    mandooka: P => { // the frog leaps from kendra to kendra
+      const L = at(P, 'asc'), d = odd(L) ? 1 : -1, seed = odd(L) ? L : m12(L + 6), frog = s => [0, 1, 2].flatMap(g => [0, 1, 2, 3].map(k => m12(s + d * (g + 3 * k))));
+      const y = s => { const ls = at(P, LORDS[s]); return ls === s ? 12 : ls === m12(s + 6) ? 10 : (odd(s) ? m12(ls - s + 1) : m12(s - ls + 1)); };
+      return { seed, md: once(frog(seed), y), sub: frog };
+    },
+    paryaya: (P, x) => { // cast in D6, and seeded from its sixth house
+      const Q = x.d6, c = m12(at(Q, 'asc') + 5), k = mode(c), sr = k === 2 ? strongest(Q, [c, m12(c + 4), m12(c + 8)]) : k === 0 ? strongest(Q, [c, m12(c + 3), m12(c + 6), m12(c + 9)]) : strongerSign(Q, c, m12(c + 6));
+      const d = (evenFooted(sr) ? -1 : 1) * (has(Q, 'saturn', sr) ? -1 : 1), H = [QUAD, [1, 7, 2, 8, 3, 9, 4, 10, 5, 11, 6, 12], TRIN][k];
+      return { seed: sr, kind: ['Ubhaya', 'Sthira', 'Chara'][k], md: twice(byHouse(sr, d, H), s => years(Q, s)), sub: s => narayanaSubs(Q, s) };
+    },
+    varnada: (P, x) => { const seed = strongerSign(P, at(P, 'asc'), x.hora); return { seed, md: once(run(seed, odd(seed) ? 1 : -1), s => m12(s - x.varnada)), sub: s => run(s, odd(s) ? 1 : -1) }; },
+    yogardha: P => { const seed = orSeventh(P, at(P, 'asc')); return { seed, md: once(run(seed, odd(seed) ? 1 : -1), s => (years(P, s) + signYears(s)) / 2), sub: s => narayanaSubs(P, s) }; }
+  };
+  const ADARSA = { 1: 6, 3: 10, 5: 2, 7: 0, 9: 10, 11: 8 };
+  // ----- the conditional star dashas: lords in order with their years, the star the count starts from, and its direction -----
+  const STAR = {
+    ashtottari: { n: 108, L: [['sun', 6], ['moon', 15], ['mars', 8], ['mercury', 17], ['saturn', 10], ['jupiter', 19], ['node_true', 12], ['venus', 21]], groups: [[5, 4], [9, 3], [12, 4], [16, 3], [19, 3], [22, 3], [25, 4], [2, 3]] },
+    shodashottari: { n: 116, L: [['sun', 11], ['mars', 12], ['jupiter', 13], ['saturn', 14], ['snode_true', 15], ['moon', 16], ['mercury', 17], ['venus', 18]], from: 7 },
+    dwadashottari: { n: 112, L: [['sun', 7], ['jupiter', 9], ['snode_true', 11], ['mercury', 13], ['node_true', 15], ['mars', 17], ['saturn', 19], ['moon', 21]], from: 26, back: true },
+    panchottari: { n: 105, L: [['sun', 12], ['mercury', 13], ['saturn', 14], ['mars', 15], ['venus', 16], ['moon', 17], ['jupiter', 18]], from: 16 },
+    shatabdika: { n: 100, L: [['sun', 5], ['moon', 5], ['venus', 10], ['mercury', 10], ['jupiter', 20], ['mars', 20], ['saturn', 30]], from: 26 },
+    chaturashiti: { n: 84, L: ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn'].map(g => [g, 12]), from: 14 },
+    dwisaptati: { n: 72, L: ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn', 'node_true'].map(g => [g, 9]), from: 18 },
+    shashtihayani: { n: 60, L: [['jupiter', 10], ['sun', 10], ['mars', 10], ['moon', 6], ['mercury', 6], ['venus', 6], ['saturn', 6], ['node_true', 6]], blocks: [[0, 3], [3, 4], [7, 3], [10, 4], [14, 3], [17, 3], [20, 3], [23, 4]], share: [3, 4, 3, 4, 3, 4, 3, 4] },
+    shattrimsha: { n: 36, L: [['moon', 1], ['sun', 2], ['jupiter', 3], ['mars', 4], ['mercury', 5], ['saturn', 6], ['venus', 7], ['node_true', 8]], from: 21 }
+  };
+  // the lord the Moon's star opens with, and how much of his period had passed at birth
+  function starStart(k, moon) {
+    const T = STAR[k], x = (((moon % 360) + 360) % 360) / (40 / 3), n = Math.floor(x), f = x - n, m27 = v => ((v % 27) + 27) % 27;
+    if (T.groups) { const i = T.groups.findIndex(([a, c]) => m27(n - a) < c); return { i, gone: (m27(n - T.groups[i][0]) + f) / T.groups[i][1] }; }
+    if (T.blocks) { const i = T.blocks.findIndex(([a, c]) => n >= a && n < a + c); return { i, gone: f / T.share[i] }; }
+    return { i: (T.back ? m27(T.from - n) : m27(n - T.from)) % T.L.length, gone: f };
+  }
+  return { G9, LORDS, DIG, N12, m12, sg, odd, mode, sees, at, adv, years, lordOf, strongerPlanet, strongerSign, orSeventh, narayanaOrder, narayanaSubs, brahma, SIGN, STAR, starStart };
+})();
+// ---------- the other dasha systems, part 3: the planet dashas and the rare ones. Rules alone, like dasha-core.js ----------
+// DR.RUN[k](P, x) gives { md: [{ g graha | s sign | n star | v element, y years, cyc }], sub(period) -> [{ g|s|n|v, w weight }], gone, seed, by, kind }.
+// x adds what a longitude list does not hold: ak, kar (chara karakas in order), d9, sav (sarvashtakavarga by sign), retro (a list), part (dawn, day, dusk or night), ayu (the leader and the years by graha), muntha (its sign).
+const DR = (() => {
+  const { G9, LORDS, DIG, N12, m12, sg, odd, mode, at, sees, years, lordOf, strongerPlanet, strongerSign, orSeventh, narayanaOrder, narayanaSubs } = DX;
+  const G7 = G9.slice(0, 7), n360 = v => ((v % 360) + 360) % 360, evenFooted = s => s % 6 >= 3, turn = (L, i) => L.slice(i).concat(L.slice(0, i));
+  const KEN = [[0, 3, 6, 9], [1, 4, 7, 10], [2, 5, 8, 11]], byStrength = (P, L) => L.slice().sort((a, b) => strongerPlanet(P, a, b) === a ? -1 : 1);
+  const VIM = [['snode_true', 7], ['venus', 20], ['sun', 6], ['moon', 10], ['mars', 7], ['node_true', 18], ['jupiter', 16], ['saturn', 19], ['mercury', 17]];
+  // a cycle of lords with fixed years, entered at place i with part of the first already gone; sub-periods from the lord himself unless `next`
+  const wheel = (L, i, gone, next) => ({ gone, md: turn(L, i).map(([g, y]) => ({ g, y })), sub: q => { const j = (L.findIndex(z => z[0] === q.g) + (next ? 1 : 0)) % L.length; return turn(L, j).map(([g, y]) => ({ g, w: y })); }, repeat: true });
+  const equal = L => L.map(s => ({ s, w: 1 }));
+  const narayanaMd = (P, seed, f, cap) => { const a = narayanaOrder(P, seed).map(s => ({ s, y: f(s) })); return a.concat(a.map(q => ({ s: q.s, y: cap - q.y, cyc: 1 }))).filter(q => q.y > 0); };
+  const TITHI = [['sun', [1, 9, 16, 24]], ['moon', [2, 10, 17, 25]], ['mars', [3, 11, 18, 26]], ['mercury', [4, 12, 19, 27]], ['jupiter', [5, 13, 20, 28]], ['venus', [6, 14, 21, 29]], ['saturn', [7, 15, 22]], ['node_true', [8, 23, 30]]];
+  const elong = P => n360(P.moon - P.sun), byTithi = (P, L, next) => { const e = elong(P) / 12, t = Math.floor(e), l = TITHI.find(z => z[1].includes(t + 1))[0]; return Object.assign(wheel(L, L.findIndex(z => z[0] === l), e - t, next), { by: l }); };
+  const MOOLA = { sun: 4, moon: 1, mars: 0, mercury: 5, jupiter: 8, venus: 6, saturn: 10, node_true: 10, snode_true: 7 };
+  const OWN = { sun: [4], moon: [3], mars: [0, 7], mercury: [2, 5], jupiter: [8, 11], venus: [1, 6], saturn: [9, 10], node_true: [10] };
+  // dignity in seven steps for the soul planet's dasha: exalted, moolatrikona, own, friend, neutral, enemy, debilitated
+  const tier = (g, s) => DIG[g][s] === 4 ? 4 : DIG[g][s] === 0 ? -2 : MOOLA[g] === s && !g.includes('node') ? 3 : DIG[g][s] === 5 ? 2 : DIG[g][s] - 2;
+  const signTier = (P, a, b) => {
+    const inn = s => G9.filter(g => at(P, g) === s), help = s => { const v = sees(s); return ['mercury', 'jupiter', LORDS[s]].reduce((n, g) => n + (at(P, g) === s || v.includes(at(P, g)) ? 1 : 0), 0); }, best = s => Math.max(-9, ...inn(s).map(g => tier(g, s)));
+    for (const f of [s => inn(s).length, help, best]) { const x = f(a), y = f(b); if (x !== y) return x > y ? a : b; }
+    return strongerSignTail(P, a, b);
+  };
+  const strongerSignTail = (P, a, b) => { for (const f of [s => odd(s) !== odd(at(P, LORDS[s])) ? 1 : 0, mode, s => DX.adv(P, lordOf(P, s))]) { const x = f(a), y = f(b); if (x !== y) return x > y ? a : b; } return b; };
+  const MAXRAY = { sun: 10, moon: 9, mars: 5, mercury: 5, jupiter: 7, venus: 16, saturn: 4 }, DEEP = { sun: 10, moon: 33, mars: 298, mercury: 165, jupiter: 95, venus: 357, saturn: 200 };
+  const EXSIGN = { sun: 0, moon: 1, mars: 9, mercury: 5, jupiter: 3, venus: 11, saturn: 6 };
+  const COMB = { moon: [12, 12], mars: [17, 8], mercury: [14, 12], jupiter: [10, 11], venus: [11, 8], saturn: [15, 16] };
+  function rays(P, x) {
+    return Object.fromEntries(G7.map(g => {
+      const fold = v => { v = Math.abs(v) % 360; return v > 180 ? 360 - v : v; }, s = at(P, g); let r = fold(P[g] - DEEP[g] - 180) / 180 * MAXRAY[g];
+      if (EXSIGN[g] === s) r *= 2; if (at(x.d9, g) === s) r *= 2; else if (LORDS[s] === g) r *= 4 / 3;
+      if (g !== 'sun' && fold(P[g] - P.sun) < COMB[g][x.retro.includes(g) ? 1 : 0]) r /= 2;
+      return [g, r];
+    }));
+  }
+  const ARUDHA = P => { const L = at(P, 'asc'), ls = at(P, lordOf(P, L)); let a = m12(2 * ls - L); if (a === L || a === m12(L + 6)) a = m12(a + 9); return a; };
+  const RUN = {
+    // ----- planet dashas -----
+    moola: P => {
+      const L = at(P, 'asc'), near = a => KEN.flatMap(k => byStrength(P, G9.filter(g => k.includes(m12(at(P, g) - a)))));
+      const first = G9.filter(g => ['asc', 'moon', 'sun'].some(r => KEN[0].includes(m12(at(P, g) - at(P, r))))), seed = byStrength(P, first)[0], order = near(L), vim = Object.fromEntries(VIM);
+      const y = g => { const s = at(P, g), c = m12(MOOLA[g] - s) || 12; const v = vim[g] - c + (DIG[g][s] === 4 ? 1 : DIG[g][s] === 0 ? -1 : 0); return Math.abs(v) || 1; };
+      const O = turn(order, order.indexOf(seed)), md = O.map(g => ({ g, y: y(g) }));
+      return { by: seed, md: md.concat(md.map(q => ({ g: q.g, y: vim[q.g] - q.y, cyc: 1 })).filter(q => q.y > 0)), sub: q => turn(md, O.indexOf(q.g)).map(z => ({ g: z.g, w: z.y })) };
+    },
+    tara: P => {
+      const L = at(P, 'asc'), B = KEN[0].map(h => G9.filter(g => at(P, g) === m12(L + h))).filter(b => b.length).sort((a, b) => b.length - a.length).flat(); if (!B.length) return { why: 'No graha stands in a kendra from the lagna, so the Tara dasha has no lord to begin from.' };
+      const l = B.reduce((w, g) => strongerPlanet(P, g, w)), T = VIM.slice(1).concat([VIM[0]]), x = n360(P.moon) / (40 / 3);
+      return Object.assign(wheel(T, T.findIndex(z => z[0] === l), x - Math.floor(x)), { by: l });
+    },
+    naisargika: P => {
+      const L = [['moon', 1], ['mars', 2], ['mercury', 9], ['venus', 20], ['jupiter', 18], ['sun', 20], ['saturn', 50], ['asc', 12]], W = [1 / 2, 1, 1, 1 / 4, 1 / 3, 1, 1 / 7, 1 / 4, 1 / 3, 1, 1, 1], R = L.map(z => z[0]);
+      return { md: L.map(([g, y]) => ({ g, y })), sub: q => [9, 6, 3, 0, 10, 7, 4, 1, 8, 11, 5, 2].flatMap(o => R.slice(0, 7).reverse().filter(g => g !== q.g && m12(at(P, g) - at(P, q.g)) === o).map(g => ({ g, w: W[o] }))) };
+    },
+    karaka: (P, x) => { const L = at(P, 'asc'), md = x.kar.map(g => ({ g, y: m12(at(P, g) - L) })); return { by: x.kar[0], md: md.filter(q => q.y), sub: q => turn(md, (x.kar.indexOf(q.g) + 1) % x.kar.length).filter(z => z.y).map(z => ({ g: z.g, w: z.y })) }; },
+    atmakendradi: (P, x) => {
+      const a = at(P, x.ak), seed = signTier(P, a, m12(a + 6)), rank = N12.slice().sort((p, q) => signTier(P, p, q) === p ? -1 : 1);
+      const L = KEN.flatMap(k => rank.filter(s => k.includes(m12(s - seed))).flatMap(s => byStrength(P, G9.filter(g => at(P, g) === s)))).filter(g => g !== 'snode_true');
+      const y = g => { const s = at(P, g); return Math.max(...OWN[g].map(o => { if (o === s) return 12; const c = (evenFooted(s) ? m12(s - o) : m12(o - s)) + (DIG[g][s] === 4 ? 1 : DIG[g][s] === 0 ? -1 : 0); return c > 0 ? c : 12; })); };
+      const md = L.map(g => ({ g, y: y(g) })); return { seed, by: x.ak, md, sub: () => md.map(z => ({ g: z.g, w: z.y })) };
+    },
+    kaala: P => {
+      const d = n360(P.asc - P.sun), [kind, f] = d >= 330 || d < 30 ? ['dawn', n360(d + 30) / 60] : d < 150 ? ['day', (d - 30) / 120] : d < 210 ? ['dusk', (d - 150) / 60] : ['night', (d - 210) / 120];
+      const two = u => [f, 1 - f].flatMap((p, c) => G9.map((g, i) => ({ g, y: u * p * (i + 1) / 45, cyc: c }))); return { kind, md: two(120), sub: () => two(1).map(z => ({ g: z.g, w: z.y })) };
+    },
+    buddhigati: P => {
+      const L = at(P, 'asc'), O = N12.flatMap(i => { const s = m12(L + 3 + i); return G9.filter(g => at(P, g) === s).sort((a, b) => P[b] % 30 - P[a] % 30); });
+      const md = O.map((g, i) => { const s = at(P, g); return { g, y: m12(L + i - s) + (DIG[g][s] === 4 ? 1 : DIG[g][s] === 0 ? -1 : 0) }; });
+      return { by: O[0], md: md.concat(md.map(q => ({ g: q.g, y: 12 - q.y, cyc: 1 }))).filter(q => q.y > 0), sub: q => turn(O, O.indexOf(q.g)).map(g => ({ g, w: 1 })) };
+    },
+    ashtakavarga: (P, x) => { const T = x.sav.reduce((a, b) => a + b, 0), O = N12.slice().sort((a, b) => x.sav[b] - x.sav[a] || a - b), md = O.map(s => ({ s, y: 120 * x.sav[s] / T })); return { seed: O[0], md, sub: q => turn(O, O.indexOf(q.s)).map(s => ({ s, w: x.sav[s] })) }; },
+    tithiashtottari: P => byTithi(P, DX.STAR.ashtottari.L, true),
+    tithiyogini: P => byTithi(P, [['moon', 1], ['sun', 2], ['jupiter', 3], ['mars', 4], ['mercury', 5], ['saturn', 6], ['venus', 7], ['node_true', 8]]),
+    yogavimshottari: P => { const y = n360(P.sun + P.moon) / (40 / 3), n = Math.floor(y), i = (n + 7) % 9; return Object.assign(wheel(VIM, i, y - n), { by: VIM[i][0] }); }, // the third yoga is Ketu's
+    karanachaturashiti: P => { const e = elong(P) / 6, k = Math.floor(e), i = k ? (k - 1) % 7 : 3; return Object.assign(wheel(DX.STAR.chaturashiti.L, i, e - k), { by: G7[i] }); },
+    // ----- the rare ones -----
+    lagnamsaka: (P, x) => { const seed = orSeventh(P, at(x.d9, 'asc')); return { seed, md: narayanaMd(P, seed, s => years(P, s), 12), sub: q => equal(narayanaSubs(P, q.s)) }; },
+    padanadhamsa: (P, x) => { const Q = x.d9, l = lordOf(P, ARUDHA(P)), seed = orSeventh(Q, at(Q, l)); return { seed, by: l, md: narayanaMd(Q, seed, s => years(Q, s), 12), sub: q => equal(narayanaSubs(Q, q.s)) }; },
+    sandhya: P => { const L = at(P, 'asc'), run = s => N12.map(i => m12(s + i)); return { seed: L, md: run(L).map(s => ({ s, y: 10 })), sub: q => equal(run(q.s)) }; },
+    taralagna: (P, x) => { const seed = m12(at(P, 'asc') + Math.floor(n360(P.moon) % (40 / 3) / (10 / 9))), d = odd(seed) ? 1 : -1, e = mode(at(P, x.ak)) === 1 ? -1 : 1; return { seed, by: x.ak, md: N12.map(i => ({ s: m12(seed + d * i), y: 9 })), sub: q => equal(N12.map(i => m12(q.s + e * i))) }; },
+    chakra: (P, x) => { const L = at(P, 'asc'), seed = x.part === 'day' ? at(P, lordOf(P, L)) : x.part === 'night' ? L : m12(L + 1); return { seed, kind: x.part, md: N12.map(i => ({ s: m12(seed + i), y: 10 })), sub: q => { const f = at(P, lordOf(P, q.s)); return equal(N12.map(i => m12(f + i))); } }; },
+    rashiyanka: (P, x) => {
+      const l = LORDS[at(P, 'asc')], seed = at(x.d9, l), y = s => { const t = at(P, LORDS[s]); return t === s ? 12 : t === m12(s + 6) ? 10 : (odd(s) ? m12(t - s + 1) : m12(s - t + 1)) || 12; };
+      return { seed, by: l, md: N12.map(i => m12(seed + i)).map(s => ({ s, y: y(s) })), sub: q => equal(N12.map(i => m12(q.s + i))) };
+    },
+    chaturvidha: (P, x) => {
+      const L = at(P, 'asc'), best = H => H.map(h => m12(L + h)).reduce((w, s) => strongerSign(P, w, s)), k = x.uttara || 'lagna', seed = k === 'kendra' ? best([0, 3, 6, 9]) : k === 'trikona' ? best([0, 4, 8]) : k === 'dasha' ? best(N12) : L;
+      return { seed, kind: k, md: N12.map(i => ({ s: m12(seed + i), y: i + 1 })), sub: q => N12.map(i => ({ s: m12(q.s + i), w: i + 1 })) };
+    },
+    panchasvara: P => { const x = n360(P.moon) / (40 / 3), n = Math.floor(x), r = n % 5; return { gone: x - n, repeat: true, md: [0, 1, 2, 3, 4].map(i => ({ v: (r + i) % 5, y: 12 })), sub: q => [0, 1, 2, 3, 4].map(i => ({ v: (q.v + i) % 5, w: 1 })) }; },
+    rashmi: (P, x) => {
+      const r = rays(P, x), O = G7.filter(g => r[g] > 0).sort((a, b) => r[b] - r[a]), md = []; let t = 0;
+      for (let c = 0; t < 120 && c < 8; c++) for (const g of O) { if (t >= 120) break; md.push({ g, y: r[g], cyc: c }); t += r[g]; }
+      return { by: O[0], md, sub: q => turn(O, O.indexOf(q.g)).map(g => ({ g, w: r[g] })) };
+    },
+    saptarishi: P => { const n = Math.floor(n360(P.asc) / (40 / 3)), O = [...Array(10)].map((_, i) => (n - i + 27) % 27); return { md: O.map(n => ({ n, y: 10 })), sub: q => turn(O, O.indexOf(q.n)).map(n => ({ n, w: 1 })) }; },
+    ayu: (P, x) => { // the graha years of Ayurdaya in the order of the kendras from the leader (lagna, Sun or Moon)
+      const s = at(P, x.ayu.by), rest = KEN.flatMap(k => byStrength(P, G7.filter(g => k.includes(m12(at(P, g) - s))))), O = [...new Set([x.ayu.by, ...rest, 'asc'])];
+      return { by: x.ayu.by, md: O.map(g => ({ g, y: x.ayu.y[g] })).filter(q => q.y > 0), sub: () => O.map(g => ({ g, w: 1 })) };
+    },
+    // ----- one year at a time: Y is the chart of the year, its periods shares of that year -----
+    patyayini: Y => { // the eight points by degree in sign; each takes the gap from the one before
+      const O = G7.concat('asc').sort((a, b) => Y[a] % 30 - Y[b] % 30), md = O.map((g, i) => ({ g, y: Y[g] % 30 - (i ? Y[O[i - 1]] % 30 : 0) })), T = md.reduce((a, q) => a + q.y, 0);
+      return { by: O[0], md: md.map(q => ({ g: q.g, y: q.y / T })), sub: q => turn(md, O.indexOf(q.g)).map(z => ({ g: z.g, w: z.y })) };
+    },
+    varshanarayana: (Y, x) => { const seed = orSeventh(Y, x.muntha); return { seed, md: narayanaMd(Y, seed, s => 3 * years(Y, s), 36).map(q => Object.assign(q, { y: q.y / 360 })), sub: q => equal(narayanaSubs(Y, q.s)) }; }
+  };
+  return { RUN, rays, TITHI };
+})();
+// ---------- the other dasha systems, part 2: the panel. Every system running at the chosen date, and any one of them in full ----------
+const DX_YS = E.YEAR * 864e5, DX_YR = 365.256364 * 864e5; // star dashas use the page's Vimshottari year, sign dashas the sidereal year, as Chara dasha does
+const dxHora = () => E.varga(NAT.asc.sid, 2).sign === 4 ? 'the Sun\'s' : 'the Moon\'s', dxDay = () => E.norm(NAT.asc.trop - NAT.sun.trop) < 180, dxWax = () => E.norm(NAT.moon.trop - NAT.sun.trop) < 180;
+const dxIn = (g, s) => `${nm(g)} is in ${SIGNS[s]}`, dxP = () => jyMemo('dxP', '', () => Object.fromEntries(DX.G9.concat('asc').map(g => [g, E.norm(NAT[g].sid)])));
+// the nine conditional star dashas: name, the rule, and how this chart meets it
+const DX_STAR = {
+  chaturashiti: ['Chaturashiti-sama', 'The lord of the 10th stands in the 10th.', () => { const P = dxP(), t = DX.m12(v5Lag() + 9), l = DX.lordOf(P, t); return [DX.at(P, l) === t, `${nm(l)}, lord of the 10th (${SIGNS[t]}), is in ${SIGNS[DX.at(P, l)]}.`]; }],
+  shattrimsha: ['Shat-trimsha-sama', 'A day birth with the lagna in the Sun\'s hora, or a night birth with it in the Moon\'s.', () => [dxDay() === (dxHora() === 'the Sun\'s'), `A ${dxDay() ? 'day' : 'night'} birth, the lagna in ${dxHora()} hora.`]],
+  ashtottari: ['Ashtottari', 'Rahu in a kendra or trikona from the lagna lord, and not in the lagna.', () => { const P = dxP(), l = DX.lordOf(P, v5Lag()), h = DX.m12(DX.at(P, 'node_true') - DX.at(P, l)) + 1; return [[1, 4, 5, 7, 9, 10].includes(h) && DX.at(P, 'node_true') !== v5Lag(), `Rahu is ${h === 1 ? 'with' : `in the ${ord(h)} from`} ${nm(l)}, lord of the lagna${DX.at(P, 'node_true') === v5Lag() ? ', but in the lagna' : ''}.`]; }],
+  shodashottari: ['Shodashottari', 'The lagna in the Sun\'s hora under a waxing Moon, or in the Moon\'s hora under a waning one.', () => [dxWax() === (dxHora() === 'the Sun\'s'), `A ${dxWax() ? 'waxing' : 'waning'} Moon, the lagna in ${dxHora()} hora.`]],
+  dwadashottari: ['Dwadashottari', 'The lagna in a navamsha of Venus.', () => { const s = E.varga(NAT.asc.sid, 9).sign; return [RULER[s] === 'venus', `The lagna\'s navamsha is ${SIGNS[s]}, of ${nm(RULER[s])}.`]; }],
+  panchottari: ['Panchottari', 'The lagna in the Cancer dwadashamsha.', () => { const s = E.varga(NAT.asc.sid, 12).sign; return [s === 3, `The lagna\'s dwadashamsha is ${SIGNS[s]}.`]; }],
+  shatabdika: ['Shatabdika', 'The lagna in the same sign in the rashi and the navamsha (vargottama).', () => { const s = E.varga(NAT.asc.sid, 9).sign; return [s === v5Lag(), `The lagna is ${SIGNS[v5Lag()]}, its navamsha ${SIGNS[s]}.`]; }],
+  dwisaptati: ['Dwisaptati-sama', 'The lagna lord in the 7th, or the lord of the 7th in the lagna.', () => { const P = dxP(), L = v5Lag(), s = DX.m12(L + 6), a = DX.lordOf(P, L), b = DX.lordOf(P, s); return [DX.at(P, a) === s || DX.at(P, b) === L, `${dxIn(a, DX.at(P, a))} (lagna lord); ${dxIn(b, DX.at(P, b))} (7th lord).`]; }],
+  shashtihayani: ['Shashtihayani', 'The Sun in the lagna.', () => [v5Sgn('sun') === v5Lag(), `The Sun is in the ${ord(v5H('sun'))}.`]]
+};
+// the sign dashas: name, what it is read for, how it begins
+const DX_SIGN = {
+  narayana: ['Narayana', 'the circumstances of life, sign by sign', 'It begins from the stronger of the lagna and the 7th. Each sign lasts as long as the count to its lord; a second round gives each what is left of twelve.'],
+  drig: ['Drig', 'the spiritual life: teachers, practice, places of pilgrimage', 'It begins from the 9th house, then the 10th and the 11th, each followed by the three signs it sees. Movable signs last 7 years, fixed 8, dual 9.'],
+  sudasa: ['Sudasa', 'fortune, by way of the Shri lagna', 'It begins among the kendras of the Shri lagna, the seat of Kamala, with the part already spent at birth taken off.'],
+  shoola: ['Shoola', 'suffering, and the ends of things', 'It begins from the stronger of the lagna and the 7th, and gives every sign nine years.'],
+  niryana: ['Niryana Shoola', 'the last crossing', 'It begins from the stronger of the 2nd and the 8th.'],
+  sthira: ['Sthira', 'the fixed periods, read from Brahma', 'It begins from the sign that holds Brahma, the strongest of the lords of the 6th, 8th and 12th.'],
+  brahma: ['Brahma', 'the span between Brahma and Maheshvara', 'It begins from the sign of Brahma, or the 7th from it when that sign is even. A sign lasts by the count to the lord of its 6th.'],
+  trikona: ['Trikona', 'dharma, from the trines', 'It begins from the strongest of the 1st, 5th and 9th.'],
+  navamsha: ['Navamsha', 'the path of the lagna, nine years to a sign', 'It begins from the lagna if that sign is odd, and from its mirror sign if it is even.'],
+  lagnakendradi: ['Lagna Kendradi', 'the self and what it rests on', 'Also called the sign form of Moola. From the stronger of the lagna and the 7th: first the kendras, then the houses that follow them, then the last four.'],
+  karakakendradi: ['Karaka Kendradi', 'the soul planet\'s own course', 'From the soul planet: its kendras first, the strongest sign leading in each group.'],
+  mandooka: ['Mandooka', 'the leaps of a life, as a frog goes', 'It leaps from kendra to kendra, from the lagna if it is odd and from the 7th if it is even.'],
+  paryaya: ['Paryaya', 'conflict and burdens, cast in the D6', 'It is cast in the shashthamsha and seeded from its 6th house.'],
+  varnada: ['Varnada', 'standing in the world', 'It begins from the stronger of the lagna and the hora lagna, and counts each sign from the Varnada lagna.'],
+  yogardha: ['Yogardha', 'the mean of two clocks', 'Each sign lasts the average of its Chara and its Sthira years.']
+};
+// the planet dashas, the rare ones and the yearly ones: name, what sets the pace, how it begins
+const DX_PLANET = {
+  moola: ['Moola', 'the root: what was carried into this birth', 'It begins from the strongest graha in a kendra from the lagna, the Moon or the Sun, then runs through the kendras, the houses after them, and the last four. Years come from the Vimshottari years, less the count to each graha\'s moolatrikona; a second round gives the rest.'],
+  tara: ['Tara', 'the Vimshottari years, begun from a kendra', 'It begins from the strongest graha in the kendras of the lagna, and runs in the order Venus, Sun, Moon, Mars, Rahu, Jupiter, Saturn, Mercury, Ketu.'],
+  naisargika: ['Naisargika', 'the ages of life, the same for everyone', 'The Moon has the first year, Mars two, Mercury nine, Venus twenty, Jupiter eighteen, the Sun twenty, Saturn fifty, and the lagna what follows. Only the sub-periods differ from chart to chart.'],
+  karaka: ['Karaka', 'the chara karakas in turn, the soul planet first', 'Each karaka lasts as many years as there are signs from the lagna to it. One in the lagna itself gets none and is passed over.'],
+  atmakendradi: ['Atmakaraka Kendradi', 'the soul planet\'s course, told by grahas', 'It begins from the stronger of the soul planet\'s sign and the 7th from it: the grahas in its kendras, then those in the houses after them, then the last four. Ketu takes no part.'],
+  kaala: ['Kaala', 'Kala, time itself: how far the Sun stood from the lagna', 'The part of the day at birth splits 120 years into two rounds. In each, the nine grahas take shares of one to nine, the Sun least and Ketu most.'],
+  buddhigati: ['Buddhi Gati', 'the course of the understanding', 'It begins from the 4th house and takes the grahas as they stand from there, the most advanced in each sign first. A second round gives each what is left of twelve.'],
+  ashtakavarga: ['Ashtakavarga', 'the signs by their bindus', 'It begins from the sign with the most sarvashtakavarga bindus and goes down to the least. The 120 years are shared in proportion to the bindus.'],
+  tithiashtottari: ['Tithi Ashtottari', 'the lunar day of birth, in the 108-year round', 'The lord of the birth tithi opens it, with the part of the tithi already gone taken off. Sub-periods begin from the next lord.'],
+  tithiyogini: ['Tithi Yogini', 'the lunar day of birth, in the Yoginis\' 36-year round', 'The lord of the birth tithi opens it, with the part of the tithi already gone taken off.'],
+  yogavimshottari: ['Yoga Vimshottari', 'the yoga of the Sun and the Moon, in the 120-year round', 'The lord of the birth yoga opens it, with the part of the yoga already gone taken off.'],
+  karanachaturashiti: ['Karana Chaturashiti-sama', 'the half tithi of birth, twelve years to a graha', 'The lord of the birth karana opens it, with the part of the karana already gone taken off.']
+};
+const DX_RARE = {
+  lagnamsaka: ['Lagnamsaka', 'the Narayana dasha of the navamsha lagna', 'It begins from the stronger of the navamsha lagna\'s sign and the 7th from it, and is counted in the rashi chart.'],
+  padanadhamsa: ['Padanadhamsa', 'the Narayana dasha of the arudha lagna\'s lord', 'It begins from the navamsha sign of the lord of the arudha lagna, or the 7th from it when that is stronger, and is counted in the navamsha.'],
+  sandhya: ['Sandhya', 'the twelve tenths of the full span', 'It begins from the lagna and gives every sign ten years.'],
+  taralagna: ['Tara Lagna', 'the Moon\'s place inside her star', 'Her star is cut into twelve parts; as many signs from the lagna as the parts she has passed give the Tara lagna. Nine years to a sign.'],
+  chakra: ['Chakra', 'the hour of birth', 'A day birth begins from the sign of the lagna lord, a night birth from the lagna, a birth at dawn or dusk from the 2nd. Ten years to a sign.'],
+  rashiyanka: ['Rashiyanka', 'the navamsha of the lagna lord', 'Also called Rashyamshaka. It begins from the navamsha sign of the lagna lord. The texts use it when he is strong.'],
+  chaturvidha: ['Chaturvidha Uttara', 'four dashas with one pace and four beginnings', 'The first sign lasts one year, the second two, and so on to twelve.'],
+  panchasvara: ['Panchasvara', 'the five vowels and their elements', 'The Moon\'s star gives the first vowel. Twelve years to each, sixty to a round.'],
+  rashmi: ['Rashmi', 'the rays of the seven grahas', 'It begins from the graha with the most rays; each lasts as many years as it has rays, and the round repeats.'],
+  saptarishi: ['Saptarishi', 'ten stars counted back from the lagna\'s own', 'It begins from the nakshatra of the lagna and goes backward, ten years to a star.'],
+  ayu: ['Ayu', 'the graha years of Ayurdaya, set in order', 'It begins from the strongest of the lagna, the Sun and the Moon, and gives each graha the years the Ayurdaya panel works out for it.']
+};
+const DX_YEAR = {
+  patyayini: ['Patyayini', 'the Tajika periods of the year', 'The seven grahas and the lagna of the year\'s chart, by degree in sign; each takes the gap between itself and the one before.'],
+  varshanarayana: ['Varsha Narayana', 'the Narayana dasha of one year', 'It begins from the stronger of the Muntha\'s sign and the 7th from it, in the chart of the year. Three days stand for each year of the count.']
+};
+const DX_UTTARA = [['lagna', 'Lagna'], ['kendra', 'Strongest kendra'], ['trikona', 'Strongest trine'], ['dasha', 'Strongest sign']], DX_SVARA = [['A', 'Akasha, space'], ['I', 'Agni, fire'], ['U', 'Prithvi, earth'], ['E', 'Vayu, air'], ['O', 'Jala, water']];
+const dxInfo = k => DX_STAR[k] || DX_SIGN[k] || DX_PLANET[k] || DX_RARE[k] || DX_YEAR[k];
+// dawn, day, dusk or night at birth: the twilights reach a sixth of the night's length to either side of sunrise and sunset
+function dxPart() {
+  const sr = v5Sunrises(BIRTH.date, BIRTH.lat, BIRTH.lng), t = BIRTH.date.getTime(); if (!sr.rise || !sr.set || !sr.next) return null;
+  const r = sr.rise.getTime(), s = sr.set.getTime(), n = sr.next.getTime(), tw = (n - s) / 6;
+  return t < r + tw || t > n - tw ? 'dawn' : t < s - tw ? 'day' : t < s + tw ? 'dusk' : 'night';
+}
+function dxRareX() {
+  const x = { ak: atmaOf(), kar: karakaRank(+V5.karakas), d9: Object.fromEntries(DX.G9.concat('asc').map(g => [g, E.varga(NAT[g].sid, 9).sign * 30])), sav: ashtakavarga().sav, retro: SB_G.filter(g => NAT[g].retro), part: dxPart(), uttara: V5.dxUttara };
+  // padanadhamsa compares degrees inside the navamsha
+  DX.G9.concat('asc').forEach(g => { x.d9[g] += (E.norm(NAT[g].sid) * 9) % 30; });
+  return x;
+}
+// the planet, rare and yearly dashas, in the shape dxRun gives
+function dxRunRare(k) {
+  if (k === 'ayu' && S.redact) return { why: 'The Ayu dasha is hidden in public mode, as Ayurdaya is.' };
+  const yearly = !!DX_YEAR[k], V = yearly ? varshaData() : null;
+  return jyMemo('dx-' + k, [V5.karakas, V5.dxUttara, V ? V.Y : ''].join(), () => {
+    const x = yearly ? { muntha: V.mun } : dxRareX(), P = yearly ? Object.fromEntries(DX.G9.concat('asc').map(g => [g, E.norm(V.C[g].sid)])) : dxP();
+    if (k === 'chakra' && !x.part) return { why: 'The Sun did not rise or set on the birth day at this latitude, so the hour of birth has no part of the day to begin from.' };
+    if (k === 'ayu') { const A = ayurdaya(), m = (A.pick || ['amsa'])[0]; x.ayu = { by: { amsa: 'asc', pinda: 'sun', nis: 'moon' }[m], y: Object.fromEntries(A.rows.map(r => [r.g, r[m]]).concat([['asc', m === 'amsa' ? A.lagAmsa : A.lagYrs]])) }; }
+    const R = DR.RUN[k](P, x); if (R.why) return { why: R.why };
+    const YR = R.repeat ? DX_YS : DX_YR, t0 = (yearly ? V.rd : BIRTH.date).getTime(), stop = yearly ? t0 + DX_YR - 6e4 : t0 + 120 * DX_YS, out = []; let t = t0 - (R.gone || 0) * R.md[0].y * YR;
+    const tag1 = q => ({ id: q.g, sign: q.s, star: q.n, svara: q.v });
+    for (let j = 0; j < (R.repeat ? 400 : R.md.length) && t < stop; j++) {
+      const q = R.md[j % R.md.length], len = q.y * YR, L = R.sub(q), T = L.reduce((a, z) => a + z.w, 0), cyc = R.repeat ? Math.floor(j / R.md.length) : q.cyc || 0; let c = t;
+      const m = { ...tag1(q), y: q.y, cyc, start: new Date(t), end: new Date(yearly ? Math.min(t + len, t0 + DX_YR) : t + len), sub: L.map(z => { const l = len * z.w / T, o = { ...tag1(z), start: new Date(c), end: new Date(c + l) }; c += l; return o; }).filter(o => o.end > o.start) };
+      if (k === 'ayu' && j === R.md.length - 1) { m.open = true; m.end = new Date(t0 + 300 * DX_YS); m.sub = []; } // the arithmetic's last date is not shown as a date
+      out.push(m); t += len;
+    }
+    return { md: out, seed: R.seed, by: R.by, kind: k === 'chaturvidha' ? null : R.kind, year: V && V.Y };
+  });
+}
+function dxExtra() {
+  const hl = specialLagnas(), get = n => { const x = hl.find(q => q.n === n); return x || {}; };
+  // a place inside the D6, for the rules that compare degrees
+  const d6 = Object.fromEntries(DX.G9.concat('asc').map(g => [g, E.varga(NAT[g].sid, 6).sign * 30 + (E.norm(NAT[g].sid) * 6) % 30]));
+  return { shri: get('Shri lagna').lon, hora: get('Hora lagna').sign, varnada: varnadaSign(), ak: atmaOf(), d6 };
+}
+// one system as a list of { id or sign, years, start, end, sub }
+function dxRun(k) {
+  if (DR.RUN[k]) return dxRunRare(k);
+  return jyMemo('dx-' + k, V5.karakas, () => {
+    const t0 = BIRTH.date.getTime(), out = [];
+    if (DX_STAR[k]) {
+      const T = DX.STAR[k], { i, gone } = DX.starStart(k, NAT.moon.sid), n = T.L.length; let t = t0 - gone * T.L[i][1] * DX_YS;
+      for (let j = 0; t < t0 + 120 * DX_YS; j++) {
+        const [id, y] = T.L[(i + j) % n], len = y * DX_YS, start = t, m = { id, y, start: new Date(t), end: new Date(t + len), cyc: Math.floor(j / n) };
+        let c = start; m.sub = [...Array(n)].map((_, q) => { const [g, yy] = T.L[(i + j + q) % n], l = len * yy / T.n, o = { id: g, start: new Date(c), end: new Date(c + l) }; c += l; return o; });
+        out.push(m); t += len;
+      }
+      return { md: out };
+    }
+    const x = dxExtra(); if (k === 'varnada' && (x.hora == null || x.varnada == null)) return { why: 'The Sun did not rise on the birth day at this latitude, so there is no hora lagna to begin from.' };
+    const R = DX.SIGN[k](dxP(), x); if (!R) return { why: 'No planet qualifies as Brahma in this chart, so this dasha has nowhere to begin.' };
+    let t = t0 - (R.gone ? R.gone * R.md[0].y * DX_YR : 0);
+    R.md.forEach(q => { const len = q.y * DX_YR, st = t; out.push({ sign: q.s, y: q.y, cyc: q.cyc || 0, start: new Date(t), end: new Date(t + len), sub: R.sub(q.s).map((s, j) => ({ sign: s, start: new Date(st + j * len / 12), end: new Date(st + (j + 1) * len / 12) })) }); t += len; });
+    return { md: out, seed: R.seed, by: R.by, kind: R.kind };
+  });
+}
+const dxNow = L => L.find(p => S.date >= p.start && S.date < p.end), dxPlain = p => p.id ? nm(p.id) : p.star != null ? E.nak(p.star * 40 / 3 + 1).name : p.svara != null ? DX_SVARA[p.svara][0] : SIGNS[p.sign], dxName = p => p.id ? `<strong>${esc(nm(p.id))}</strong>${lensTag(p.id)}` : p.star != null ? `<strong>${esc(dxPlain(p))}</strong>` : p.svara != null ? `<strong>${DX_SVARA[p.svara][0]}</strong> <span class="tiny">${DX_SVARA[p.svara][1]}</span>` : `<strong>${SIGNS[p.sign]}</strong> <span class="tiny">${esc(nm(RULER[p.sign]))}</span>`;
+const dxTo = p => p.open ? '—' : fdate(p.end);
+const dxLink = (k, lab) => `<button type="button" class="linkbtn" style="padding-left:0;text-align:left" data-v5="dxSel:${k}">${esc(lab)}</button>`;
+function dashasPane() {
+  if (tu()) return jyNeedTime('More dashas');
+  const sel = dxInfo(V5.dxSel) ? V5.dxSel : 'now';
+  const line = k => { const R = dxRun(k); if (!R.md) return ['—', '—', '—', '—']; const m = dxNow(R.md), a = m && dxNow(m.sub); return m ? [dxName(m), dxTo(m), a ? dxName(a) : '—', a ? fdate(a.end) : '—'] : ['<span class="muted">its rounds are over, or not begun</span>', '—', '—', '—']; };
+  const GROUPS = [['Conditional star dashas', DX_STAR], ['Sign dashas', DX_SIGN], ['Planet dashas', DX_PLANET], ['Rare dashas', DX_RARE], ['One year at a time', DX_YEAR]];
+  let h = `<div class="subnav"><label class="small">Dasha <select id="dxsel"><option value="now" ${sel === 'now' ? 'selected' : ''}>All, side by side</option>${GROUPS.map(([g, O]) => `<optgroup label="${g}">${Object.keys(O).map(k => `<option value="${k}" ${k === sel ? 'selected' : ''}>${esc(O[k][0])}</option>`).join('')}</optgroup>`).join('')}</select></label></div>`;
+  if (sel === 'now') {
+    const ok = Object.keys(DX_STAR).filter(k => DX_STAR[k][2]()[0]);
+    h += `<p class="lead">Parashara gives nine star dashas that open only when a chart meets their condition. ${ok.length ? `This chart opens <strong>${andList(ok.map(k => DX_STAR[k][0]))}</strong>.` : 'This chart opens none of them.'} The sign dashas below them run for every chart, each for its own matter, and so do the planet dashas and the rare ones after them. Press a name to see it in full.</p>`;
+    h += `<h4>The nine conditional dashas</h4>` + table(['Dasha', 'Condition', 'In this chart', 'Now', 'Until', 'Sub-period', 'Until'], Object.entries(DX_STAR).map(([k, d]) => { const [y, why] = d[2](); return tr([dxLink(k, d[0]) + `<br><span class="tiny">${DX.STAR[k].n} years</span>`, `<span class="tiny">${esc(d[1])}</span>`, `${y ? tag('open', 'm') : tag('closed', '')}<br><span class="tiny">${esc(why)}</span>`].concat(y ? line(k) : ['—', '—', '—', '—'])); }));
+    const list = (title, what, O) => `<h4>${title}</h4>` + table(['Dasha', what, 'Now', 'Until', 'Sub-period', 'Until'], Object.entries(O).map(([k, d]) => tr([dxLink(k, d[0]), `<span class="tiny">${esc(d[1])}</span>`].concat(line(k)))));
+    h += list('The sign dashas', 'Read for', DX_SIGN) + list('The planet dashas', 'Follows', DX_PLANET) + list('The rare dashas', 'Follows', DX_RARE) + list(`One year at a time: ${varshaData().Y}`, 'Follows', DX_YEAR);
+  } else {
+    const star = DX_STAR[sel], R = dxRun(sel), m = R.md && dxNow(R.md), a = m && dxNow(m.sub);
+    h += `<h4>${esc(dxInfo(sel)[0])}</h4>`;
+    if (star) { const [y, why] = star[2](); h += `<p class="lead">${esc(star[1])} ${y ? tag('open', 'm') : tag('closed', '')} ${esc(why)}</p>` + (y ? '' : v5Need('This chart does not meet the condition, so the periods below are shown for study only.')); }
+    else h += `<p class="lead">${DX_SIGN[sel] ? 'Read for' : 'It follows'} ${esc(dxInfo(sel)[1])}. ${esc(dxInfo(sel)[2])}</p>`;
+    if (sel === 'chaturvidha') h += v5Chips('dxUttara', DX_UTTARA, 'Begin from');
+    if (sel === 'rashiyanka') { const l = RULER[v5Lag()], ok = DX.DIG[l][v5Sgn(l)] >= 3; h += `<p>${esc(nm(l))}, lord of the lagna, is in ${SIGNS[v5Sgn(l)]}: ${ok ? tag('strong', 'm') + ' the condition is met.' : tag('not strong', '') + ' the condition is not met, so read it for study only.'}</p>`; }
+    if (sel === 'ayu') h += `<p class="note" role="note"><b>A traditional calculation, not a prediction.</b> The years are Ayurdaya\'s arithmetic. They say nothing about any real lifespan, so the last period is left open.</p>`;
+    if (!R.md) return box('More dashas', h + v5Need(R.why));
+    if (R.year) h += `<p>For the year that began ${fdate(R.md[0].start)}. The Varshaphal panel chooses the year.</p>`;
+    if (R.seed == null && R.by && !star) h += `<p>Here it begins from <strong>${esc(nm(R.by))}</strong>${lensTag(R.by)}.</p>`;
+    if (R.kind && R.seed == null) h += `<p>By the arc from the Sun to the lagna, this birth belongs to the ${R.kind}.</p>`;
+    if (R.seed != null) h += `<p>Here it begins from <strong>${SIGNS[R.seed]}</strong>${R.by ? ` by way of <strong>${esc(nm(R.by))}</strong>${lensTag(R.by)}` : ''}${R.kind ? (sel === 'chakra' ? `, for a birth at ${R.kind}`.replace('at day', 'by day').replace('at night', 'by night') : `, in its ${R.kind} form`) : ''}.</p>`;
+    h += m ? `<p>Now: ${dxName(m)}${m.open ? ', the last of the list' : ` until ${fdate(m.end)}`}${a ? `, with ${dxName(a)} as the sub-period until ${fdate(a.end)}` : ''}.</p>` : '<p class="muted">The chosen date is outside its rounds.</p>';
+    h += table([R.md[0].id ? 'Lord' : R.md[0].sign != null ? 'Sign' : R.md[0].star != null ? 'Star' : 'Vowel', R.year ? 'Days' : 'Years', 'From', 'To'], R.md.map(p => tr([dxName(p) + (p.cyc ? ` <span class="tiny muted">round ${p.cyc + 1}</span>` : ''), R.year ? ((p.end - p.start) / 864e5).toFixed(1) : +p.y.toFixed(1), fdate(p.start), dxTo(p)], p === m ? 'class="cur"' : '')));
+    if (m && m.sub.length) h += `<h4>Sub-periods of ${esc(dxPlain(m))}</h4>` + table(['Sub-period', 'From', 'To'], m.sub.map(p => tr([dxName(p), fdate(p.start), fdate(p.end)], p === a ? 'class="cur"' : '')));
+  }
+  h += GUESS_S('dashas', 'Sidereal positions and whole signs; the ayanamsa and the node follow the choices under Positions. The star dashas count from the Moon\'s nakshatra and take off the part already passed at birth; each lord\'s sub-periods start from himself, in proportion to the lords\' years, and the round repeats. Shashtihayani divides a lord\'s years among his stars before taking off the part passed. Conditions follow Brihat Parashara Hora Shastra; for Ashtottari some authors add day and night rules, not used here. For the sign dashas, the stronger of two signs is the one with more grahas; then the one Jupiter, Mercury or its lord occupies or sees; then the one with an exalted graha; then the one whose lord is in a sign of the other parity; then dual over fixed over movable; then the more advanced lord. Scorpio and Aquarius take the stronger of their two lords by the same steps, which can differ from the simpler co-lord setting the page uses for Chara dasha. No dasha here gives a date of death: Shoola, Niryana Shoola and Ayu show their periods and nothing more. The planet and rare dashas compare two grahas by the same steps as two lords. Where the sources give no rule for sub-periods (Rashiyanka, Sandhya, Chaturvidha Uttara), the main rule is used again inside each period. Karaka follows the choice of seven or eight karakas under Upagrahas & karakas. Panchasvara uses twelve years to a vowel; another school gives 15, 20, 25, 30 and 10. Kaala is measured by the arc from the Sun to the lagna, not by the clock. Ayu takes its years from the Ayurdaya panel. Varsha Narayana begins from the Muntha, as Rao teaches. Authors disagree on several of these systems (Sthira, Brahma, Trikona, Mandooka, Navamsha, Kaala, Moola and Tara most of all); this panel follows the versions Jagannatha Hora uses by default, as PyJHora documents them.');
+  return box('More dashas', h);
+}
+document.addEventListener('change', ev => { if (ev.target.id !== 'dxsel') return; V5.dxSel = ev.target.value; v5Save(); REFOCUS = KEEP = '#dxsel'; render(); });
+JY_SUBS.push(['dashas', 'More dashas']); JY_EXTRA.dashas = dashasPane;
 // ---------- v5 item 7: Ayurdaya, the classical longevity arithmetic (BPHS), shown as arithmetic only ----------
 const AYU_PINDA = { sun: 19, moon: 25, mars: 15, mercury: 12, jupiter: 15, venus: 21, saturn: 20 };
 const AYU_NISARGA = { sun: 20, moon: 1, mars: 2, mercury: 9, jupiter: 18, venus: 20, saturn: 50 };
@@ -7775,6 +8155,7 @@ const PLAIN = {
   tithipravesha: 'A birthday chart by the Moon, from the day she stands as far from the Sun as she did at birth.',
   adhana: 'Works back from birth to an estimated moment of conception.',
   kalachakra: 'A way of dividing life into periods ruled by signs, from the birth star.',
+  dashas: 'The other ways of dividing a life into chapters, some of which open only for certain charts.',
   ayanamsa: 'Compares where different schools start the zodiac, and what would change in this chart.',
   cooc: 'Shows how often two planets meet in the same sign across the divisional charts.',
   points: 'Finds the shadow points of the day of birth, and ranks the planets by how far along their signs they are.',
