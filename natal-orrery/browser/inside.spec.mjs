@@ -615,3 +615,13 @@ test('Kuta matching: swapping the two people swaps the two totals, and an unknow
     u.spans.forEach((s, i) => { const m = s.match(/from (\S+) to (\S+)/); if (m) { expect(num(a.sums[i])).toBeGreaterThanOrEqual(num(m[1])); expect(num(a.sums[i])).toBeLessThanOrEqual(num(m[2])); } else expect(u.sums[i]).toBe(a.sums[i]); });
   }
 });
+
+test('Kuta matching: every view opens with the note on whom it was not written for, and Two Moons only gives no total and no marriage rule a score', async ({ page }) => {
+  await openInside(page);
+  for (const people of [[ANN, ZEB], [{ ...ANN, time: null }, ZEB]]) {
+    await load(page, people);
+    const got = await page.evaluate(() => Object.fromEntries(['eight', 'ten', 'moons'].map(k => { T.V5.kuSys = k; const d = new DOMParser().parseFromString(T.synastryPane(T.layer()), 'text/html'), b = [...d.querySelectorAll('section.box')].find(x => x.querySelector('h3').textContent === 'Kuta matching'); return [k, { note: b.querySelector('[role=note]').textContent, first: b.querySelector('h3').nextElementSibling === b.querySelector('[role=note]') || b.querySelector('[role=note]').compareDocumentPosition(b.querySelector('table')) === 4, rows: [...b.querySelectorAll('table tr td:first-child strong')].map(x => x.textContent), text: b.textContent.split('Method:')[0] }]; })));
+    for (const k of ['eight', 'ten', 'moons']) { expect(got[k].note, k).toContain('Not an appropriate tool for queer people'); expect(got[k].first, k).toBe(true); expect(got[k].text).not.toMatch(/NaN|undefined/); }
+    expect(got.moons.rows).toEqual(['Gana', 'Graha Maitri', 'Tara', 'Yoni']); expect(got.moons.text).not.toMatch(/of 36|In all|dosha/); expect(got.moons.text).toContain('Marriage rules, left out'); expect(got.eight.rows).toContain('Nadi');
+  }
+});
