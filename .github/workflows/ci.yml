@@ -105,7 +105,7 @@ jobs:
     - name: Conception estimate (the Trutine of Hermes on made-up births)
       run: node natal-orrery/check/conception.js
 
-    - name: Dasha rules (24 systems against an independent library)
+    - name: Dasha rules (47 systems against an independent library, 2 by shape)
       run: node natal-orrery/check/dashas.js
 
     - name: The accuracy check fails when it should
