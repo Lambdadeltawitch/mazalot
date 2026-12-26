@@ -169,7 +169,7 @@ function synastryPane(L) {
   const cRows = cross.slice(0, 45).map(x => tr([`${x.glyph} ${x.type}`, `${Bname} ${esc(nm(x.aid))}`, `${Aname} ${esc(nm(x.b))}`, `<span class="mono">${x.orbStr}</span>`]));
   if (sysOn('vedic')) h += kutaBox(Aname, Bname, PB);
   h += box(`Exact Cross-Aspects (${S.synSid ? 'Sidereal ' + ayWord() : 'Tropical'})`, cRows.length ? table(['Aspect', Bname, Aname, 'Orb'], cRows) : '<p class="muted">No cross-aspects within orb.</p>');
-  h += yoniKootaBox(Aname, Bname, NAT.moon.sid, PB.nat.moon.sid);
+  if (sysOn('vedic')) h += yoniKootaBox(Aname, Bname, NAT.moon.sid, PB.nat.moon.sid);
   return h;
 }
 function notesEditorHTML() {

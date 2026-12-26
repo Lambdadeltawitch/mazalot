@@ -10,7 +10,7 @@ const sumSel = (r, sel, lab) => { const el = r.querySelector(sel); if (!el) retu
 const SUM_LINES = [
   { panel: 'Inspector', tab: 'inspect', sys: 'vedic', pick: r => sumKV(r, 'Dasha now') },
   { panel: 'Inspector', tab: 'inspect', sys: 'vedic', pick: r => sumKV(r, 'Atmakaraka') },
-  { panel: 'Inspector', tab: 'inspect', pick: r => sumKV(r, 'Birth star') },
+  { panel: 'Inspector', tab: 'inspect', sys: 'vedic', pick: r => sumKV(r, 'Birth star') },
   { panel: 'Inspector', tab: 'inspect', sys: 'vedic', pick: r => sumKV(r, 'Birth Nitya') || sumKV(r, 'Birth tithi') },
   { panel: 'Timing', tab: 'timing', part: 'now', sys: 'west', pick: r => sumCitem(r, 'Profections') },
   { panel: 'Gana counts', tab: 'yours', sub: ['ysub', 'gana'], pick: r => sumKV(r, /count/) },
