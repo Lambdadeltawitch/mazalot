@@ -1,4 +1,4 @@
-import { test, expect, openChart, openInside, knownVisitor, isPhone, PAGE, FILE, EXAMPLE } from './helpers.mjs';
+import { test, expect, openChart, openInside, knownVisitor, isPhone, PAGE, FILE, EXAMPLE, faults } from './helpers.mjs';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 const ASTEROIDS = fileURLToPath(new URL('../optional/Natal_Orrery-asteroids.js', import.meta.url));
@@ -532,7 +532,7 @@ test('the button under the wheel opens the section on the station stars, from th
   const simple = async () => { if (isPhone(page)) await page.locator('#menubtn').click(); await page.locator('[data-adv="0"]').click(); };
   for (const view of ['Advanced', 'Simple']) {
     if (view === 'Advanced') await openChart(page); else await simple();
-    const b = page.locator('[data-starstations]'); if (view === 'Simple') await expect(b).toContainText('opens the Advanced view'); else await expect(b).not.toContainText('Advanced');
+    const b = page.locator('[data-starstations]'); if (view === 'Simple') await expect(b).toContainText('sets World to Advanced'); else await expect(b).not.toContainText('Advanced');
     await b.press('Enter'); const head = page.locator('#starstations h3'); await expect(head).toBeFocused(); await expect(head).toBeInViewport();
   }
   // every row's own-station mark agrees with the count in the sentence above the table
@@ -582,10 +582,11 @@ test('in Timing the keyboard stays on the button pressed, and the rings and the 
   const cells = await page.locator('td:has([data-mcday]),.mcday').allTextContents(); expect(cells.length).toBeGreaterThan(27); for (const c of cells) expect(c).toMatch(/(waxing|waning), \d+%/);
 });
 
-test('Find leads from Simple to the period systems in Advanced', async ({ page }) => {
+test('Find leads from Simple to the period systems and turns on the one system it needs', async ({ page }) => {
   await openChart(page, { advanced: false }); expect(await advancedOn(page)).toBe(false); const opts = page.locator('.findopt');
-  for (const q of ['firdaria', 'yogini dasha', 'releasing', 'time lords']) { await page.locator('#findq').fill(q); await expect(opts.first(), q).toBeVisible(); for (const t of await opts.allTextContents()) expect(t, q).toContain('switches to Advanced'); }
-  await page.locator('#findq').fill('firdaria'); await page.keyboard.press('Enter'); await expect(page.locator('.pane')).toContainText('Persian Firdaria'); expect(await advancedOn(page)).toBe(true);
+  for (const q of ['firdaria', 'yogini dasha', 'releasing', 'time lords']) { await page.locator('#findq').fill(q); await expect(opts.first(), q).toBeVisible(); for (const t of await opts.allTextContents()) expect(t, q).toMatch(/turns on (Western|Vedic) \(Advanced\)/); }
+  await page.locator('#findq').fill('firdaria'); await page.keyboard.press('Enter'); await expect(page.locator('.pane')).toContainText('Persian Firdaria'); expect(await advancedOn(page)).toBe(false);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('natal-orrery.systems')))).toEqual({ west: 'adv' });
 });
 
 test('under a midnight sun the Persian and Babylonian panels count the birth as day and say what is missing', async ({ page }) => {
@@ -609,7 +610,7 @@ test('the Hebrew names mark uncertain vowels and the gap in the list, reach the 
 });
 
 test('the hyleg box tests its candidates in order, names a kadkhuda, switches authors and computes no date', async ({ page }) => {
-  await openChart(page); await page.locator('.tabs [data-tab=timing]').click(); await page.locator('[data-tgroup=periods]').click();
+  await openChart(page); await page.locator('.tabs [data-tab=timing]').click(); await page.locator('[data-tgroup=wperiods]').click();
   const pane = page.locator('section.box:has(h3:text("Hyleg & kadkhuda"))');
   await expect(pane).toContainText('The candidates, in the order tested');
   await expect(pane).toContainText('The kadkhuda');
@@ -624,7 +625,7 @@ test('the hyleg box tests its candidates in order, names a kadkhuda, switches au
 
 test('the hyleg box asks for a birth time and hides in public mode', async ({ page }) => {
   await openChart(page); await importChart(page, madeUp('Made-up untimed', { date: '1985-06-20', time: null, tz: 'UTC', lat: 40, lng: 20 }));
-  await page.locator('.tabs [data-tab=timing]').click(); await page.locator('[data-tgroup=periods]').click();
+  await page.locator('.tabs [data-tab=timing]').click(); await page.locator('[data-tgroup=wperiods]').click();
   const pane = page.locator('section.box:has(h3:text("Hyleg & kadkhuda"))');
   await expect(pane).toContainText('needs the birth time');
   await page.locator('#menubtn').click(); await page.locator('#menu [data-act=redact]').click();
@@ -783,4 +784,43 @@ test('the Inspector describes the Davison chart itself, not the active chart', a
   }, [P('a', 'Rowan', '1990-04-12', '08:16'), P('b', 'Aldous', '1992-01-20', '19:03'), P('c', 'Sage', '1988-09-03', null)]);
   expect(r.over).toContain('Davison chart'); expect(r.over).toContain('Rowan + Aldous'); expect(r.over).toContain(r.signs); for (const t of ['1990-04-12', '08:16', 'made of midpoints']) expect(r.over).not.toContain(t);
   expect(r.sun).toContain('Davison Sun'); expect(r.sun).not.toMatch(/composite|D60|In this chart/i); expect(r.house).toContain('on the cusp'); expect(r.noHouse).toContain('This Davison chart has no houses'); expect(r.untimed).toContain('AC none');
+});
+
+const setSystem = async (page, k, v) => { const o = page.locator('[data-sysopen]'), b = page.locator(`.sysbar [data-sys="${k}:${v}"]`); if (await o.getAttribute('aria-expanded') === 'false') { await o.click(); await expect(o).toBeFocused(); } await b.click(); await expect(b).toBeFocused(); };
+const tabsOn = page => page.locator('.tabs [data-tab]').evaluateAll(b => b.map(e => e.dataset.tab));
+
+test('Systems: a system that is off takes its tabs, periods and matching with it, and the shared tabs stay', async ({ page }) => {
+  await openChart(page); const all = await tabsOn(page), gone = { west: ['western', 'pro', 'alfonsine'], vedic: ['jyotish'], world: ['world'], yours: ['yours'] };
+  for (const k in gone) { await setSystem(page, k, 'off'); expect((await tabsOn(page)).sort(), k).toEqual(all.filter(t => !gone[k].includes(t)).sort()); await setSystem(page, k, 'adv'); expect(await tabsOn(page)).toEqual(all); }
+  await setSystem(page, 'vedic', 'off'); await expect(page.locator('#varsel')).toHaveCount(0); await expect(page.locator('#layersel option[value=D9]')).toHaveCount(0);
+  await page.locator('.tabs [data-tab=timing]').click(); await expect(page.locator('[data-tgroup=periods]')).toHaveCount(0); await page.locator('[data-tgroup=wperiods]').click(); await expect(page.locator('.pane h3').filter({ hasText: /^1 · Zodiacal Releasing/ })).toBeVisible();
+  await expect(page.locator('.pane')).not.toContainText(/Vimshottari|Yogini|Chara dasha|Muhurta/);
+  await page.locator('[data-tgroup=now]').click(); await expect(page.locator('.pane')).toContainText('Firdaria'); await expect(page.locator('.pane')).not.toContainText(/Vimshottari|Yogini|Chara dasha/);
+  await page.locator('[data-tgroup=moon]').click(); await expect(page.locator('.pane')).not.toContainText('Muhurta');
+  await page.locator('.tabs [data-tab=synastry]').click(); await expect(page.locator('.pane')).not.toContainText('Kuta');
+  await setSystem(page, 'vedic', 'adv'); await setSystem(page, 'west', 'off'); await page.locator('.tabs [data-tab=timing]').click(); await expect(page.locator('[data-tgroup=wperiods]')).toHaveCount(0);
+  await page.locator('[data-tgroup=now]').click(); await expect(page.locator('.pane')).toContainText('Yogini'); await expect(page.locator('.pane')).not.toContainText(/Firdaria|Profections|Zodiacal Releasing/);
+});
+
+test('Systems: Simple and Advanced move every system but one turned off by hand, and a reload keeps it', async ({ page }) => {
+  await openChart(page); await setSystem(page, 'world', 'off'); await setSystem(page, 'vedic', 'simple');
+  const master = async on => { if (isPhone(page)) await page.locator('#menubtn').click(); await page.locator(`[data-adv="${on}"]:visible`).first().click(); };
+  await master(0); expect(await tabsOn(page)).toEqual(expect.arrayContaining(['guide', 'western', 'jyotish'])); await master(1);
+  expect(await tabsOn(page)).toContain('yours'); expect(await tabsOn(page)).not.toContain('world'); await page.locator('.tabs [data-tab=jyotish]').click(); await expect(page.locator('.pane [data-jgroup]').first()).toBeVisible();
+  await page.reload(); expect(await tabsOn(page)).not.toContain('world'); expect(await tabsOn(page)).toContain('yours');
+});
+
+test('Systems: Start here asks which astrology you use, and Find opens a panel of a system that is off', async ({ page }) => {
+  await openChart(page, { advanced: false }); await page.locator('.tabs [data-tab=guide]').click(); await expect(page.locator('.pane')).toContainText('Which astrology do you use?');
+  await expect(page.locator('.pane [data-sys="world:off"]')).toHaveAttribute('aria-pressed', 'true'); expect(await tabsOn(page)).not.toContain('world');
+  await page.locator('.pane [data-sys="world:simple"]').click(); await expect(page.locator('.pane [data-sys="world:simple"]')).toBeFocused(); expect(await tabsOn(page)).toContain('world'); await page.locator('.tabs [data-tab=guide]').click();
+  await page.locator('.pane [data-sys="vedic:off"]').click(); expect(await tabsOn(page)).not.toContain('jyotish');
+  await page.locator('#findq').fill('yogas'); await expect(page.locator('.findopt').first()).toContainText('turns on Vedic'); await page.locator('.findopt').first().click(); await expect(page.locator('[data-jsub=yogas]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('.tabs [data-tab=world]').click(); await expect(page.locator('.pane [data-wsub]')).toHaveCount(4);
+});
+
+test('Systems: every tab a new visitor sees in Simple fits the screen, with all systems at Simple', async ({ page }) => {
+  await openChart(page, { advanced: false }); for (const k of ['world', 'yours']) await setSystem(page, k, 'simple');
+  expect.soft(await faults(page), 'the switches').toEqual([]); await page.locator('[data-sysopen]').click(); await expect(page.locator('.sysbar')).toContainText('all systems');
+  for (const t of await tabsOn(page)) { await page.locator(`.tabs [data-tab="${t}"]`).click(); expect.soft(await faults(page), t).toEqual([]); }
 });

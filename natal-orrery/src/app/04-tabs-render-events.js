@@ -1,14 +1,14 @@
 const TABS = [['summary', 'Summary'], ['inspect', 'Inspector'], ['positions', 'Positions'], ['aspects', 'Aspects'], ['synastry', 'Synastry'], ['threads', 'Threads'], ['alfonsine', 'Alfonsine'], ['timing', 'Timing'], ['western', 'Western'], ['jyotish', 'Jyotish'], ['yours', 'Your layer'], ['pro', 'Pro math'], ['world', 'World'], ['reading', 'Reading']];
 const LAYER_GROUPS = ['Natal', 'Divisional', 'Timing', 'Relationship'];
-const layerOrder = () => LAYER_GROUPS.filter(g => S.advanced || g !== 'Divisional').flatMap(g => Object.entries(LAYERS).filter(([, v]) => v.group === g).map(([k]) => k));
-const visibleTabs = () => S.advanced ? TABS : [['guide', 'Start here']].concat(TABS.filter(t => !ADV_TABS.includes(t[0])));
+const layerOrder = () => LAYER_GROUPS.filter(g => sysOn('vedic', 'adv') || g !== 'Divisional').flatMap(g => Object.entries(LAYERS).filter(([, v]) => v.group === g).map(([k]) => k));
+const visibleTabs = () => (S.advanced ? [] : [['guide', 'Start here']]).concat(TABS.filter(t => tabShown(t[0])));
 // A selection made from another tab remembers that tab and the page scroll, for the card's "Back to <tab>".
 function noteBack(sel0, tab0) { if (S.sel && S.sel !== sel0 && S.tab === 'inspect' && tab0 !== 'inspect') S.back = { tab: tab0, y: window.scrollY }; }
 function stepLayer(d) { const en = layerOrder().filter(k => !TU_OFF(k)), i = en.indexOf(S.layer), n = en[i + d]; if (n) { S.layer = n; S.sel = null; } }
 const layerOpt = k => TU_OFF(k) ? `<option value="${k}" disabled>${LAYERS[k].label} (needs time)</option>` : `<option value="${k}" ${S.layer === k ? 'selected' : ''}>${LAYERS[k].label}</option>`;
 function layerBar() {
   const en = layerOrder().filter(k => !TU_OFF(k)), i = en.indexOf(S.layer);
-  return `<div class="layerbar"><label for="layersel">Layer</label><div class="layerrow"><button type="button" class="chip" data-layerstep="-1" aria-label="Previous layer" ${i <= 0 ? 'disabled' : ''}>\u2039</button><select id="layersel">${LAYER_GROUPS.map(g => `<optgroup label="${g}">${Object.entries(LAYERS).filter(([, v]) => v.group === g).map(([k]) => layerOpt(k)).join('')}</optgroup>`).join('')}</select><button type="button" class="chip" data-layerstep="1" aria-label="Next layer" ${i < 0 || i >= en.length - 1 ? 'disabled' : ''}>\u203A</button></div></div>`;
+  return `<div class="layerbar"><label for="layersel">Layer</label><div class="layerrow"><button type="button" class="chip" data-layerstep="-1" aria-label="Previous layer" ${i <= 0 ? 'disabled' : ''}>\u2039</button><select id="layersel">${LAYER_GROUPS.filter(g => sysOn('vedic', 'adv') || g !== 'Divisional').map(g => `<optgroup label="${g}">${Object.entries(LAYERS).filter(([, v]) => v.group === g).map(([k]) => layerOpt(k)).join('')}</optgroup>`).join('')}</select><button type="button" class="chip" data-layerstep="1" aria-label="Next layer" ${i < 0 || i >= en.length - 1 ? 'disabled' : ''}>\u203A</button></div></div>`;
 }
 const threadOn = t => !!S.threads[t];
 function threadsBtn() {
@@ -26,14 +26,15 @@ function threadsPanel() {
 }
 function chartRender(app) {
   if (!Object.prototype.hasOwnProperty.call(LAYERS, S.layer)) S.layer = 'tropical'; // a saved name this version does not have
-  if (!S.advanced) { if (LAYERS[S.layer] && LAYERS[S.layer].group === 'Divisional') S.layer = 'tropical'; if (['zenith3d', 'orrery3d'].includes(S.view)) S.view = 'wheel'; }
+  if (!sysOn('vedic', 'adv') && LAYERS[S.layer].group === 'Divisional') S.layer = 'tropical';
+  if (!S.advanced) { if (['zenith3d', 'orrery3d'].includes(S.view)) S.view = 'wheel'; }
   const L = layer();
   const tabs = visibleTabs();
   if (!tabs.find(t => t[0] === S.tab)) S.tab = 'inspect';
   const group = g => `<div class="lg"><span class="lab">${g}</span>${Object.entries(LAYERS).filter(([, v]) => v.group === g).map(([k, v]) => TU_OFF(k) ? `<button class="chip off" data-layer="${k}" aria-disabled="true" title="Needs the birth time">${v.label} (needs time)</button>` : `<button class="chip ${S.layer === k ? 'on' : ''}" data-layer="${k}" aria-pressed="${S.layer === k}">${v.label}</button>`).join('')}</div>`;
   const timing = ['transits', 'progressed', 'solararc', 'return', 'lunar'].includes(S.layer), varga = LAYERS[S.layer].group === 'Divisional'; const lagS = lagnaSign(L);
   // the 23 divisional charts are one list, so they don't fill the page above the wheel
-  const vargaSel = !S.advanced ? '' : `<div class="lg"><label class="lab" for="varsel">Divisional</label><select id="varsel" class="${varga ? 'on' : ''}">${varga ? '' : '<option value="" selected>Pick a chart…</option>'}${Object.entries(LAYERS).filter(([, v]) => v.group === 'Divisional').map(([k]) => layerOpt(k)).join('')}</select></div>`;
+  const vargaSel = !sysOn('vedic', 'adv') ? '' : `<div class="lg"><label class="lab" for="varsel">Divisional</label><select id="varsel" class="${varga ? 'on' : ''}">${varga ? '' : '<option value="" selected>Pick a chart…</option>'}${Object.entries(LAYERS).filter(([, v]) => v.group === 'Divisional').map(([k]) => layerOpt(k)).join('')}</select></div>`;
   const relLayer = ['synastry', 'composite', 'davison'].includes(S.layer);
   const others = CHARTS.filter(c => CUR && c.id !== CUR.id);
   const tz = tzOf();
@@ -47,7 +48,7 @@ function chartRender(app) {
   app.innerHTML = `<header class="top">${headerHTML()}</header>${S.pasteOpen ? pasteHTML() : ''}${S.notesOpen && !S.redact ? notesEditorHTML() : ''}
   ${tu() ? '<div class="note tunote" role="note"><b>Birth time unknown.</b> This chart uses 12:00 local time. The rising sign, houses, Midheaven, the Moon\'s exact degree and nakshatra pada, and the fast divisional charts are unreliable without it, so the angles and houses are hidden and those charts are switched off. Press Edit to add the time.</div>' : ''}${MOB() ? findBar() : ''}${MOB() ? layerBar() : `<nav class="layers" aria-label="Chart layer">${group('Natal')}${vargaSel}${group('Timing')}${group('Relationship')}</nav>`}${controls}${flagBanner()}${MOB() && S.thrOpen ? threadsPanel() : ''}${rectBarHTML(L)}${timing && S.tab !== 'timing' ? temporalScrubberHTML() : ''}
   <div class="grid"><div class="card wheelwrap">${chartView(L)}<div class="caption">${S.view === 'diamond' && lagS != null ? 'North Indian diamond · whole sign from ' + SIGNS[lagS] + (S.layer === 'sidereal' || LAYERS[S.layer].n ? '' : ' (tropical signs)') + ' · ' : ''}${['south', 'east'].includes(S.view) ? (S.view === 'south' ? 'South' : 'East') + ' Indian chart · fixed signs' + (lagS == null ? '' : ', lagna in ' + SIGNS[lagS]) + (S.layer === 'sidereal' || LAYERS[S.layer].n ? '' : ' (tropical signs)') + ' · ' : ''}<span id="layercap">${esc(['diamond', 'south', 'east'].includes(S.view) && lagS != null ? captionNoLagna(L.caption) : L.caption)}</span> · <span class="muted">${esc(layerDesc(S.layer))}</span> <span class="lensbadge ${S.shakta ? 'shk' : 'cls'}" title="Deity names on this page follow the ${esc(lensName())}; the Shakta switch under Overlays (Advanced) changes the lens">${esc(lensName())}</span></div><div class="legend">${[["Conjunction", "conjunction"], ["Square", "square · opposition"], ["Trine", "trine"], ["Sextile", "sextile"]].map(([k, t]) => `<span><span style="color:${ASP_COLOR[k]}">━</span> ${t}</span>`).join("")}${L.outer ? `<span><span style="color:var(--${S.layer === 'synastry' ? 'violet' : 'blue'})">●</span> outer ring: ${S.layer === 'draconic' ? 'natal' : ['return', 'lunar'].includes(S.layer) ? 'natal' : S.layer === 'synastry' && L.partner ? esc(L.partner.rec.name || 'partner') : LAYERS[S.layer].label.toLowerCase()}</span>` : ''}</div></div>
-  <div class="card">${MOB() ? '' : findBar()}<div class="tabs" role="tablist">${tabs.map(([k, v]) => `<button role="tab" data-tab="${k}" aria-selected="${S.tab === k}" class="${S.tab === k ? 'on' : ''}">${v}</button>`).join('')}</div><div class="pane">${pane}</div></div></div>
+  <div class="card">${MOB() ? '' : findBar()}${sysBar()}<div class="tabs" role="tablist">${tabs.map(([k, v]) => `<button role="tab" data-tab="${k}" aria-selected="${S.tab === k}" class="${S.tab === k ? 'on' : ''}">${v}</button>`).join('')}</div><div class="pane">${pane}</div></div></div>
   ${chartFooter()}`;
 }
 function persist() { store.set('layer', S.layer); store.set('tab', S.tab); store.set('threads', S.threads); store.set('all', S.all); store.set('lots', S_RAW.lots); store.set('apsides', S_RAW.apsides); store.set('astWheel', S_RAW.astWheel); store.set('decans', S_RAW.decans); store.set('profRing', S_RAW.profRing); store.set('antiscia', S_RAW.antiscia); store.set('alfonsine', S_RAW.alfonsine); store.set('alfSub', S.alfSub); lensSave(); dsPersist(); store.set('vargaAll', S.vargaAll); store.set('partnerId', S.partnerId); store.set('synSid', S.synSid); store.set('helio3d', S.helio3d); store.set('inner3d', S.inner3d); store.set('speed3d', S.speed3d); store.set('redact', S.redact); store.set('place', S.place); store.set('view', S.view); store.set('zoom', S.zoom); store.set('rsub', S.rsub); store.set('jsub', S.jsub); store.set('ysub', S.ysub); store.set('yNodes', S.yNodes); store.set('yLilith', S.yLilith); store.set('yOuter', S.yOuter); store.set('yAst', S.yAst); store.set('coLords', S.coLords); store.set('sbcMotion', S.sbcMotion); }
@@ -79,7 +80,7 @@ document.addEventListener('click', ev => {
   else if (t.dataset.ysub) { S.ysub = t.dataset.ysub; REFOCUS = '[data-ysub="' + t.dataset.ysub + '"]'; }
   else if (t.dataset.jsub) { S.jsub = t.dataset.jsub; REFOCUS = '[data-jsub="' + t.dataset.jsub + '"]'; }
   else if (t.dataset.layer) { if (TU_OFF(t.dataset.layer)) { S.msg = 'That chart needs the birth time. Press Edit to add it.'; } else { S.layer = t.dataset.layer; S.sel = null; } }
-  else if (t.dataset.tab) { S.tab = t.dataset.tab; if (S.tab !== tab0) S.back = null; REFOCUS = '[data-tab="' + t.dataset.tab + '"]'; }
+  else if (t.dataset.tab) { S.tab = t.dataset.tab; if (S.tab !== tab0) S.back = null; REFOCUS = '[data-tab="' + t.dataset.tab + '"]'; const q = sysOfTab(S.tab); if (q && !sysOn(...q)) { sysNeed(...q); S.msg = `${SYSTEMS[q[0]].label} is turned on, to open this.`; } }
   else if (t.dataset.thread) { S.threads[t.dataset.thread] = !S.threads[t.dataset.thread]; REFOCUS = '[data-thread="' + t.dataset.thread + '"]'; }
   else if ('thrtoggle' in t.dataset) { S.thrOpen = !S.thrOpen; REFOCUS = '[data-thrtoggle]'; }
   else if ('ovtoggle' in t.dataset) { S.ovOpen = !S.ovOpen; REFOCUS = '[data-ovtoggle]'; }

@@ -2,6 +2,13 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## Unreleased
+
+- Systems: Western, Vedic, World and Your layer can each be Off, Simple or Advanced, in the line above the tabs and in the first step of Start here. A system that is not set follows the Simple or Advanced switch, so a browser in Advanced sees what it saw before.
+- Simple mode has a Jyotish tab with four panels: Panchanga, Yogas, Doshas and Saturn timeline.
+- Timing: the list of periods is two, Vedic periods (Vimshottari, Yogini, Chara) and Western periods (Zodiacal Releasing, Firdaria, Profections, hyleg). The boxes are numbered in the order they stand.
+- Find says which system it will turn on, and turns on that one alone. Before, it switched the whole page to Advanced.
+
 ## 1.16.0
 
 - Kuta matching opens with a note that it is not an appropriate tool for queer people or queer relationships, and why: the system pairs one man with one woman for marriage and children.

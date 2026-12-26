@@ -4,8 +4,8 @@ let WSUB = store.get('wsub', 'bazi');
 document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('[data-wsub]'); if (!t) return; WSUB = t.dataset.wsub; store.set('wsub', WSUB); REFOCUS = KEEP = `[data-wsub="${WSUB}"]`; render(); });
 function worldPane(L) {
   if (!BIRTH) return '';
-  const sub = WS_SUBS.some(x => x[0] === WSUB) ? WSUB : (WS_SUBS[0] || [''])[0];
-  const nav = `<div class="subnav" role="group" aria-label="World">${WS_SUBS.map(([k, v]) => `<button class="chip ${sub === k ? 'on' : ''}" data-wsub="${k}" aria-pressed="${sub === k}">${esc(v)}</button>`).join('')}</div>`;
+  const sub = subPick('world', WS_SUBS, WSUB);
+  const nav = `<div class="subnav" role="group" aria-label="World">${subsShown('world', WS_SUBS).map(([k, v]) => `<button class="chip ${sub === k ? 'on' : ''}" data-wsub="${k}" aria-pressed="${sub === k}">${esc(v)}</button>`).join('')}</div>`;
   let body; try { body = WS_PANE[sub](L); } catch (e) { console.error(e); body = box('Something went wrong', `<p class="mono small">${esc(e.message)}</p>`); }
   return nav + withPlain(body, sub);
 }

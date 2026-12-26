@@ -164,7 +164,7 @@ function flagScan() {
   });
 }
 function flagBanner() {
-  if (!S.advanced) return '';
+  if (!sysOn('yours', 'adv')) return '';
   try { const f = currentFlags(); if (!f.length) return ''; return `<div class="flagbar" role="status"><span class="g">⚑</span> ${f.map(x => `<strong>${x.name}</strong> is in ${esc(x.nak)}, ${esc(x.why.join(' and '))}`).join('; ')}. <button type="button" class="linkbtn small" data-tab="yours" data-ysubgo="flags">See transit flags</button></div>`; } catch (e) { console.error(e); return ''; }
 }
 function flagsPane() {
@@ -178,8 +178,8 @@ function flagsPane() {
   return box('Transit flags', h);
 }
 function yoursPane(L) {
-  const sub = YL_SUBS.some(x => x[0] === S.ysub) ? S.ysub : 'gana';
-  const nav = `<div class="subnav" role="group" aria-label="Your layer">${YL_SUBS.map(([k, v]) => `<button class="chip ${sub === k ? 'on' : ''}" data-ysub="${k}" aria-pressed="${sub === k}">${esc(v)}</button>`).join('')}</div>`;
+  const sub = subPick('yours', YL_SUBS, S.ysub);
+  const nav = `<div class="subnav" role="group" aria-label="Your layer">${subsShown('yours', YL_SUBS).map(([k, v]) => `<button class="chip ${sub === k ? 'on' : ''}" data-ysub="${k}" aria-pressed="${sub === k}">${esc(v)}</button>`).join('')}</div>`;
   let body;
   try { body = sub === 'gates' ? gatesPane() : sub === 'chakras' ? bodyChakraPane() : sub === 'gana' ? ganaPane() : sub === 'knots' ? knotsPane() : sub === 'ishta' ? ishtaPane() : sub === 'eclipses' ? eclipsePane() : sub === 'qliph' ? qliphPane() : flagsPane(); }
   catch (e) { console.error(e); body = box('Something went wrong', `<p class="mono small">${esc(e.message)}</p>`); }
