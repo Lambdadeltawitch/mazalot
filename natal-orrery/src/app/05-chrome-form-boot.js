@@ -73,13 +73,8 @@ let CI = null;
 function cityIndex() {
   if (CI) return CI;
   const D = window.CITIES; CI = { n: 0, name: [], reg: [], cty: [], zone: [], lat: [], lng: [], nf: [], hay: [] };
-  if (!D || !D.d) return CI;
-  for (const line of D.d.split('\n')) {
-    const f = line.split('\t'); if (f.length < 6) continue;
-    const name = f[0], reg = D.a[parseInt(f[1], 36)] || '', cty = D.c[parseInt(f[2], 36)] || '';
-    CI.name.push(name); CI.reg.push(reg); CI.cty.push(cty); CI.zone.push(D.z[parseInt(f[3], 36)]); CI.lat.push(+f[4]); CI.lng.push(+f[5]);
-    const nf = fold(name); CI.nf.push(nf); CI.hay.push(' ' + nf + ' ' + fold(reg) + ' ' + fold(cty));
-  }
+  if (!D || !D.n) return CI;
+  Object.assign(CI, unpackCities(D)); CI.name.forEach((name, i) => { const nf = fold(name); CI.nf.push(nf); CI.hay.push(' ' + nf + ' ' + fold(CI.reg[i]) + ' ' + fold(CI.cty[i])); });
   CI.n = CI.name.length; return CI;
 }
 const cityLabel = (I, i) => [I.name[i], I.reg[i] && I.reg[i] !== I.name[i] ? I.reg[i] : '', I.cty[i]].filter(Boolean).join(', ');

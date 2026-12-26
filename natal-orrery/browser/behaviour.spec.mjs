@@ -835,3 +835,10 @@ test('Systems: every tab a new visitor sees in Simple fits the screen, with all 
   expect.soft(await faults(page), 'the switches').toEqual([]); await page.locator('[data-sysopen]').click(); await expect(page.locator('.sysbar')).toContainText('all systems');
   for (const t of await tabsOn(page)) { await page.locator(`.tabs [data-tab="${t}"]`).click(); expect.soft(await faults(page), t).toEqual([]); }
 });
+
+test('the birthplace search finds towns in the packed list, by plain and by accented spelling, and fills the place in', async ({ page }) => {
+  await openChart(page); if (isPhone(page)) await page.locator('#menubtn').click(); await page.locator('[data-act="new"]:visible').first().click();
+  const q = page.locator('#f-q'), first = page.locator('#res .opt').first(); await q.fill('sao paulo'); await expect(first).toContainText('São Paulo'); await expect(first).toContainText('Brazil');
+  await q.fill('london'); await expect(first).toContainText('United Kingdom'); await first.click();
+  await expect(page.locator('[name=lat]')).toHaveValue('51.51'); await expect(page.locator('[name=lng]')).toHaveValue('-0.13');
+});

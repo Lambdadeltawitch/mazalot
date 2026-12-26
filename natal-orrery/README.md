@@ -73,7 +73,7 @@ The two exports write, and Import, Paste JSON and drag-and-drop read, one JSON f
 
 ## Place list
 
-The offline place search uses the GeoNames `cities15000` data set, licensed CC BY 4.0 (<https://www.geonames.org/>); the page credits it in its footer. The list is fetched at build time only and embedded in the page, which never fetches it. It holds 25,566 places with a population of at least 22,000, each as name, region, country, time zone, and latitude and longitude rounded to 0.01 degree (about 1 km), about 0.97 MB in `src/data/cities.js`. Names are GeoNames' main names, so a place is found under that name ("Munich", not "München"). Towns below the cutoff are not in the list: use "Can't find your town?". To rebuild or change the cutoff, see `build-cities.py` under Layout.
+The offline place search uses the GeoNames `cities15000` data set, licensed CC BY 4.0 (<https://www.geonames.org/>); the page credits it in its footer. The list is fetched at build time only and embedded in the page, which never fetches it. It holds 25,566 places with a population of at least 22,000, each as name, region, country, time zone, and latitude and longitude rounded to 0.01 degree (about 1 km), packed to about 0.34 MB in `src/data/cities.js` and unpacked by `src/app/cities-unpack.js` when the search is first used. Names are GeoNames' main names, so a place is found under that name ("Munich", not "München"). Towns below the cutoff are not in the list: use "Can't find your town?". To rebuild or change the cutoff, see `build-cities.py` under Layout.
 
 ## Building from source
 
@@ -85,6 +85,8 @@ node build.mjs path/to/out.html
 ```
 
 No frameworks and no dependencies: Node 18 or later is enough. The output is byte-for-byte the file in `dist/`.
+
+The page stays under 2 MB, and `check/static.js` fails if it grows past that. To keep it there the build leaves out whole-line `//` comments, the town list is packed, and the second (accented) file of each font holds only Latin Extended-A, combining marks and the letters the page and its town names use; another letter falls back to a system font.
 
 ## Layout
 

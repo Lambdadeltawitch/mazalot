@@ -147,5 +147,16 @@ if (own) {
   check('the header and the link preview use the name in the title', page.includes('<h1>Mazalot <span>Orrery</span>') && tag('og:title') === 'Mazalot Orrery' && !page.includes('Natal Orrery'));
 }
 
+// The town list is packed (build-cities.py); the page's own reader must agree with zlib on every column, and give whole towns back.
+{
+  const box = { window: {}, atob, TextDecoder }, src = p => fs.readFileSync(path.join(__dirname, '..', 'src', p), 'utf8'), list = (/\/\*CITIES-BEGIN\*\/[\s\S]*?\/\*CITIES-END\*\//.exec(page) || [''])[0];
+  vm.runInNewContext(list + src('app/cities-unpack.js') + ';window.unpack = unpackCities; window.inflate = inflateRaw', box);
+  const D = box.window.CITIES || {}, cols = Object.keys(D).filter(k => k !== 'n'), off = cols.filter(k => { const b = Buffer.from(D[k], 'base64'); return !Buffer.from(box.window.inflate(new Uint8Array(b))).equals(require('zlib').inflateRawSync(b)); });
+  const R = box.window.unpack(D), at = (name, zone, lat, lng) => R.name.some((x, i) => x === name && R.zone[i] === zone && Math.abs(R.lat[i] - lat) < 0.02 && Math.abs(R.lng[i] - lng) < 0.02);
+  const whole = R.name.length === D.n && R.name.every((x, i) => x && R.zone[i] && R.cty[i] && Math.abs(R.lat[i]) <= 90 && Math.abs(R.lng[i]) <= 180);
+  check('the packed town list unpacks to whole towns', cols.length === 8 && !off.length && whole && D.n > 20000 && at('London', 'Europe/London', 51.51, -0.13) && at('Shanghai', 'Asia/Shanghai', 31.22, 121.46) && at('Владимир', 'Europe/Moscow', 56.14, 40.4) && at('Quito', 'America/Guayaquil', -0.23, -78.52), `${D.n} towns` + (off.length ? ', differs from zlib: ' + off.join(', ') : ''));
+}
+if (own) { const mb = fs.statSync(file).size / 1e6; check('the page stays under 2 MB', mb < 2, mb.toFixed(2) + ' MB'); }
+
 if (failed) { console.log(failed + ' check(s) failed'); process.exit(1); }
 console.log('all static checks passed');
