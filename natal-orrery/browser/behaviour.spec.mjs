@@ -797,7 +797,9 @@ test('Systems: a system that is off takes its tabs, periods and matching with it
   await expect(page.locator('.pane')).not.toContainText(/Vimshottari|Yogini|Chara dasha|Muhurta/);
   await page.locator('[data-tgroup=now]').click(); await expect(page.locator('.pane')).toContainText('Firdaria'); await expect(page.locator('.pane')).not.toContainText(/Vimshottari|Yogini|Chara dasha/);
   await page.locator('[data-tgroup=moon]').click(); await expect(page.locator('.pane')).not.toContainText('Muhurta');
-  await page.locator('.tabs [data-tab=synastry]').click(); await expect(page.locator('.pane')).not.toContainText('Kuta');
+  await importChart(page, madeUp('Made-up partner', { date: '1985-06-20', time: '12:00', tz: 'UTC', lat: 40, lng: 20 })); await page.locator('.tabs [data-tab=synastry]').click();
+  await expect(page.locator('.pane')).toContainText('Made-up partner'); await expect(page.locator('.pane')).not.toContainText(/Kuta matching|Yoni koota/i);
+  await setSystem(page, 'vedic', 'simple'); await expect(page.locator('.pane')).toContainText(/Kuta matching/i); await expect(page.locator('.pane')).toContainText(/Yoni koota/i);
   await setSystem(page, 'vedic', 'adv'); await setSystem(page, 'west', 'off'); await page.locator('.tabs [data-tab=timing]').click(); await expect(page.locator('[data-tgroup=wperiods]')).toHaveCount(0);
   await page.locator('[data-tgroup=now]').click(); await expect(page.locator('.pane')).toContainText('Yogini'); await expect(page.locator('.pane')).not.toContainText(/Firdaria|Profections|Zodiacal Releasing/);
 });
@@ -808,6 +810,15 @@ test('Systems: Simple and Advanced move every system but one turned off by hand,
   await master(0); expect(await tabsOn(page)).toEqual(expect.arrayContaining(['guide', 'western', 'jyotish'])); await master(1);
   expect(await tabsOn(page)).toContain('yours'); expect(await tabsOn(page)).not.toContain('world'); await page.locator('.tabs [data-tab=jyotish]').click(); await expect(page.locator('.pane [data-jgroup]').first()).toBeVisible();
   await page.reload(); expect(await tabsOn(page)).not.toContain('world'); expect(await tabsOn(page)).toContain('yours');
+});
+
+test('Systems: the switches keep their own ids beside Start here, and Simple takes the time-lord rings off the wheel', async ({ page }) => {
+  await openChart(page); await page.locator('.tabs [data-tab=timing]').click(); await page.locator('[data-tgroup=now]').click(); await page.locator('#tlhalo').click();
+  const rings = page.locator('svg title', { hasText: 'rules now in:' }); expect(await rings.count()).toBeGreaterThan(0);
+  if (isPhone(page)) await page.locator('#menubtn').click(); await page.locator('[data-adv="0"]:visible').first().click(); await expect(rings).toHaveCount(0);
+  await page.locator('.tabs [data-tab=guide]').click(); if (await page.locator('[data-sysopen]').getAttribute('aria-expanded') === 'false') await page.locator('[data-sysopen]').click();
+  await expect(page.locator('[data-sys="west:off"]')).toHaveCount(2); const twice = await page.evaluate(() => { const ids = [...document.querySelectorAll('[id]')].map(e => e.id); return ids.filter((x, i) => ids.indexOf(x) !== i); }); expect(twice).toEqual([]);
+  await page.locator('.sysbar [data-sys="vedic:off"]').click(); await page.locator('#findq').fill('muhurta'); await page.locator('.findopt', { hasText: 'turns on Vedic' }).first().click(); await expect(page.locator('.pane')).toContainText('Muhurta');
 });
 
 test('Systems: Start here asks which astrology you use, and Find opens a panel of a system that is off', async ({ page }) => {

@@ -1831,18 +1831,18 @@ const sysOfTab = tab => { const k = Object.keys(SYSTEMS).find(x => SYSTEMS[x].ta
 const tabShown = tab => { const q = sysOfTab(tab); return !q || sysOn(...q); };
 function sysSet(k, v) { SYS_SET = { ...SYS_SET, [k]: v }; store.set('systems', SYS_SET); CACHE = {}; }
 function sysNeed(k, need) { if (!sysOn(k, need)) sysSet(k, need); } // raise a system far enough to show something, never lower it
-function sysFollow() { SYS_SET = Object.fromEntries(Object.entries(SYS_SET).filter(([, v]) => v === 'off')); store.set('systems', SYS_SET); } // the switch at the top was pressed
+function sysFollow() { SYS_SET = Object.fromEntries(Object.entries(SYS_SET).filter(([, v]) => v === 'off')); store.set('systems', SYS_SET); CACHE = {}; } // the switch at the top was pressed
 // the sub-panels of a tab at its system's level, and the level one of them needs
 const subNeed = (tab, k) => { const q = sysOfTab(tab); return !q ? null : [q[0], q[1] === 'adv' || (SYS_SIMPLE[tab] ? !SYS_SIMPLE[tab].includes(k) : tab === 'western' && !WX_SIMPLE.includes(k)) ? 'adv' : 'simple']; };
 const subsShown = (tab, list) => { const L = list.filter(x => { const q = subNeed(tab, x[0]); return !q || sysOn(...q); }), O = SYS_SIMPLE[tab], q = sysOfTab(tab); return O && !sysOn(q[0], 'adv') ? L.sort((a, b) => O.indexOf(a[0]) - O.indexOf(b[0])) : L; };
 const subPick = (tab, list, k) => { const L = subsShown(tab, list); return L.some(x => x[0] === k) ? k : (L[0] || list[0])[0]; };
-const sysSeg = (k, long) => `<div class="sysrow"><span class="syslab"><b id="sys-${k}${long ? '-l' : ''}">${SYSTEMS[k].label}</b>${long ? `<span class="tiny muted">${SYSTEMS[k].what}</span>` : ''}</span><div class="seg themeseg" role="group" aria-labelledby="sys-${k}${long ? '-l' : ''}">${SYS_LEVELS.map(([v, l]) => { const on = sysLevel(k) === v; return `<button type="button" data-sys="${k}:${v}" aria-pressed="${on}" class="${on ? 'on' : ''}">${l}</button>`; }).join('')}</div></div>`;
-const sysPanel = long => `<div class="syspanel">${Object.keys(SYSTEMS).map(k => sysSeg(k, long)).join('')}</div>`;
+const sysSeg = (k, at) => `<div class="sysrow"><span class="syslab"><b id="sys-${at}-${k}">${SYSTEMS[k].label}</b><span class="tiny muted">${SYSTEMS[k].what}</span></span><div class="seg themeseg" role="group" aria-labelledby="sys-${at}-${k}">${SYS_LEVELS.map(([v, l]) => { const on = sysLevel(k) === v; return `<button type="button" data-sys="${k}:${v}" aria-pressed="${on}" class="${on ? 'on' : ''}">${l}</button>`; }).join('')}</div></div>`;
+const sysPanel = at => `<div class="syspanel">${Object.keys(SYSTEMS).map(k => sysSeg(k, at)).join('')}</div>`; // at: where it stands, so both copies on a page keep their own ids
 // one line above the tabs says which systems are on; it opens the switches in place
 let SYS_OPEN = false;
 function sysBar() {
   const on = Object.keys(SYSTEMS).filter(k => sysOn(k)).map(k => SYSTEMS[k].label);
-  return `<div class="sysbar"><button type="button" class="chip" data-sysopen aria-expanded="${SYS_OPEN}" aria-controls="syspanel"><span class="muted">Showing</span> ${on.length === Object.keys(SYSTEMS).length ? 'all systems' : on.join(', ') || 'the shared tabs only'} <span aria-hidden="true">${SYS_OPEN ? '▴' : '▾'}</span></button>${SYS_OPEN ? `<div id="syspanel">${sysPanel(true)}</div>` : ''}</div>`;
+  return `<div class="sysbar"><button type="button" class="chip" data-sysopen aria-expanded="${SYS_OPEN}" aria-controls="syspanel"><span class="muted">Showing</span> ${on.length === Object.keys(SYSTEMS).length ? 'all systems' : on.join(', ') || 'the shared tabs only'} <span aria-hidden="true">${SYS_OPEN ? '▴' : '▾'}</span></button>${SYS_OPEN ? `<div id="syspanel">${sysPanel('bar')}</div>` : ''}</div>`;
 }
 document.addEventListener('click', ev => {
   const t = ev.target.closest && ev.target.closest('[data-sys],[data-sysopen]'); if (!t) return;
@@ -3668,7 +3668,7 @@ function findIndex() {
   TABS.forEach(([k, v]) => add(v, 'Tab', FIND_TOPICS[k], [['data-tab', k]], false, sysOfTab(k)));
   const subs = [['jyotish', 'data-jsub', JY_SUBS], ['yours', 'data-ysub', YL_SUBS], ['western', 'data-v5', WX_SUBS.map(([k, v]) => ['wxSub:' + k, v])], ['world', 'data-wsub', WS_SUBS], ['pro', 'data-pro', PRO_SUBS.map(([k, v]) => ['sub:' + k, v])], ['alfonsine', 'data-alfsub', [['hits', 'Chart hits'], ['parans', 'Parans'], ['stars', 'Stars'], ['consts', '48 Constellations']]], ['reading', 'data-rsub', [['chart', 'This chart'], ['all', 'Across all charts']]]];
   subs.forEach(([tab, attr, list]) => list.forEach(([k, v]) => add(v, tabLab[tab], FIND_TOPICS[k.replace(/^(wxS|s)ub:/, '')], [['data-tab', tab], [attr, k]], false, subNeed(tab, k.replace(/^wxSub:/, '')))));
-  [['now', 'Now', 'scrubber sky phase day ruler hour profections'], ['now', 'Time lords and the next changes', 'timeline all period systems', false, ['west', 'adv']], ['periods', 'Vedic periods', 'vimshottari dasha tree', false, ['vedic', 'simple']], ['periods', 'More Vedic periods', 'yogini chara dasha', false, ['vedic', 'adv']], ['wperiods', 'Western periods', 'zodiacal releasing firdaria profections hyleg kadkhuda alcocoden length of life time lords', false, ['west', 'adv']], ['moon', 'Moon & hours', 'moon calendar void of course planetary hours muhurta tara bala choosing a night'], ['slow', 'Slow sky', 'graphical ephemeris progressed moon crossings retrograde loops', true]].forEach(([k, n, kw, adv, sys]) => add(n, 'Timing', kw, [['data-tab', 'timing'], ['data-tgroup', k]], !!adv, sys));
+  [['now', 'Now', 'scrubber sky phase day ruler hour profections'], ['now', 'Time lords and the next changes', 'timeline all period systems', false, ['west', 'adv']], ['periods', 'Vedic periods', 'vimshottari dasha tree', false, ['vedic', 'simple']], ['periods', 'More Vedic periods', 'yogini chara dasha', false, ['vedic', 'adv']], ['wperiods', 'Western periods', 'zodiacal releasing firdaria profections hyleg kadkhuda alcocoden length of life time lords', false, ['west', 'adv']], ['moon', 'Moon & hours', 'moon calendar void of course planetary hours choosing a night'], ['moon', 'Muhurta', 'tara bala choosing a day', false, ['vedic', 'simple']], ['slow', 'Slow sky', 'graphical ephemeris progressed moon crossings retrograde loops', true]].forEach(([k, n, kw, adv, sys]) => add(n, 'Timing', kw, [['data-tab', 'timing'], ['data-tgroup', k]], !!adv, sys));
   Object.keys(LAYERS).forEach(k => { const l = LAYERS[k]; add(`${l.label} layer`, 'Layer · ' + l.group, (l.desc || '').slice(0, 160), [['layer', k]], false, l.group === 'Divisional' ? ['vedic', 'adv'] : null); });
   FIND_TOGGLES.forEach(([sel, label, kw, adv, has]) => { if (!has || has()) add(label, 'Wheel control', kw, [['sel', sel]], !!adv); });
   return out;
@@ -3729,7 +3729,7 @@ const sumSel = (r, sel, lab) => { const el = r.querySelector(sel); if (!el) retu
 const SUM_LINES = [
   { panel: 'Inspector', tab: 'inspect', sys: 'vedic', pick: r => sumKV(r, 'Dasha now') },
   { panel: 'Inspector', tab: 'inspect', sys: 'vedic', pick: r => sumKV(r, 'Atmakaraka') },
-  { panel: 'Inspector', tab: 'inspect', pick: r => sumKV(r, 'Birth star') },
+  { panel: 'Inspector', tab: 'inspect', sys: 'vedic', pick: r => sumKV(r, 'Birth star') },
   { panel: 'Inspector', tab: 'inspect', sys: 'vedic', pick: r => sumKV(r, 'Birth Nitya') || sumKV(r, 'Birth tithi') },
   { panel: 'Timing', tab: 'timing', part: 'now', sys: 'west', pick: r => sumCitem(r, 'Profections') },
   { panel: 'Gana counts', tab: 'yours', sub: ['ysub', 'gana'], pick: r => sumKV(r, /count/) },
@@ -4629,7 +4629,7 @@ function synastryPane(L) {
   const cRows = cross.slice(0, 45).map(x => tr([`${x.glyph} ${x.type}`, `${Bname} ${esc(nm(x.aid))}`, `${Aname} ${esc(nm(x.b))}`, `<span class="mono">${x.orbStr}</span>`]));
   if (sysOn('vedic')) h += kutaBox(Aname, Bname, PB);
   h += box(`Exact Cross-Aspects (${S.synSid ? 'Sidereal ' + ayWord() : 'Tropical'})`, cRows.length ? table(['Aspect', Bname, Aname, 'Orb'], cRows) : '<p class="muted">No cross-aspects within orb.</p>');
-  h += yoniKootaBox(Aname, Bname, NAT.moon.sid, PB.nat.moon.sid);
+  if (sysOn('vedic')) h += yoniKootaBox(Aname, Bname, NAT.moon.sid, PB.nat.moon.sid);
   return h;
 }
 function notesEditorHTML() {
@@ -6891,7 +6891,7 @@ function guidePane(L) {
   const legend = glyphs.map(id => `<span class="gleg"><span class="g">${GLYPH[id] || ''}&#xFE0E;</span> ${esc(nm(id))}</span>`).join('');
   const asp = Object.entries(ASP_COLOR).filter(([k]) => ASP_MAJOR.includes(k) || orbOf(k).on).map(([k, c]) => `<span class="gleg"><span class="gline" style="background:${c}"></span> ${k}</span>`).join('');
   let h = `<p class="lead">A birth chart drawn from the sky at the moment and place of birth. Everything is computed inside this page; charts are kept in this browser only.</p>`;
-  h += step(1, 'Which astrology do you use?', `<p>Turn on only what you use. The line above the tabs changes it later.</p>${sysPanel(true)}`);
+  h += step(1, 'Which astrology do you use?', `<p>Turn on only what you use. The line above the tabs changes it later.</p>${sysPanel('guide')}`);
   h += step(2, 'Enter a birth', `<p>Press <b>New</b> at the top and fill in the date, the time (as exact as known) and the birthplace. Without a time the chart uses noon, and the rising sign and houses are hidden. Several charts can be saved; switch between them with the list at the top.</p>`);
   h += step(3, 'Read the wheel', `<p>The outer band holds the twelve signs, starting with the rising sign on the left (the gold line marked AC). The numbers inside are the twelve houses. Each disc is a planet or point:</p><div class="glegs">${legend}</div><p>Lines across the middle are aspects, the angles between planets:</p><div class="glegs">${asp}</div><p>Click any disc, house number or line, and the ${go('inspect', 'Inspector')} explains it.</p>`);
   h += step(4, 'Change the layer', `<p>The layer buttons above the chart (Natal, Timing, Relationship; a <b>Layer</b> menu on phones) switch between the <b>Tropical</b> chart (Western), the <b>Sidereal</b> chart (Vedic, measured against the stars), the <b>Draconic</b> chart, and the timing charts: <b>Transits</b> (the sky on a chosen date against the birth chart), <b>Progressions</b>, <b>Solar arc</b>, and the <b>Solar return</b> and <b>Lunar return</b>. <b>Synastry</b> and <b>Composite</b> compare two saved charts.</p><p>The buttons at the top of the chart's frame switch the drawing: <b>Wheel</b>, or the Indian square charts <b>Diamond</b> (North), <b>South</b> and <b>East</b>.</p>`);
@@ -8309,7 +8309,7 @@ const PLAIN_TAB = {
   alfonsine: 'Shows which fixed stars stand beside the planets, from the star list of King Alfonso.',
   reading: 'Puts the chart into sentences.'
 };
-const PLAIN_TIMING = { now: () => S.advanced ? 'Shows what is running now and what changes next.' : 'Shows what is running now.', periods: () => sysOn('vedic', 'adv') ? 'Lists the chapters of life by three Vedic ways of dividing it, with dates.' : 'Lists the chapters of life, with dates.', wperiods: 'Lists the chapters of life by the Western and Persian time lords, with dates.', moon: 'Shows who rules each hour of the day, and what the Moon does through the month.', slow: 'Draws the slow planets across the months ahead, and the inner Moon that takes about 27 years to go round.' };
+const PLAIN_TIMING = { now: () => sysOn('vedic', 'adv') || sysOn('west', 'adv') ? 'Shows what is running now and what changes next.' : 'Shows what is running now.', periods: () => sysOn('vedic', 'adv') ? 'Lists the chapters of life by three Vedic ways of dividing it, with dates.' : 'Lists the chapters of life, with dates.', wperiods: 'Lists the chapters of life by the Western and Persian time lords, with dates.', moon: 'Shows who rules each hour of the day, and what the Moon does through the month.', slow: 'Draws the slow planets across the months ahead, and the inner Moon that takes about 27 years to go round.' };
 const withPlainTab = (html, k) => { const p = k === 'timing' ? PLAIN_TIMING[timingGroup()] : PLAIN_TAB[k], t = typeof p === 'function' ? p() : p; return t ? html.replace('</h3>', `</h3><p class="plainline"><b>In plain words:</b> ${esc(t)}</p>`) : html; };
 // ---------- pins: a star on each panel, and a row of the starred ones above the tabs that have panels ----------
 const PIN_TABS = { jyotish: [() => subsShown('jyotish', JY_SUBS), 'jsub'], yours: [() => subsShown('yours', YL_SUBS), 'ysub'], pro: [() => PRO_SUBS, null], world: [() => subsShown('world', WS_SUBS), null], western: [() => wxSubs(), null], timing: [() => timingGroups(), null] };
