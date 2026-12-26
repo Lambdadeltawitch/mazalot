@@ -12,13 +12,15 @@ compact list and, unless --dry, replaces the block between the markers
 renamed, so the target is never half-written). --dry still checks that the target
 exists and holds both markers.
 
-Data layout (one JS object, JSON-encoded):
-  z: IANA zone table, a: region-name table, c: country-name table,
-  d: one string, entries separated by newline, fields by tab:
-     name, region index, country index, zone index, lat, lng (entries are already sorted by population, largest first)
-  Indexes are base-36.
+Data layout (one JS object; src/app/cities-unpack.js reads it back when the birthplace search is first used):
+  n: how many towns. Every other field is a column, raw deflate in base64.
+  tables: JSON [IANA zones, regions, countries]; names: UTF-8, one a line
+  country, region, lat, lng: the step from the town before (country one byte, the others two); lat and lng in hundredths of a degree
+  zone: index of the zone; rank: the town's place by population, 0 the largest
+  Two-byte columns hold all the low bytes, then all the high ones; steps are zigzag-coded.
+  The rows stand by country, region and latitude, because neighbours pack best; rank puts them back in order.
 """
-import io, json, os, re, sys, urllib.request, zipfile
+import base64, io, json, os, re, sys, urllib.request, zipfile, zlib
 
 BASE = 'https://download.geonames.org/export/dump/'
 here = os.path.dirname(os.path.abspath(__file__))
@@ -61,7 +63,32 @@ zi, ri, ci = {}, {}, {}
 def idx(tab, d, v):
     if v not in d: d[v] = len(tab); tab.append(v)
     return d[v]
-b36 = lambda n: (lambda f: f(f, n))(lambda f, n: '0' if n == 0 else (f(f, n // 36).lstrip('0') + '0123456789abcdefghijklmnopqrstuvwxyz'[n % 36]))
+# pack:begin
+def pack(zones, regions, countries, towns):
+    """towns: (name, region index, country index, zone index, lat, lng) with the largest first -> the JS object as text"""
+    def col(b):
+        best = None
+        for strategy in (zlib.Z_DEFAULT_STRATEGY, zlib.Z_FILTERED):
+            c = zlib.compressobj(9, zlib.DEFLATED, -15, 9, strategy); d = c.compress(b) + c.flush()
+            if best is None or len(d) < len(best): best = d
+        return base64.b64encode(best).decode('ascii')
+    pairs = lambda v: bytes(x & 255 for x in v) + bytes(x >> 8 for x in v)
+    def zigzag(x):
+        x = (x + 32768) % 65536 - 32768
+        return 2 * x if x >= 0 else -2 * x - 1
+    steps = lambda v: [zigzag(a - b) for a, b in zip(v, [0] + v)]
+    rows = sorted(enumerate(towns), key=lambda e: (e[1][2], e[1][1], e[1][4], e[0]))
+    if len(rows) > 65535: sys.exit('too many towns for a two-byte rank')
+    country = [r[2] for _, r in rows]
+    data = {'n': len(rows),
+            'tables': col(json.dumps([zones, regions, countries], ensure_ascii=False, separators=(',', ':')).encode('utf-8')),
+            'names': col('\n'.join(r[0] for _, r in rows).encode('utf-8')),
+            'country': col(bytes(a - b for a, b in zip(country, [0] + country))),
+            'region': col(pairs(steps([r[1] for _, r in rows]))), 'zone': col(pairs([r[3] for _, r in rows])),
+            'lat': col(pairs(steps([round(r[4] * 100) for _, r in rows]))), 'lng': col(pairs(steps([round(r[5] * 100) for _, r in rows]))),
+            'rank': col(pairs([i for i, _ in rows]))}
+    return json.dumps(data, separators=(',', ':'))
+# pack:end
 ents = []
 for l in rows:
     p = l.split('\t')
@@ -74,10 +101,8 @@ ents.sort(key=lambda e: (-e[0], e[1]))
 out = []
 for pop, name, gid, reg, country, zone, lat, lng in ents:
     name = CITY_NAME_OVERRIDE.get(gid, name)
-    out.append('\t'.join([name, b36(idx(regions, ri, reg)), b36(idx(countries, ci, country)),
-                          b36(idx(zones, zi, zone)), '%.2f' % lat, '%.2f' % lng]))
-data = {'z': zones, 'a': regions, 'c': countries, 'd': '\n'.join(out)}
-js = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
+    out.append((name, idx(regions, ri, reg), idx(countries, ci, country), idx(zones, zi, zone), lat, lng))
+js = pack(zones, regions, countries, out)
 block = '/*CITIES-BEGIN*/window.CITIES=' + js + ';/*CITIES-END*/'
 print('cities: %d (min population %d), zones %d, regions %d, countries %d, bytes %d'
       % (len(out), min_pop, len(zones), len(regions), len(countries), len(block.encode('utf-8'))))
