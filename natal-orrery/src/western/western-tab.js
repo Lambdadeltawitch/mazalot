@@ -1,6 +1,6 @@
 // ---------- the Western tab: dates, dignities, condition, more timing, points, stars and the chart of a question ----------
 const WX_SUBS = [], WX_PANE = {}, WX_SIMPLE = ['wxdates', 'wxdign', 'wxcond', 'wxmoon'];
-const wxSubs = () => S.advanced ? WX_SUBS : WX_SUBS.filter(x => WX_SIMPLE.includes(x[0]));
+const wxSubs = () => subsShown('western', WX_SUBS);
 const wxSub = () => wxSubs().some(x => x[0] === V5.wxSub) ? V5.wxSub : 'wxdates';
 const wxAdd = (k, label, fn) => { WX_SUBS.push([k, label]); WX_PANE[k] = fn; };
 function westernPane(L) {

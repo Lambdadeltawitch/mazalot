@@ -19,7 +19,16 @@ The header keeps the chart picker with a "⋯" menu button beside it. The menu h
 
 ### Simple and Advanced
 
-A first visit starts in Simple: the core chart and the Start here guide. Advanced adds the divisional charts (one list beside the layer buttons), the "Overlays: N on" panel with the on/off extras for the wheel, the 3D views and the research tabs. The choice is kept in the browser; a browser that already had something saved by this page before the choice existed stays in Advanced.
+A first visit starts in Simple: the core chart, the Start here guide, and a few panels each of the Western and Jyotish tabs. Advanced adds the "Overlays: N on" panel with the on/off extras for the wheel and the 3D views, and sets every system to Advanced. The choice is kept in the browser; a browser that already had something saved by this page before the choice existed stays in Advanced.
+
+### Systems
+
+Western, Vedic, World and Your layer each have their own level in the "Showing …" line above the tabs, which opens in place, and in the first step of Start here: Off, Simple or Advanced (`src/app/systems.js`, saved as `natal-orrery.systems`).
+
+- A system nobody has set follows the Simple or Advanced switch. In Simple that means Western and Vedic at Simple, World and Your layer off.
+- Off hides the system's tabs, its lines in Summary and its boxes under Timing. Vedic also holds the divisional charts and kuta matching; Western also holds Pro math, Alfonsine and the Western periods.
+- Pressing Simple or Advanced moves every system along, except one that was turned off by hand.
+- The wheel, Positions, Aspects, the Inspector and Find are shared. The Inspector leaves out its Vedic lines (karaka, dasha, birth star) when Vedic is off. Find lists panels of a system that is off and turns it on when one is opened.
 
 ## Chart file format
 

@@ -515,12 +515,12 @@ function tripatakiPane() {
 
 // the panels by kind, so the menu stays short; a panel no group names goes to the last one
 const JY_GROUPS = [['Chart & strength', ['sudarsana', 'ashtaka', 'shadbala', 'yogas', 'doshas', 'natures', 'argala', 'arudha']], ['Points', ['points', 'sahams', 'release', 'hold']], ['Wheels & grids', ['sbc', 'kota', 'trident', 'directions', 'chakra']], ['Vargas & systems', ['vpair', 'cooc', 'ayanamsa', 'tally']], ['Time & birth day', ['panchanga', 'saturn', 'tripataki', 'varsha', 'tithipravesha', 'kalachakra', 'dashas', 'adhana', 'ayurdaya']]];
-function jyGroups() { const all = JY_SUBS.map(x => x[0]), named = JY_GROUPS.flatMap(g => g[1]), G = JY_GROUPS.map(([n, l]) => [n, l.filter(k => all.includes(k))]); G[G.length - 1][1].push(...all.filter(k => !named.includes(k))); return G; }
+function jyGroups() { const all = subsShown('jyotish', JY_SUBS).map(x => x[0]), named = JY_GROUPS.flatMap(g => g[1]), G = JY_GROUPS.map(([n, l]) => [n, l.filter(k => all.includes(k))]); G[G.length - 1][1].push(...all.filter(k => !named.includes(k))); return G.filter(x => x[1].length); }
 document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('[data-jgroup]'); if (!t) return; const k = t.dataset.jgroup, g = jyGroups().find(x => x[1][0] === k); if (g && g[1].includes(S.jsub)) return; S.jsub = k; REFOCUS = KEEP = `[data-jgroup="${k}"]`; render(); });
 function jyotishPane(L) {
-  const sub = JY_SUBS.some(x => x[0] === S.jsub) ? S.jsub : 'sudarsana';
+  const sub = subPick('jyotish', JY_SUBS, S.jsub), few = !sysOn('vedic', 'adv');
   const G = jyGroups(), g = G.find(x => x[1].includes(sub)) || G[0], lab = k => (JY_SUBS.find(x => x[0] === k) || ['', k])[1];
-  const nav = `<div class="subnav jygroups" role="group" aria-label="Kinds of Jyotish panel">${G.map(x => `<button class="chip ${x === g ? 'on' : ''}" data-jgroup="${x[1][0]}" aria-pressed="${x === g}">${esc(x[0])}</button>`).join('')}</div><div class="subnav jypanels" role="group" aria-label="${esc(g[0])}">${g[1].map(k => `<button class="chip ${sub === k ? 'on' : ''}" data-jsub="${k}" aria-pressed="${sub === k}">${esc(lab(k))}</button>`).join('')}</div>`;
+  const nav = few ? `<div class="subnav jypanels" role="group" aria-label="Jyotish">${subsShown('jyotish', JY_SUBS).map(([k]) => `<button class="chip ${sub === k ? 'on' : ''}" data-jsub="${k}" aria-pressed="${sub === k}">${esc(lab(k))}</button>`).join('')}</div>` : `<div class="subnav jygroups" role="group" aria-label="Kinds of Jyotish panel">${G.map(x => `<button class="chip ${x === g ? 'on' : ''}" data-jgroup="${x[1][0]}" aria-pressed="${x === g}">${esc(x[0])}</button>`).join('')}</div><div class="subnav jypanels" role="group" aria-label="${esc(g[0])}">${g[1].map(k => `<button class="chip ${sub === k ? 'on' : ''}" data-jsub="${k}" aria-pressed="${sub === k}">${esc(lab(k))}</button>`).join('')}</div>`;
   const note = ['ashtaka', 'sbc', 'kota', 'trident', 'saturn', 'tripataki'].includes(sub) ? `<p class="tiny muted">Transits and "you are here" follow the date in the controls (${fdt(S.date)}).</p>` : '';
   let body;
   try {
