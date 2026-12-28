@@ -170,9 +170,15 @@ function flagScan() {
     return out.sort((a, b) => a.date - b.date);
   });
 }
+// the line above the wheel is put away once it was read: the flag then marks Timing and its row there, and the line comes back when a flag changes
+const flagKey = () => { try { return sysOn('yours', 'adv') ? currentFlags().map(x => x.name + ' ' + x.nak).join('|') : ''; } catch (e) { console.error(e); return ''; } };
+const flagSeen = () => { const k = flagKey(); return !!k && inPlaces() && savedObject('flagSeen')[CUR.id] === k; };
+const flagSet = () => store.set('flagSeen', { ...Object.fromEntries(Object.entries(savedObject('flagSeen')).filter(([id]) => CHARTS.some(c => c.id === id))), [CUR.id]: flagKey() });
+const flagMark = () => '<span class="flagmark" role="img" aria-label="transit flag now" title="A transit flag is up now">⚑</span>';
 function flagBanner() {
+  if (flagSeen()) return '';
   if (!sysOn('yours', 'adv')) return '';
-  try { const f = currentFlags(); if (!f.length) return ''; return `<div class="flagbar" role="status"><span class="g">⚑</span> ${f.map(x => `<strong>${x.name}</strong> is in ${esc(x.nak)}, ${esc(x.why.join(' and '))}`).join('; ')}. <button type="button" class="linkbtn small" data-tab="yours" data-ysubgo="flags">See transit flags</button></div>`; } catch (e) { console.error(e); return ''; }
+  try { const f = currentFlags(); if (!f.length) return ''; return `<div class="flagbar" role="status"><span class="g">⚑</span> ${f.map(x => `<strong>${x.name}</strong> is in ${esc(x.nak)}, ${esc(x.why.join(' and '))}`).join('; ')}. <button type="button" class="linkbtn small" data-tab="yours" data-ysubgo="flags">See transit flags</button>${inPlaces() ? '<button type="button" class="linkbtn small" data-flagok>Got it</button>' : ''}</div>`; } catch (e) { console.error(e); return ''; }
 }
 function flagsPane() {
   const sens = sensitiveNaks(), cur = currentFlags(), all = flagScan(), now = S.date.getTime();

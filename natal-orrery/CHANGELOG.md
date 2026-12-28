@@ -10,8 +10,11 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 - Privacy: the AI reading asks a provider for its model list only when you press "Load model list", never just because the Reading panel is open. The browser now runs only the scripts built into the page. So a `Natal_Orrery-asteroids.js` lying beside a downloaded copy is no longer picked up by itself: load it once with "Load asteroid file" in Chiron & asteroids.
 - Almanac, fixed: "Sun, Moon and eclipses" holds the equinoxes, solstices and the Sun's other sign changes, which leave "Planets". Changing between a month and a year keeps the period. Saving a month and then a year no longer gives a calendar the same event twice (events imported from an earlier file may show twice once). Sign changes and the halfway points are marked on your chart, a marked aspect says which planet is on the point, and a tithi already running as the month begins is listed. The note says how far off the slowest planets' times can be.
 
-- Fixed: in the list beside a panel, the Off, Simple and Advanced switches of the systems covered the names and lines next to them. They now stand under them.
 - On a computer the list of tools stands at the left of the wheel, no longer between the wheel and the panel, and a button folds it to a narrow strip. The page remembers which you chose.
+- Each panel has a button, Hide the wheel, that gives it the whole width. The wheel comes back with the same button, or when Find or a pin opens something on it.
+- "Showing", with Simple, Advanced and the switch of each system, moved from the head of every list into the ⋯ menu. Its switches no longer cover the names next to them.
+- One heading of a list is open at a time, and the heading that holds the open tool is gold when it is closed.
+- The line about a transit flag has a button, Got it. It then leaves a mark on Timing and on its row there, and the line comes back when a flag changes.
 - Fixed: in a window 1000 to 1300 pixels wide the name and birth line were squeezed into a column a few letters wide, and pushed the wheel down.
 - In the four places, each tool of Moon & hours and of Synastry has its own row and opens alone, and Muhurta, Kuja and the rest say so when Vedic astrology is off.
 - All dashas is the side-by-side table: filter it by name, jump to a kind, press a name to open that dasha, and go back.
@@ -21,7 +24,7 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 
 - Each Method note is now one line, "Method and sources", that opens with a tap and names the kinds of source it rests on. Long notes are split into short paragraphs under small headings, and a few other long blocks into shorter paragraphs or lists. The wording is unchanged.
 
-- Four places, Chart, Timing, Together and Library, take the place of the row of tabs. Each has a list of its tools beside the panel (on a narrow screen it folds into a button), with the choice of systems and your pins at its head. On a phone the places are a bar at the foot, and outside Chart the wheel folds to one line. The old tabs can still be chosen under Layout in the ⋯ menu, for one release. New, Edit, Import and Export are in that menu too.
+- Four places, Chart, Timing, Together and Library, take the place of the row of tabs. Each has a list of its tools beside the panel (on a narrow screen it folds into a button), with your pins at its head. On a phone the places are a bar at the foot, and outside Chart the wheel folds to one line. The old tabs can still be chosen under Layout in the ⋯ menu, for one release. New, Edit, Import and Export are in that menu too.
 - Going to Together shows both charts on the wheel, and leaving it puts your layer back.
 - The Library has two new buttons, Start here and About and credits.
 - New in Timing, under Moon and hours: Almanac. It lists what the sky does in a month or a year: phases, eclipses, solstices and equinoxes, sign changes, planets that turn, and the angles between planets, with the tithis of the usual observances when the Vedic system is on. A gold line marks what falls on the open chart. The list can be saved for a calendar app; the file holds nothing about the chart.
