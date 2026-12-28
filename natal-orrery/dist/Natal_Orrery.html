@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-ursO0giExETI5NiJrsPxTS5Qj1QAJdfG2URCvuTkmXY=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-ffSiHJMuEMdMzYDLAPyGdqdEqvRaYyAyrqvwEUCzwZg='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-ursO0giExETI5NiJrsPxTS5Qj1QAJdfG2URCvuTkmXY=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-6z5dAzEheJHzP4MA8v7Q4aFXWPT57kfstvT3NwXsS54='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -56,6 +56,7 @@ header.top{display:flex; flex-wrap:wrap; gap:10px 18px; align-items:flex-end; ju
 .chip{border:1px solid var(--ctl); background:var(--panel); border-radius:999px; padding:4px 10px; font-size:12px; color:var(--muted); white-space:nowrap}
 /* selected card: back to the list it came from, close to show the overview again (44 px targets on every screen) */
 .selbar{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 10px}
+.panel .chip{white-space:normal; max-width:100%}
 .selbar .chip{min-height:44px; padding:8px 14px; font-size:14px; color:var(--text)}
 .chip.on{border-color:var(--gold); color:var(--gold); background:color-mix(in srgb, var(--gold) 4%, var(--panel))}
 .chip.thread.on.lilith{border-color:var(--rose); color:var(--rose); background:color-mix(in srgb, var(--rose) 12%, var(--panel))}
@@ -97,6 +98,7 @@ tr.cur td{background:color-mix(in srgb, var(--gold) 9%, transparent)}
 .prayer{white-space:pre-line; font-family:var(--serif); font-size:17px; line-height:1.45}
 .bar{position:relative; height:26px; border-radius:7px; overflow:hidden; display:flex; border:1px solid var(--line)}
 .bar > div{height:100%; font-size:10px; font-family:var(--mono); display:flex; align-items:center; justify-content:center; color:#0b0b12; overflow:hidden; white-space:nowrap; border-right:1px solid rgba(0,0,0,.25)}
+.bar > div{flex-wrap:wrap} .bar > div::before{content:''; height:100%} /* a name too long for its stretch goes to a line that is not shown, instead of being cut */
 .now{position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--text)}
 .note{border-left:3px solid var(--gold2); padding:4px 10px; background:color-mix(in srgb, var(--gold) 5%, transparent); border-radius:0 8px 8px 0; font-size:12.5px}
 a{color:var(--blue)}
@@ -105,8 +107,9 @@ footer{margin-top:22px; max-width:760px; font-size:13px; line-height:1.6; color:
 footer p{margin:0 0 6px}
 footer summary{padding:11px 0; cursor:pointer; color:var(--gold)}
 footer dl{margin:0} footer dt{color:var(--text); font-weight:600} footer dd{margin:0 0 12px}
-.wtools{display:flex; align-items:center; gap:6px; margin:0 0 6px}
+.wtools{display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; margin:0 0 6px}
 .seg.sm button{padding:4px 10px; font-size:11.5px}
+.wtools .seg.sm{flex-wrap:wrap; border-radius:14px}
 .wscroll{overflow:auto; max-height:min(86vh, 980px); border-radius:10px; -webkit-overflow-scrolling:touch}
 .wzoom{min-width:100%}
 .slither{animation:slither 1.8s linear infinite} @keyframes slither{to{stroke-dashoffset:-28}}
@@ -450,6 +453,8 @@ header.top .findbar{margin:0; width:260px}
 .flagmark{color:var(--rose); margin-left:6px}
 .qlist .pinrow{flex-wrap:wrap; overflow:visible}
 .qlist .pinrow .chip{flex:0 1 auto; min-width:0; max-width:100%; white-space:normal; overflow-wrap:anywhere; text-align:left; border-radius:14px}
+/* the open tool is drawn heavier without getting wider, so that no name wraps differently and moves the rows */
+.qlist .pinrow .chip.on, .qrow[aria-current]{font-weight:400; -webkit-text-stroke:.45px currentColor}
 .qlist ul{list-style:none; margin:0; padding:0}
 .qlist h4{margin:10px 0 2px; font-family:var(--mono); font-size:10.5px; text-transform:uppercase; letter-spacing:.12em; color:var(--faint)}
 .qgroup > summary{min-height:44px; display:flex; align-items:center; gap:6px; cursor:pointer}
@@ -457,7 +462,7 @@ header.top .findbar{margin:0; width:260px}
 .qgroup[open] > summary::before{content:'▾'; content:'▾' / ''}
 .qrow{display:block; width:100%; min-height:32px; padding:5px 8px 5px 18px; position:relative; text-align:left; border:0; border-left:3px solid transparent; background:transparent; color:var(--text); font-size:13.5px}
 .qrow:hover{background:var(--panel2)}
-.qrow[aria-current]{border-left-color:var(--gold); background:var(--panel2); font-weight:700; color:var(--gold)}
+.qrow[aria-current]{border-left-color:var(--gold); background:var(--panel2); color:var(--gold)}
 .qrow[aria-current]::before{content:'▸'; content:'▸' / ''; position:absolute; left:5px}
 .qrow .libtag{margin-left:6px}
 .vimall summary{min-height:44px; padding:10px 0; cursor:pointer; color:var(--gold)} .vimall .vimall{margin-left:14px}
@@ -4264,7 +4269,7 @@ function listColumn(index) {
   try { body = pinRow(index, false) + quarterList(index); } catch (e) { console.error(e); body = `<p class="mono small">${esc(e.message)}</p>`; }
   const name = QUARTERS.find(x => x[0] === QUARTER)[1];
   if (QUARTER === 'library') return `<div id="qlist" class="card qlist open">${body}</div>`; // only its two buttons: nothing to fold away
-  if (WIDE()) return `<div class="card qside${LIST_FOLDED ? ' folded' : ''}"><button type="button" class="chip fold listfold" data-listfold aria-expanded="${!LIST_FOLDED}" aria-controls="qlist"${LIST_FOLDED ? ` aria-label="Tools in ${name}" title="Show the tools in ${name}"` : ''}>${LIST_FOLDED ? '<span aria-hidden="true">▸</span>' : `<span aria-hidden="true">◂</span> Tools in ${name}`}</button><div id="qlist" class="qlist"${LIST_FOLDED ? ' hidden' : ''}>${body}</div></div>`;
+  if (WIDE()) return `<div class="card qside${LIST_FOLDED ? ' folded' : ''}" data-place="${QUARTER}"><button type="button" class="chip fold listfold" data-listfold aria-expanded="${!LIST_FOLDED}" aria-controls="qlist"${LIST_FOLDED ? ` aria-label="Tools in ${name}" title="Show the tools in ${name}"` : ''}>${LIST_FOLDED ? '<span aria-hidden="true">▸</span>' : `<span aria-hidden="true">◂</span> Tools in ${name}`}</button><div id="qlist" class="qlist"${LIST_FOLDED ? ' hidden' : ''}>${body}</div></div>`;
   return `<button type="button" class="chip fold listfold" data-listfold aria-expanded="${LIST_OPEN}" aria-controls="qlist">Tools in ${name} <span aria-hidden="true">${LIST_OPEN ? '▴' : '▾'}</span></button><div id="qlist" class="card qlist${LIST_OPEN ? ' open' : ''}">${body}</div>`;
 }
 function panelHead(index) {
@@ -4290,7 +4295,9 @@ function openFromList(id) {
   if (id.includes('#') && !SPLIT[id.split('#')[0]]) { findGo(e); return; }
   if (e.adv && !S.advanced) setAdvanced(true);
   if (e.sys && !sysOn(...e.sys)) sysNeed(...e.sys);
-  S.msg = ''; pinOpen(id); persist(); REFOCUS = `[data-row="${CSS.escape(id)}"]`; render();
+  S.msg = ''; pinOpen(id); persist(); REFOCUS = `[data-row="${CSS.escape(id)}"]`;
+  const top = () => { const l = document.querySelector('.qside'); return l ? l.getBoundingClientRect().top : 0; }, was = top(); render();
+  const up = top() - was; if (up < -1) window.scrollBy({ top: up, left: 0, behavior: 'instant' }); // a shorter panel ends the page sooner, which pushes the list up: the page follows, so the row stays under the pointer
   const head = document.querySelector('.panelhead h2');
   if (head && !head.offsetParent) return;
   const fold = document.querySelector('.listfold');
@@ -5649,10 +5656,12 @@ function tridentXY(k) {
   const P = { 28: [-34, 34], 1: [0, 10], 2: [34, 34], 3: [34, 82], 4: [34, 128], 5: [80, 170], 6: [135, 170], 7: [190, 170], 8: [210, 130], 9: [210, 84], 10: [210, 38], 11: [34, 214], 12: [34, 262], 13: [34, 310], 14: [34, 358], 15: [0, 404], 16: [-34, 358], 17: [-34, 310], 18: [-34, 262], 19: [-34, 214], 20: [-210, 38], 21: [-210, 84], 22: [-210, 130], 23: [-190, 170], 24: [-135, 170], 25: [-80, 170], 26: [-34, 128], 27: [-34, 82] };
   return P[k];
 }
+const sidePad = labels => Math.ceil(Math.max(0, ...labels.map(([t, room]) => t.length * 7 + 4 - room)));
 function tridentSVG(start28, title, mark, base) {
   base = base || 1;
   const cx = 300, y0 = 16, W = 600, H = 446;
-  let s = `<svg viewBox="0 0 ${W} ${H}" text-anchor="middle" class="jysvg jytri" role="img" aria-label="${esc(title)}">`;
+  const pad = sidePad([8, 9, 10, 20, 21, 22].map(k => { const cnt = (k - base + 28) % 28 + 1, nk = NAK28[(start28 + cnt - 1) % 28]; return [`${cnt} ${NAK_SHORT(nk)} ${mark(cnt, nk).txt || ''}`.trim(), 80]; }));
+  let s = `<svg viewBox="${-pad} 0 ${W + 2 * pad} ${H}" text-anchor="middle" class="jysvg jytri" role="img" aria-label="${esc(title)}">`;
   s += `<path d="M${cx},${y0 + 2} L${cx},${y0 + 420} M${cx - 210},${y0 + 14} L${cx - 210},${y0 + 152} L${cx + 210},${y0 + 152} L${cx + 210},${y0 + 14} M${cx - 210},${y0 + 4} l-10,22 M${cx - 210},${y0 + 4} l10,22 M${cx + 210},${y0 + 4} l-10,22 M${cx + 210},${y0 + 4} l10,22 M${cx},${y0 - 6} l-11,22 M${cx},${y0 - 6} l11,22" class="trishape"/>`;
   for (let k = 1; k <= 28; k++) {
     const [dx, dy] = tridentXY(k), x = cx + dx, y = y0 + dy, cnt = (k - base + 28) % 28 + 1, nk = NAK28[(start28 + cnt - 1) % 28], m = mark(cnt, nk), bar = [5, 6, 7, 23, 24, 25].includes(k), tip = [1, 15].includes(k);
@@ -5668,7 +5677,8 @@ const shoolaSpot = c => c === 1 ? 'handle foot' : c <= 7 ? `handle, left side, $
   : c === 20 ? 'right prong, inner side' : c === 21 ? 'right prong tip' : c <= 24 ? `right prong, outer side, ${ORD(c - 21)} from the tip` : c === 25 ? 'crossbar, right end' : `handle, right side, ${ORD(c - 25)} from the crossbar`;
 function shoolaSVG(base28, under, janma28) {
   const cx = 300, y0 = 40, W = 600, H = 480;
-  let s = `<svg viewBox="0 0 ${W} ${H}" text-anchor="middle" class="jysvg jytri" role="img" aria-label="Shoola chakra: the 28 stars on a trident from the base star at the foot of the handle">`;
+  const pad = sidePad([10, 11, 12, 22, 23, 24].flatMap(c => [[NAK_SHORT(NAK28[(base28 + c - 1) % 28]), 60], [(under[c] || []).join(' '), 60]]));
+  let s = `<svg viewBox="${-pad} 0 ${W + 2 * pad} ${H}" text-anchor="middle" class="jysvg jytri" role="img" aria-label="Shoola chakra: the 28 stars on a trident from the base star at the foot of the handle">`;
   s += `<path d="M${cx},${y0} L${cx},${y0 + 384} M${cx - 210},${y0} L${cx - 210},${y0 + 140} L${cx + 210},${y0 + 140} L${cx + 210},${y0}" class="trishape"/>`;
   for (let c = 1; c <= 28; c++) {
     const [dx, dy] = SHOOLA_XY[c], x = cx + dx, y = y0 + dy, nk = NAK28[(base28 + c - 1) % 28], mid = [1, 9, 13, 15, 21, 25].includes(c);
@@ -5731,7 +5741,8 @@ function tripatakiPane() {
   const ptOfSign = sg => (sg - vl + 12) % 12, at = {}; JY_PL.forEach(id => { const k = ptOfSign(prog[id].sign); (at[k] = at[k] || []).push(id); });
   const ben = id => id === 'moon' || !!JY_BENEFIC[id];
   const sc = 64, off = 40, W = sc * 4 + off * 2, P = i => [off + TRIPAT_PT[i][0] * sc, off + TRIPAT_PT[i][1] * sc];
-  let s = `<svg viewBox="0 0 ${W} ${W}" text-anchor="middle" class="jysvg jytrip" role="img" aria-label="Tripataki chakra for the year">`;
+  const pad = sidePad(TRIPAT_PT.map(([px], i) => [px === 0 || px === 4 ? (at[i] || []).map(id => JY_SHORT[id]).join(' ') : '', off - 14]));
+  let s = `<svg viewBox="${-pad} 0 ${W + 2 * pad} ${W}" text-anchor="middle" class="jysvg jytrip" role="img" aria-label="Tripataki chakra for the year">`;
   for (let k = 1; k <= 3; k++) { s += `<line x1="${off + k * sc}" y1="${off}" x2="${off + k * sc}" y2="${off + 4 * sc}" class="tline"/><line x1="${off}" y1="${off + k * sc}" x2="${off + 4 * sc}" y2="${off + k * sc}" class="tline"/>`; }
   const drawn = new Set(); TRIPAT_PT.forEach((_, i) => tripatLines(i).forEach(j => { const kk = [i, j].sort().join('-'); if (drawn.has(kk)) return; drawn.add(kk); const [a, b] = P(i), [c, d] = P(j); if (a !== c && b !== d) s += `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" class="tline diag"/>`; }));
   const moonPt = ptOfSign(prog.moon.sign), moonLines = tripatLines(moonPt);
@@ -8761,13 +8772,20 @@ function pinHere() {
 }
 const recentWith = here => !here || here === 'inspect' ? RECENT : [here].concat(RECENT.filter(x => x !== here)).slice(0, 12);
 const pinStar = (id, what) => { const on = PINS.includes(id); return `<button type="button" class="chip pinstar ${on ? 'on' : ''}" data-pinset="${esc(id)}" aria-pressed="${on}" title="${on ? `Take this ${what} off the row of pins` : `Keep this ${what} in the row of pins`}">${on ? '★ Pinned' : `☆ Pin this ${what}`}</button>`; };
+let SHOWN = null, SHOWN_IN = '';
+function recentShown(here, known) {
+  const at = inPlaces() ? QUARTER : 'tabs', fresh = () => known(recentWith(here).filter(x => !PINS.includes(x))).slice(0, 4).map(e => e.id);
+  const stays = SHOWN && SHOWN_IN === at && (at !== 'tabs' || !here || here === 'inspect' || PINS.includes(here) || SHOWN.includes(here));
+  if (stays) return [at, SHOWN];
+  const ids = fresh(); return [at, at !== 'tabs' && !ids.some(id => id !== here) ? [] : ids];
+}
 function pinRow(index = findIndex(), star = true) {
-  const here = pinHere(), all = index, R = recentWith(here);
+  const here = pinHere(), all = index;
   const known = ids => ids.map(id => all.find(e => e.id === id)).filter(e => e && !findTurnsOn(e));
   const chip = (e, mark) => { const l = e.id.startsWith('layer:') && e.id.slice(6), off = l && TU_OFF(l), on = l ? l === S.layer : e.id === here; return `<button type="button" class="chip ${on ? 'on' : ''}${off ? ' off' : ''}" data-pin="${esc(e.id)}" ${on ? 'aria-current="true"' : ''}${off ? 'aria-disabled="true" title="Needs the birth time"' : ''}>${mark}${e.where === 'Timing' ? 'Timing: ' : ''}${esc(e.label)}${off ? ' (needs time)' : ''}</button>`; };
-  const P = known(PINS), L = known(R.filter(x => !PINS.includes(x))).slice(0, 4);
-  queueMicrotask(() => { const r = recentWith(CUR && !S.form ? pinHere() : null); if (r.join() !== RECENT.join()) store.set('recent', RECENT = r); });
-  const recent = L.some(e => e.id !== here) ? `<span class="lab">Recent</span>${L.map(e => chip(e, '')).join('')}` : '';
+  const P = known(PINS), [at, ids] = recentShown(here, known), L = known(ids.filter(x => !PINS.includes(x)));
+  queueMicrotask(() => { SHOWN = ids; SHOWN_IN = at; const r = recentWith(CUR && !S.form ? pinHere() : null); if (r.join() !== RECENT.join()) store.set('recent', RECENT = r); });
+  const recent = (at === 'tabs' ? L.some(e => e.id !== here) : L.length) ? `<span class="lab">Recent</span>${L.map(e => chip(e, '')).join('')}` : '';
   return (star && here) || P.length || recent ? `<div class="pinrow" role="group" aria-label="Pinned and recent tools">${star && here ? pinStar(here, here.startsWith('dasha:') ? 'dasha' : 'panel') : ''}${P.map(e => chip(e, '<span aria-hidden="true">★ </span>')).join('')}${recent}</div>` : '';
 }
 function pinOpen(id) {
@@ -10858,9 +10876,11 @@ function render() {
   if (first && typing()) S.form = Object.assign(S.form || {}, formValues(first)); // a first chart being typed is kept, and another tab's chart does not take its place
   if (STALE && !S.form && !S.notesOpen) { STALE = false; try { chartsTake(chartsFresh()); if (!CUR && CHARTS[0]) loadChart(CHARTS[0]); } catch (e) { console.error(e); } }
   const ks = KEEP, k0 = ks && document.querySelector(ks), y0 = k0 && k0.getBoundingClientRect().top, x0 = k0 && k0.scrollLeft; KEEP = null;
+  const l0 = document.querySelector('.qside'), ly = l0 && l0.scrollTop; // the list of tools stays where it was scrolled to
   const w0 = document.querySelector('.wscroll'), mid = w0 && w0.scrollWidth && w0.scrollHeight ? [(w0.scrollLeft + w0.clientWidth / 2) / w0.scrollWidth, (w0.scrollTop + w0.clientHeight / 2) / w0.scrollHeight] : [.5, .5];
   if (!CUR || S.form) { app.innerHTML = formHTML(); initForm(); }
   else { chartRender(app); mount3DCanvas(); syncAnim3D(); phoneDiagrams(app); }
+  const l1 = ly && document.querySelector('.qside'); if (l1 && l1.dataset.place === l0.dataset.place) l1.scrollTop = ly;
   if (REFOCUS) { let e = document.querySelector(REFOCUS); REFOCUS = null; if (e && e.disabled) e = document.getElementById('layersel'); if (!e && inPlaces()) e = document.querySelector('.panelhead h2'); if (e) e.focus({ preventScroll: true }); }
   const w1 = document.querySelector('.wscroll'); if (w1 && S.zoom > 1) { w1.scrollLeft = mid[0] * w1.scrollWidth - w1.clientWidth / 2; w1.scrollTop = mid[1] * w1.scrollHeight - w1.clientHeight / 2; } // a zoomed chart keeps the part that was in view; at Fit it starts at its top
   if (k0) keepPlace(ks, y0, x0);
