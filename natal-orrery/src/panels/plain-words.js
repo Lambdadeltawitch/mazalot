@@ -50,6 +50,15 @@ const PLAIN = {
   bazi: 'The birth hour, day, month and year as four pairs of Chinese signs.', tibet: 'The birth year by the Tibetan elements, compared with the present year.', maya: 'The birth day in the Maya calendars.',
   manazil: 'Shows which of the 28 Arabic stations of the Moon each planet stands in.', egdecans: 'Shows which ten-day star of ancient Egypt each planet falls under.', mulapin: 'Sorts the planets into the three sky paths of Babylonia, by how far north or south they stand.', xiu: 'Shows which of the 28 Chinese lodges each planet stands in.',
   wxdates: 'Gives the dates on which the planets touch the places in this chart.', wxdign: 'Shows how much at home each planet is where it stands, and who hosts it.', wxcond: 'Shows what helps or holds back each planet beside its sign.', wxmoon: 'Follows the inner Moon through her phases, one round in about thirty years.', wxprog: 'Reads the days and months after birth as a picture of the years of life.', wxbound: 'Names the planet in charge of each stretch of years, as the rising degree moves on.', wxdec: 'Divides life into parts of ten years and nine months, one planet to each.', wxpoint: 'Finds two more sensitive points made by the horizon.', wxstar: 'Shows which stars came back into the night sky, or left it, around the birth.', wxhor: 'Reads the sky at the moment a question is asked.', wxelect: 'Looks through the next two weeks for good moments to begin something.', prashna: 'Reads the sky at the moment a question is asked, in the Indian way.',
+  wxarc: 'Moves the whole chart by as far as the inner Moon has gone since birth, and gives the dates that follow.',
+  wxconv: 'Reads the days before birth, backward, for the years after it.',
+  wxquot: 'Shows which planet the rising degree and the Midheaven are passing, on a wheel that turns once a year.',
+  wxkin: 'Casts a chart for each month\'s meeting of the Moon in the sky with the progressed Moon.',
+  wxbalb: 'Divides life among the seven planets, and shortens the share of those far from where they are strongest.',
+  wxhuber: 'Follows one point round the houses, six years to each, and says what it touches.',
+  wxvenus: 'Lists the eight-year rounds in which Venus comes back to her birth place.',
+  bmclock: 'Gives the dates on which the Black Moon returns to her birth place or stands across from it.',
+  kakshya: 'Shows in which weeks Saturn or Jupiter gives what the chart promises.',
   hebrew: 'The birth date in the Hebrew calendar, with the letters and readings tied to it.', babylon: 'The chart as a scribe of Babylon might have written it.', persia: 'The birth day in the Zoroastrian calendar, and the planets the Persian astrologers would have watched.'
 };
 // goes under the title of the panel's first box

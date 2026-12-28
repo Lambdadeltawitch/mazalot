@@ -2,6 +2,13 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## Unreleased
+
+- New in Timing, for transits and progressions: Lunar arc, Converse progressions, The turning angles (the daily angles of the progressed chart) and Kakshya, the weeks in which Saturn or Jupiter gives.
+- New in Timing, for periods and returns: Balbillus, the Age point of the Hubers, The Moon meets herself (kinetic lunar returns), Rounds of Venus and the Black Moon clock.
+- Each of them starts in Advanced, and says at its foot what its method rests on and what is this page's own reading.
+- Fixed: "Show on wheel" in a table stays on one line. On a phone it was squeezed into two or three.
+
 ## 1.19.0
 
 - Ayanamsa comparator, fixed: True Chitra takes Spica where its light appears to come from (with aberration), as Swiss Ephemeris does and as the planets on the page already were. The value moves by up to about 21″.
