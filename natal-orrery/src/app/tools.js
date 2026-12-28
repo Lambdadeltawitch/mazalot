@@ -34,7 +34,7 @@ const TOOL_ROWS = [
     ['timing:wperiods#Annual', 'Annual & monthly profections', 'Moves the rising sign one house for each year of life, and names the lord of the year.', 'profected time lord'],
     ['timing:wperiods#Zodiacal Releasing', 'Zodiacal Releasing', 'Divides life into chapters by sign, from the Lot of Fortune or Spirit.', 'valens peak loosing of the bond time lords'],
     ['timing:wperiods#Persian Firdaria', 'Persian Firdaria', 'Gives each planet a run of years in a fixed order, 75 in all.', 'firdar time lords'],
-    ['western:wxdec'], ['western:wxbound'],
+    ['western:wxdec'], ['western:wxbound'], ['western:wxbalb'], ['western:wxhuber'],
     ['timing:wperiods#Hyleg', 'Hyleg & kadkhuda', 'The old arithmetic for a length of life, shown as arithmetic and not as a forecast.', 'alcocoden giver of life length of life']]],
   ['Timing', 'Vedic periods', [
     ['timing:periods#Vimshottari', 'Vimshottari dasha', 'Divides life into chapters by planet, from the Moon\'s birth star. The one most used.', 'mahadasha antardasha tree'],
@@ -43,10 +43,10 @@ const TOOL_ROWS = [
     ['jyotish:kalachakra', 'Kalachakra dasha'], ['jyotish:dashas'],
     ['jyotish:varsha#Mudda', 'Mudda dasha', 'Fits the round of Vimshottari into one year.', 'varshaphal annual'], ['jyotish:ayurdaya']]],
   ['Timing', 'Transits and progressions', [
-    ['western:wxdates'], ['western:wxmoon'], ['western:wxprog'], ['pro:primary'],
+    ['western:wxdates'], ['western:wxmoon'], ['western:wxprog'], ['western:wxarc'], ['western:wxconv'], ['western:wxquot'], ['pro:primary'],
     ['timing:slow#Graphical ephemeris', 'Graphical ephemeris', 'Draws the slow planets as lines across the months ahead.', 'retrograde loops slow sky'],
-    ['jyotish:saturn'], ['yours:flags'], ['yours:eclipses']]],
-  ['Timing', 'Years and returns', [['pro:returns'], ['jyotish:varsha'], ['jyotish:tithipravesha'], ['jyotish:tripataki']]],
+    ['jyotish:saturn'], ['jyotish:kakshya'], ['yours:flags'], ['yours:eclipses']]],
+  ['Timing', 'Years and returns', [['pro:returns'], ['western:wxkin'], ['western:wxvenus'], ['yours:bmclock'], ['jyotish:varsha'], ['jyotish:tithipravesha'], ['jyotish:tripataki']]],
   ['Timing', 'Moon and hours', [
     ['timing:moon#Planetary hours', 'Planetary hours', 'Shows which planet rules each hour of the day.', 'chaldean day ruler'],
     ['timing:moon#A month of the Moon', 'A month of the Moon', 'Shows the Moon\'s phase and sign for each day of a month, and when she is void of course.', 'calendar void of course'],
