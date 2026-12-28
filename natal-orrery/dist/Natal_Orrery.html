@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-ursO0giExETI5NiJrsPxTS5Qj1QAJdfG2URCvuTkmXY=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-plpbCY1MsY7PRYqpJmoQuGR/BZ+YskzEgnleAeV7ry8='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-ursO0giExETI5NiJrsPxTS5Qj1QAJdfG2URCvuTkmXY=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-/1+vZF+ZiJP41z3rpIZQ3xH3DvW4GlXSJUTmPnXQBUw='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -493,7 +493,7 @@ header.top .findbar{margin:0; width:260px}
   .places .grid.folded.away{grid-template-columns:46px minmax(0,1fr)}
   .qside, .places .grid > .qlist{position:sticky; top:8px; align-self:start; max-height:calc(100vh - 16px); overflow:auto}
   .qside .listfold{margin:8px 10px 0; min-height:32px}
-  .qside.folded .listfold{display:block; margin:0; width:100%; min-height:44px; padding:10px 0; border:0} .qside.folded .listfold span{display:block; margin-inline:auto} .listfold .up{writing-mode:vertical-rl; margin-top:6px}
+  .qside.folded .listfold{display:flex; flex-direction:column; align-items:center; margin:0; width:100%; min-height:44px; padding:10px 0; border:0} .listfold .up{writing-mode:vertical-rl; margin-top:6px}
 }
 @media (max-width:999px){ .qlist{display:none} .qlist.open{display:block} }
 @media (max-width:700px){ .qrow{min-height:44px} .qlist h4{font-size:12px} }
@@ -4210,6 +4210,12 @@ let QUARTER = keyOr(store.get('quarter', 'chart'), PLACE_LISTS, 'chart'), LAST =
 let OPENED = null, OPENED_IN = '', LIST_LONG = false;
 const WQ = window.matchMedia ? window.matchMedia('(min-width: 1000px)') : { matches: true }, WIDE = () => WQ.matches;
 if (WQ.addEventListener) WQ.addEventListener('change', () => { if (CUR && inPlaces()) renderTyped(); });
+let WIN_H = innerHeight;
+window.addEventListener('resize', () => {
+  if (innerHeight === WIN_H) return; WIN_H = innerHeight;
+  const side = document.querySelector('.qside'); if (!side || !WIDE()) return;
+  const y = side.scrollTop; for (const g of side.querySelectorAll('.qgroup')) g.open = true; listFit(); side.scrollTop = y;
+});
 let LIST_FOLDED = store.get('listFolded', false) === true;
 let WHEEL_AWAY = store.get('wheelAway', false) === true;
 const wheelAway = () => inPlaces() && !MOB() && WHEEL_AWAY;
@@ -4364,7 +4370,7 @@ function wheelInView() {
   if (r && (r.bottom <= 0 || r.top >= innerHeight)) { w.tabIndex = -1; w.focus({ preventScroll: true }); w.scrollIntoView({ block: 'start' }); }
 }
 document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('[data-wheel]'); if (t) showOnWheel(t); });
-const DRAWS = '[data-thread],[data-act=toggle-alf],[data-mansring],[data-cringset],[data-mansag],[data-ephdate]';
+const DRAWS = '[data-thread],[data-act=toggle-alf],[data-mansring],[data-cringset],[data-mansag],[data-ephdate],#tlhalo,[data-paranjump]';
 document.addEventListener('click', ev => {
   const t = ev.target.closest && ev.target.closest(DRAWS); if (!t || !t.closest('.pane') || t.classList.contains('on') || !(wheelAway() || wheelFolded())) return;
   wheelShow(); setTimeout(wheelInView);
@@ -4844,7 +4850,7 @@ document.addEventListener('click', ev => { const t = ev.target.closest && ev.tar
 function timingPane(L) {
   const now = S.date, { md, ad, pd } = currentDasha(now), yg = currentYogini(now), fd = currentFirdar(now), p = place();
   const by0 = BIRTH.date.getUTCFullYear(), span0 = Date.UTC(by0, 0, 1), span1 = Date.UTC(by0 + 81, 0, 1), pct = t => ((t - span0) / (span1 - span0) * 100);
-  let bar = `<div class="bar">${DASHA.filter(m => m.end.getTime() > span0 && m.start.getTime() < span1).map(m => `<div style="width:${pct(Math.min(m.end, span1)) - pct(Math.max(m.start, span0))}%;background:${LORD_COLOR[m.lord]}" title="${m.lord} ${fdate(m.start)} to ${fdate(m.end)}"><span class="lordn${m.lord.length > 4 ? ' long' : ''}">${m.lord}</span><abbr aria-hidden="true">${m.lord.slice(0, 2)}</abbr></div>`).join('')}<span class="now" style="left:${Math.max(0, Math.min(100, pct(now.getTime())))}%"></span></div><p class="tiny">Mahadashas from birth to ${by0 + 80}; the line marks the scrubbed date.</p>`;
+  let bar = `<div class="bar">${DASHA.filter(m => m.end.getTime() > span0 && m.start.getTime() < span1).map(m => `<div style="width:${pct(Math.min(m.end, span1)) - pct(Math.max(m.start, span0))}%;background:${LORD_COLOR[m.lord]}" title="${m.lord} ${fdate(m.start)} to ${fdate(m.end)}"><span class="lordn${m.lord.length > 4 ? ' long' : ''}">${m.lord}</span><abbr title="${m.lord}">${m.lord.slice(0, 2)}</abbr></div>`).join('')}<span class="now" style="left:${Math.max(0, Math.min(100, pct(now.getTime())))}%"></span></div><p class="tiny">Mahadashas from birth to ${by0 + 80}; the line marks the scrubbed date.</p>`;
   const adRows = md ? md.antar.map(a => tr([a.lord, fdate(a.start), fdate(a.end)], a === ad ? 'class="cur"' : '')) : [];
   const pdRows = ad && ad.praty ? ad.praty.map(pr => tr([pr.lord, fdate(pr.start), fdate(pr.end)], pr === pd ? 'class="cur"' : '')) : [];
   const g = timingGroup(), on = k => g === k; let h = on('now') || on('slow') ? temporalScrubberHTML() : '';
@@ -10463,16 +10469,27 @@ function keepPlace(sel, y0, x0) {
 }
 let BACKY = null; // page scroll to restore after "Back to <tab>"
 let REFOCUS = null; // selector to focus after the next render (a render rebuilds the page, which drops focus)
-if (MQ.addEventListener) MQ.addEventListener('change', () => { const a = document.getElementById('app'); if (a && a.firstChild) { S.delAsk = false; renderTyped(); } });
+if (MQ.addEventListener) MQ.addEventListener('change', () => { const a = document.getElementById('app'); if (a && a.firstChild) { if (S.delAsk) { S.delAsk = false; REFOCUS = '#menubtn'; } renderTyped(); } });
+function sameAgain(e) {
+  if (e.id) return '#' + CSS.escape(e.id);
+  const d = [...e.attributes].find(x => x.name.startsWith('data-')); return d ? `[${d.name}="${CSS.escape(d.value)}"]` : null;
+}
 function renderTyped() {
-  const form = document.getElementById('chartform'); if (form) S.form = Object.assign(S.form || {}, formValues(form));
-  const kept = [...document.querySelectorAll('#pastetxt,.notescard textarea')].map(e => [e.id, e.value, e.scrollTop]), a = document.activeElement, tz = form && !document.getElementById('tzedit').hidden;
-  const at = a && a.id && a.closest('#chartform,.pastecard,.notescard') ? [a.id, a.selectionStart, a.selectionEnd] : null; // null where a field has no text cursor
+  const form = document.getElementById('chartform'), a = document.activeElement, sel = a && a !== document.body && sameAgain(a), tz = form && !document.getElementById('tzedit').hidden;
+  if (form && (S.form || typing())) S.form = Object.assign(S.form || {}, formValues(form)); // an untouched first form stays open to a chart from another tab
+  const kept = [...document.querySelectorAll('#app textarea,#app input')].filter(e => !e.closest('#chartform') && (e.matches('textarea') || (!/^(checkbox|radio|range|file)$/.test(e.type) && e.value !== e.defaultValue))).map(e => [sameAgain(e), e.value, e.scrollTop]).filter(x => x[0]);
+  const at = sel && [sel, a.selectionStart, a.selectionEnd]; // null where a field has no text cursor
+  if (kept.some(x => x[0] === '#findq')) FIND_OPEN = true; // on a phone Find is folded away until it is asked for
   render();
-  for (const [id, v, y] of kept) { const e = document.getElementById(id); if (e) { e.value = v; e.scrollTop = y; } }
+  for (const [q, v, y] of kept) { const e = document.querySelector(q); if (e) { e.value = v; e.scrollTop = y; if (e.matches('input')) saveOnLeave(e); if (e.id === 'findq') findShow(v); } }
   if (tz) { const b = document.getElementById('tzchange'); if (b && document.getElementById('tzedit').hidden) b.click(); }
-  const e = at && document.getElementById(at[0]); if (!e) return;
-  e.focus({ preventScroll: true }); if (at[1] != null) e.setSelectionRange(at[1], at[2]); e.scrollIntoView({ block: 'nearest' });
+  const e = at && document.querySelector(at[0]); if (!e) return;
+  e.focus({ preventScroll: true }); if (at[1] != null) e.setSelectionRange(at[1], at[2]); if (e.matches('input,textarea,select')) e.scrollIntoView({ block: 'nearest' });
+}
+function saveOnLeave(e) {
+  let done = false; const say = () => { if (done || !e.isConnected || e.value === e.defaultValue) return; const a = document.activeElement; if (a && a !== e && a !== document.body) REFOCUS = sameAgain(a); e.dispatchEvent(new Event('change', { bubbles: true })); };
+  e.addEventListener('change', () => { done = true; }); e.addEventListener('keydown', ev => { if (ev.key === 'Enter') say(); });
+  e.addEventListener('blur', () => setTimeout(say)); // later, because a redraw takes the field away with the focus in it
 }
 const EXPORT_HOLDS = { full: 'The file holds everything saved with the chart, including any name, birthplace and notes, so keep it private.', pub: 'The file has no name, place or notes, and rounded coordinates. It still holds the birth date, and the time if there is one.' };
 function menuHTML(places) {

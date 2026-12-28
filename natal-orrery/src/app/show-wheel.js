@@ -26,9 +26,9 @@ function wheelInView() {
   if (r && (r.bottom <= 0 || r.top >= innerHeight)) { w.tabIndex = -1; w.focus({ preventScroll: true }); w.scrollIntoView({ block: 'start' }); }
 }
 document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('[data-wheel]'); if (t) showOnWheel(t); });
-// The other buttons of a panel that draw on the wheel (a thread, the Alfonsine stars, a ring, a mansion, a mark of the ephemeris) keep
-// their own handlers. While the wheel is put away they first bring it back; one that takes its drawing off again does not.
-const DRAWS = '[data-thread],[data-act=toggle-alf],[data-mansring],[data-cringset],[data-mansag],[data-ephdate]';
+// The other buttons of a panel that draw on the wheel (a thread, the Alfonsine stars, a ring, a mansion, a mark of the ephemeris,
+// the current lords, a paran in the 3D view) keep their own handlers. While the wheel is put away they first bring it back; one that takes its drawing off again does not.
+const DRAWS = '[data-thread],[data-act=toggle-alf],[data-mansring],[data-cringset],[data-mansag],[data-ephdate],#tlhalo,[data-paranjump]';
 document.addEventListener('click', ev => {
   const t = ev.target.closest && ev.target.closest(DRAWS); if (!t || !t.closest('.pane') || t.classList.contains('on') || !(wheelAway() || wheelFolded())) return;
   wheelShow(); setTimeout(wheelInView);

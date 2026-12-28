@@ -53,6 +53,13 @@ let OPENED = null, OPENED_IN = '', LIST_LONG = false;
 // from 1000 px on, the list is a column of its own at the left of the wheel; it can be folded to a strip, and that is remembered
 const WQ = window.matchMedia ? window.matchMedia('(min-width: 1000px)') : { matches: true }, WIDE = () => WQ.matches;
 if (WQ.addEventListener) WQ.addEventListener('change', () => { if (CUR && inPlaces()) renderTyped(); });
+// a computer's window that gets taller or lower: which headings fit is worked out again
+let WIN_H = innerHeight;
+window.addEventListener('resize', () => {
+  if (innerHeight === WIN_H) return; WIN_H = innerHeight;
+  const side = document.querySelector('.qside'); if (!side || !WIDE()) return;
+  const y = side.scrollTop; for (const g of side.querySelectorAll('.qgroup')) g.open = true; listFit(); side.scrollTop = y;
+});
 let LIST_FOLDED = store.get('listFolded', false) === true;
 // on a computer or a tablet the wheel can be put away, so that a panel gets the whole width; that is remembered too
 let WHEEL_AWAY = store.get('wheelAway', false) === true;
