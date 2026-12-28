@@ -50,6 +50,16 @@ test('every row of every place opens its panel, named at its head, with no layou
   expect(bad).toEqual([]);
 });
 
+test('in the list of a place, no switch of a system covers its name or its line', async ({ page }) => {
+  await openChart(page, { controls: false }); await place(page, 'chart'); await openList(page); await page.locator('.qlist [data-sysopen]').click();
+  const rows = page.locator('.qlist .sysrow'); await expect(rows).toHaveCount(4);
+  const covered = await rows.evaluateAll(l => l.filter(r => {
+    const g = document.createRange(); g.selectNodeContents(r.querySelector('.syslab')); const t = g.getBoundingClientRect(), s = r.querySelector('.seg').getBoundingClientRect();
+    return Math.min(t.right, s.right) - Math.max(t.left, s.left) > 1 && Math.min(t.bottom, s.bottom) - Math.max(t.top, s.top) > 1;
+  }).map(r => r.textContent));
+  expect(covered).toEqual([]);
+});
+
 test('a place keeps the tool left in it, over a reload too', async ({ page }) => {
   await openChart(page, { controls: false });
   await place(page, 'chart'); await openList(page); await page.locator('[data-row=positions]').click();
