@@ -49,7 +49,8 @@ const TOOL_ROWS = [
   ['Timing', 'Years and returns', [['pro:returns'], ['jyotish:varsha'], ['jyotish:tithipravesha'], ['jyotish:tripataki']]],
   ['Timing', 'Moon and hours', [
     ['timing:moon#Planetary hours', 'Planetary hours', 'Shows which planet rules each hour of the day.', 'chaldean day ruler'],
-    ['timing:moon#A month of the Moon', 'A month of the Moon', 'Shows the Moon\'s phase and sign for each day of a month, and when she is void of course.', 'calendar void of course']]],
+    ['timing:moon#A month of the Moon', 'A month of the Moon', 'Shows the Moon\'s phase and sign for each day of a month, and when she is void of course.', 'calendar void of course'],
+    ['timing:moon#Almanac', 'Almanac', 'Lists what the sky does in a month or a year: phases, eclipses, sign changes, planets that turn and their angles.', 'calendar ephemeris events ingress station retrograde equinox solstice ekadashi shivaratri ics']]],
   ['Timing', 'Choose or ask', [
     ['timing:moon#Muhurta', 'Muhurta: choosing a night', 'Compares the coming nights with this chart\'s birth star and Moon sign.', 'tara bala chandrabala choosing a day', ['vedic', 'simple']],
     ['western:wxelect'], ['western:wxhor'], ['jyotish:prashna']]],
