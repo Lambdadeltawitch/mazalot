@@ -43,6 +43,20 @@ test('every date they give is right: the arc, the turning angles, the Moon\'s me
   for (const k of ['arc', 'angles', 'moon', 'lilith']) { expect(got.n[k], k).toBeGreaterThan(1); expect(got.worst[k], k).toBeLessThan(k === 'angles' ? 0.05 : 0.001); }
 });
 
+test('what the notes say of an uncertain birth time is so, and the arc table keeps to the aspects of its dates', async ({ page }) => {
+  await openInside(page); const at = async time => { await load(page, { ...ANN, time }); return page.evaluate(() => { const rows = h => [...h.matchAll(/data-when="(\d+)"[\s\S]*?<\/td><td>([\s\S]*?)<\/td>/g)].map(m => [+m[1], m[2].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()]); const arc = T.WX_PANE.wxarc(); return { arc: rows(arc), clock: rows(T.bmClockPane()), sextile: /sextile/.test(arc), note: arc + T.bmClockPane(), angles: /Ascendant|Midheaven/.test(T.bmClockPane().split('cast for')[1].split('</table>')[0]) }; }); };
+  const off = (A, B, pick) => Math.max(0, ...A.filter(([, x]) => pick(x)).map(([t, x]) => { const same = B.filter(([u, y]) => y === x).map(([u]) => Math.abs(u - t)); return same.length ? Math.min(...same) / 864e5 : 0; })), moon = x => /(^| )Moon/.test(x.replace(/Black Moon/g, '')), plain = x => !moon(x) && !/Ascendant|Midheaven/.test(x);
+  const a = await at('12:00'), b = await at('13:00'), c = await at('00:00'), d = await at('23:59'), none = await at(null);
+  expect(off(a.arc, b.arc, plain)).toBeLessThan(7); expect(off(a.arc, b.arc, moon)).toBeGreaterThan(10); expect(off(a.arc, b.arc, moon)).toBeLessThan(25);
+  for (const x of [c, d]) { expect(off(a.arc, x.arc, plain)).toBeLessThan(80); expect(off(a.clock, x.clock, () => true)).toBeGreaterThan(0.45); expect(off(a.clock, x.clock, () => true)).toBeLessThan(0.55); }
+  expect(a.sextile).toBe(false); expect(a.angles).toBe(true); expect(none.angles).toBe(false); expect(none.note).toContain('off by half a day'); expect(none.note).toContain('off by two months or a little more');
+});
+
+test('"Show on wheel" in a table stays on one line in the old tabs too', async ({ page }) => {
+  await openInside(page); await load(page, ANN);
+  for (const id of ['western:wxdates', 'western:wxarc', 'jyotish:kakshya', 'western:wxkin']) { await page.evaluate(id => { T.pinOpen(id); T.render(); }, id); const h = await page.locator('td .chip[data-when]').evaluateAll(l => Math.max(...l.map(e => e.offsetHeight))); expect(h, id).toBeGreaterThan(0); expect(h, id).toBeLessThan(48); }
+});
+
 test.describe('in the four places', () => {
   test.use({ navMode: 'places' });
   test('every newer panel has its row in Chart or Timing, fits the screen with the wheel shown and hidden, and keeps its buttons on one line', async ({ page }) => {
