@@ -417,10 +417,13 @@ function tridentXY(k) {
   const P = { 28: [-34, 34], 1: [0, 10], 2: [34, 34], 3: [34, 82], 4: [34, 128], 5: [80, 170], 6: [135, 170], 7: [190, 170], 8: [210, 130], 9: [210, 84], 10: [210, 38], 11: [34, 214], 12: [34, 262], 13: [34, 310], 14: [34, 358], 15: [0, 404], 16: [-34, 358], 17: [-34, 310], 18: [-34, 262], 19: [-34, 214], 20: [-210, 38], 21: [-210, 84], 22: [-210, 130], 23: [-190, 170], 24: [-135, 170], 25: [-80, 170], 26: [-34, 128], 27: [-34, 82] };
   return P[k];
 }
+// extra width at both sides of a diagram, for labels that would run past its edge: [text, the room it has] of each label at a side
+const sidePad = labels => Math.ceil(Math.max(0, ...labels.map(([t, room]) => t.length * 7 + 4 - room)));
 function tridentSVG(start28, title, mark, base) {
   base = base || 1;
   const cx = 300, y0 = 16, W = 600, H = 446;
-  let s = `<svg viewBox="0 0 ${W} ${H}" text-anchor="middle" class="jysvg jytri" role="img" aria-label="${esc(title)}">`;
+  const pad = sidePad([8, 9, 10, 20, 21, 22].map(k => { const cnt = (k - base + 28) % 28 + 1, nk = NAK28[(start28 + cnt - 1) % 28]; return [`${cnt} ${NAK_SHORT(nk)} ${mark(cnt, nk).txt || ''}`.trim(), 80]; }));
+  let s = `<svg viewBox="${-pad} 0 ${W + 2 * pad} ${H}" text-anchor="middle" class="jysvg jytri" role="img" aria-label="${esc(title)}">`;
   s += `<path d="M${cx},${y0 + 2} L${cx},${y0 + 420} M${cx - 210},${y0 + 14} L${cx - 210},${y0 + 152} L${cx + 210},${y0 + 152} L${cx + 210},${y0 + 14} M${cx - 210},${y0 + 4} l-10,22 M${cx - 210},${y0 + 4} l10,22 M${cx + 210},${y0 + 4} l-10,22 M${cx + 210},${y0 + 4} l10,22 M${cx},${y0 - 6} l-11,22 M${cx},${y0 - 6} l11,22" class="trishape"/>`;
   for (let k = 1; k <= 28; k++) {
     const [dx, dy] = tridentXY(k), x = cx + dx, y = y0 + dy, cnt = (k - base + 28) % 28 + 1, nk = NAK28[(start28 + cnt - 1) % 28], m = mark(cnt, nk), bar = [5, 6, 7, 23, 24, 25].includes(k), tip = [1, 15].includes(k);
@@ -437,7 +440,8 @@ const shoolaSpot = c => c === 1 ? 'handle foot' : c <= 7 ? `handle, left side, $
   : c === 20 ? 'right prong, inner side' : c === 21 ? 'right prong tip' : c <= 24 ? `right prong, outer side, ${ORD(c - 21)} from the tip` : c === 25 ? 'crossbar, right end' : `handle, right side, ${ORD(c - 25)} from the crossbar`;
 function shoolaSVG(base28, under, janma28) {
   const cx = 300, y0 = 40, W = 600, H = 480;
-  let s = `<svg viewBox="0 0 ${W} ${H}" text-anchor="middle" class="jysvg jytri" role="img" aria-label="Shoola chakra: the 28 stars on a trident from the base star at the foot of the handle">`;
+  const pad = sidePad([10, 11, 12, 22, 23, 24].flatMap(c => [[NAK_SHORT(NAK28[(base28 + c - 1) % 28]), 60], [(under[c] || []).join(' '), 60]]));
+  let s = `<svg viewBox="${-pad} 0 ${W + 2 * pad} ${H}" text-anchor="middle" class="jysvg jytri" role="img" aria-label="Shoola chakra: the 28 stars on a trident from the base star at the foot of the handle">`;
   s += `<path d="M${cx},${y0} L${cx},${y0 + 384} M${cx - 210},${y0} L${cx - 210},${y0 + 140} L${cx + 210},${y0 + 140} L${cx + 210},${y0}" class="trishape"/>`;
   for (let c = 1; c <= 28; c++) {
     const [dx, dy] = SHOOLA_XY[c], x = cx + dx, y = y0 + dy, nk = NAK28[(base28 + c - 1) % 28], mid = [1, 9, 13, 15, 21, 25].includes(c);
@@ -505,7 +509,8 @@ function tripatakiPane() {
   const ptOfSign = sg => (sg - vl + 12) % 12, at = {}; JY_PL.forEach(id => { const k = ptOfSign(prog[id].sign); (at[k] = at[k] || []).push(id); });
   const ben = id => id === 'moon' || !!JY_BENEFIC[id];
   const sc = 64, off = 40, W = sc * 4 + off * 2, P = i => [off + TRIPAT_PT[i][0] * sc, off + TRIPAT_PT[i][1] * sc];
-  let s = `<svg viewBox="0 0 ${W} ${W}" text-anchor="middle" class="jysvg jytrip" role="img" aria-label="Tripataki chakra for the year">`;
+  const pad = sidePad(TRIPAT_PT.map(([px], i) => [px === 0 || px === 4 ? (at[i] || []).map(id => JY_SHORT[id]).join(' ') : '', off - 14]));
+  let s = `<svg viewBox="${-pad} 0 ${W + 2 * pad} ${W}" text-anchor="middle" class="jysvg jytrip" role="img" aria-label="Tripataki chakra for the year">`;
   for (let k = 1; k <= 3; k++) { s += `<line x1="${off + k * sc}" y1="${off}" x2="${off + k * sc}" y2="${off + 4 * sc}" class="tline"/><line x1="${off}" y1="${off + k * sc}" x2="${off + 4 * sc}" y2="${off + k * sc}" class="tline"/>`; }
   const drawn = new Set(); TRIPAT_PT.forEach((_, i) => tripatLines(i).forEach(j => { const kk = [i, j].sort().join('-'); if (drawn.has(kk)) return; drawn.add(kk); const [a, b] = P(i), [c, d] = P(j); if (a !== c && b !== d) s += `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" class="tline diag"/>`; }));
   const moonPt = ptOfSign(prog.moon.sign), moonLines = tripatLines(moonPt);
