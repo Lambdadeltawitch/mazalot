@@ -68,7 +68,11 @@ tr.cur td{background:color-mix(in srgb, var(--gold) 9%, transparent)}
 .prayer{white-space:pre-line; font-family:var(--serif); font-size:17px; line-height:1.45}
 .bar{position:relative; height:26px; border-radius:7px; overflow:hidden; display:flex; border:1px solid var(--line)}
 .bar > div{height:100%; font-size:10px; font-family:var(--mono); display:flex; align-items:center; justify-content:center; color:#0b0b12; overflow:hidden; white-space:nowrap; border-right:1px solid rgba(0,0,0,.25)}
-.bar > div{flex-wrap:wrap} .bar > div::before{content:''; height:100%} /* a name too long for its stretch goes to a line that is not shown, instead of being cut */
+/* a name too long for its stretch is cut to two letters, and in a very thin one it is left to the title */
+.bar > div{container-type:inline-size} .bar abbr{display:none; text-decoration:none} .lordn.long{letter-spacing:-.02em}
+@container (max-width:52px){ .bar .lordn.long{display:none} .bar .lordn.long + abbr{display:inline} }
+@container (max-width:32px){ .bar .lordn{display:none} .bar .lordn + abbr{display:inline} }
+@container (max-width:14px){ .bar .lordn + abbr, .bar .lordn.long + abbr{display:none} }
 .now{position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--text)}
 .note{border-left:3px solid var(--gold2); padding:4px 10px; background:color-mix(in srgb, var(--gold) 5%, transparent); border-radius:0 8px 8px 0; font-size:12.5px}
 a{color:var(--blue)}
@@ -80,6 +84,7 @@ footer dl{margin:0} footer dt{color:var(--text); font-weight:600} footer dd{marg
 .wtools{display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; margin:0 0 6px}
 .seg.sm button{padding:4px 10px; font-size:11.5px}
 .wtools .seg.sm{flex-wrap:wrap; border-radius:14px}
+.zoomset{display:inline-flex; align-items:center; gap:6px; white-space:nowrap}
 .wscroll{overflow:auto; max-height:min(86vh, 980px); border-radius:10px; -webkit-overflow-scrolling:touch}
 .wzoom{min-width:100%}
 .slither{animation:slither 1.8s linear infinite} @keyframes slither{to{stroke-dashoffset:-28}}
@@ -276,7 +281,7 @@ body.dropping::after{content:'Drop a chart file to import it'; position:fixed; i
 .acgmap{width:100%; height:auto; display:block; border-radius:10px; margin:8px 0; --sea:color-mix(in srgb, var(--blue) 10%, var(--panel))} .acgsea{fill:var(--sea)} .acgland{fill:color-mix(in srgb, var(--text) 24%, var(--panel)); stroke:color-mix(in srgb, var(--text) 40%, var(--panel)); stroke-width:.5} .acggrid{stroke:var(--line); stroke-width:.4} .acgl{fill:none; stroke-width:1.3; opacity:.9} .acgAS{stroke-dasharray:5 3} .acgDS{stroke-dasharray:1.5 2.5} .acglab{font-size:8px; font-family:var(--mono); paint-order:stroke; stroke:var(--sea); stroke-width:2.5px; stroke-linejoin:round} .acgbirth{fill:var(--text); stroke:var(--bg); stroke-width:1.2}
 .devmaprow{display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; margin-top:6px} .devmap{font-size:12px; color:var(--muted); display:flex; gap:6px; align-items:center} .devmap input{width:130px; font-size:12px; padding:3px 7px}
 .flagbar{border:1px solid color-mix(in srgb, var(--rose) 60%, var(--line)); background:color-mix(in srgb, var(--rose) 8%, var(--panel2)); border-radius:10px; padding:6px 12px; margin:0 0 10px; font-size:13px}
-.flagbar .g{color:var(--rose)} .flagbar.big{font-size:14px; padding:9px 12px} .flagbar .linkbtn{min-height:24px; font-size:12.5px; padding:0 4px} .h.click{min-height:24px}
+.flagbar .g{color:var(--rose)} .flagbar.big{font-size:14px; padding:9px 12px} .flagbar .linkbtn{min-height:24px; font-size:12.5px; padding:0 4px} .flagbar .linkbtn + .linkbtn{margin-left:14px} .h.click{min-height:24px}
 .harmspec{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:6px;margin:6px 0 10px}.harmspec .chip{display:flex;align-items:center;gap:6px;justify-content:flex-start}.harmspec .hbar{display:inline-block;height:7px;min-width:2px;background:var(--gold);border-radius:4px}
 /* phone pass (v4.43): every tab reachable without sideways scrolling, view switch fits, long chips wrap, nothing under 12px */
 @media (max-width:640px){
@@ -414,12 +419,10 @@ header.top .findbar{margin:0; width:260px}
 .qmain{display:grid; grid-template-columns:minmax(0,1fr); gap:12px; align-content:start; min-width:0}
 .places .grid > *{min-width:0}
 .qlist{padding:8px 10px}
-.menu .sysbar{padding:0 8px}
-/* the menu is as narrow as a phone on every screen: the switches go under their system's name */
-.menu .sysrow{grid-template-columns:minmax(0,1fr); gap:4px}
-.menu .sysbar .themeseg{margin:4px 0}
-.menu .sysbar .chip[data-sysopen]{white-space:normal; width:100%; text-align:left}
-.menu:has(#syspanel){max-height:calc(100vh - 90px); overflow:auto}
+/* the list is narrow on every screen: the switches go under their system's name */
+.qlist .sysbar{padding:0 0 6px}
+.qlist .sysrow{grid-template-columns:minmax(0,1fr); gap:4px}
+.qlist .sysbar .chip[data-sysopen]{white-space:normal; text-align:left}
 .flagmark{color:var(--rose); margin-left:6px}
 .qlist .pinrow{flex-wrap:wrap; overflow:visible}
 .qlist .pinrow .chip{flex:0 1 auto; min-width:0; max-width:100%; white-space:normal; overflow-wrap:anywhere; text-align:left; border-radius:14px}
@@ -441,9 +444,13 @@ header.top .findbar{margin:0; width:260px}
 .panelhead .qpath{flex-basis:100%; margin:0; font-family:var(--mono); font-size:12px; color:var(--muted)}
 .panelhead h2{margin:0; font-family:var(--serif); font-size:21px; scroll-margin-top:8px}
 .panelhead .headbtns{margin-left:auto; display:flex; flex-wrap:wrap; gap:6px; justify-content:flex-end}
-.qgroup.holds:not([open]) > summary b{color:var(--gold)}
+.qgroup.holds:not([open]) > summary b{color:var(--gold)} .qgroup[open] > summary .holdtag{display:none}
+.qlone{border-top:1px solid var(--line2); padding:4px 0}
+.qlist .pinrow.recent{box-sizing:border-box; align-content:flex-start; border-top:1px solid var(--line2); border-bottom:0; margin:8px 0 0; padding:8px 0 0}
+.qlist #syspanel{padding-top:8px}
 .places header.top + .grid{margin-top:10px}
-/* the wheel is put away */
+/* the wheel is put away: running text keeps a width that can be read, tables take the whole */
+.away .pane :is(p,li,dd,summary,.note,.lead):not(.controls){max-width:72ch}
 .places .grid.away{grid-template-columns:minmax(0,1fr)}
 .places .pane .picker, .places .pane .jygroups, .places .pane .jypanels, .places .pane [data-alfsub]{display:none}
 .listfold, .wheelline{justify-self:start; min-height:44px}
@@ -456,10 +463,10 @@ header.top .findbar{margin:0; width:260px}
   .places .grid.folded.away{grid-template-columns:46px minmax(0,1fr)}
   .qside, .places .grid > .qlist{position:sticky; top:8px; align-self:start; max-height:calc(100vh - 16px); overflow:auto}
   .qside .listfold{margin:8px 10px 0; min-height:32px}
-  .qside.folded .listfold{display:block; margin:0; width:100%; min-height:44px; padding:0; border:0}
+  .qside.folded .listfold{display:block; margin:0; width:100%; min-height:44px; padding:10px 0; border:0} .qside.folded .listfold span{display:block; margin-inline:auto} .listfold .up{writing-mode:vertical-rl; margin-top:6px}
 }
 @media (max-width:999px){ .qlist{display:none} .qlist.open{display:block} }
-@media (max-width:700px){ .qrow{min-height:44px} }
+@media (max-width:700px){ .qrow{min-height:44px} .qlist h4{font-size:12px} }
 @media (max-width:640px){
   .app.places{padding-bottom:86px}
   .places :focus-visible{scroll-margin-bottom:90px} /* a focused control stops above the bar */

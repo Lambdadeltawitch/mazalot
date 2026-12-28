@@ -375,7 +375,7 @@ function chartToFile(rec, forcePublic) {
   return JSON.stringify(o, null, 2) + '\n';
 }
 // A chart's own settings in this browser: those of the chart `gone` are removed, and r's, from a file, are kept for the chart `id`.
-function chartSettings(gone, id, r) { for (const k of ['devmap', 'chakramap', 'bzsex']) { const all = store.get(k, {}), m = all && typeof all === 'object' ? all : {}, mine = r[k] && Object.keys(r[k]).length; if (!mine && !(gone && m[gone])) continue; if (gone) delete m[gone]; if (mine) m[id] = r[k]; store.set(k, m); } }
+function chartSettings(gone, id, r) { for (const k of ['devmap', 'chakramap', 'bzsex', 'flagSeen']) { const all = store.get(k, {}), m = all && typeof all === 'object' ? all : {}, mine = r[k] && Object.keys(r[k]).length; if (!mine && !(gone && m[gone])) continue; if (gone) delete m[gone]; if (mine) m[id] = r[k]; store.set(k, m); } }
 // clockOk: the reader has seen which moment the page takes for this birth (clockNoteHTML)
 // Puts a new chart into the list and opens it. r.rec is the chart, from the birth form (r.form) or from a file, which can bring the
 // chart's own settings (r.devmap, r.chakramap). It says "Imported" only when everything was written.

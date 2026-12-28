@@ -16,11 +16,20 @@ function showOnWheel(t) {
   if (TU_OFF(wheel)) return;
   S.layer = wheel; S.sel = null; S.msg = '';
   if (when) { const start = listDate(); S.date = new Date(+when); LIST_HOLD = { from: start, shown: +S.date }; CACHE = {}; }
-  WHEEL_OPEN = true; persist();
+  wheelShow(); persist();
   REFOCUS = when ? `[data-when="${when}"]` : `[data-wheel="${wheel}"][data-from="${from}"]`;
-  render();
-  // a wheel that is off the screen is gone to, and takes the focus with it
+  render(); wheelInView();
+}
+// a wheel that is off the screen is gone to, and takes the focus with it
+function wheelInView() {
   const w = document.querySelector('.wheelwrap'), r = w && w.getBoundingClientRect();
   if (r && (r.bottom <= 0 || r.top >= innerHeight)) { w.tabIndex = -1; w.focus({ preventScroll: true }); w.scrollIntoView({ block: 'start' }); }
 }
 document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('[data-wheel]'); if (t) showOnWheel(t); });
+// The other buttons of a panel that draw on the wheel (a thread, the Alfonsine stars, a ring, a mansion, a mark of the ephemeris) keep
+// their own handlers. While the wheel is put away they first bring it back; one that takes its drawing off again does not.
+const DRAWS = '[data-thread],[data-act=toggle-alf],[data-mansring],[data-cringset],[data-mansag],[data-ephdate]';
+document.addEventListener('click', ev => {
+  const t = ev.target.closest && ev.target.closest(DRAWS); if (!t || !t.closest('.pane') || t.classList.contains('on') || !(wheelAway() || wheelFolded())) return;
+  wheelShow(); setTimeout(wheelInView);
+}, true);

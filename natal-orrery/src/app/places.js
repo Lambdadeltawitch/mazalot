@@ -45,19 +45,21 @@ let PARTS = savedObject('parts');
 const partOf = key => !inPlaces() || !SPLIT[key] ? '' : SPLIT[key].includes(PARTS[key]) ? PARTS[key] : SPLIT[key][0];
 const setPart = (key, part) => { if (SPLIT[key]) { PARTS = { ...PARTS, [key]: part }; store.set('parts', PARTS); } };
 const wants = (key, name) => !partOf(key) || partOf(key) === name;
-const vedicOffBox = name => box(name, '<p class="muted">This belongs to Vedic astrology, which is off. Turn it on under Showing, in the ⋯ menu.</p>');
+const vedicOffBox = name => box(name, '<p class="muted">This belongs to Vedic astrology, which is off. Turn it on under Showing, at the top of the list.</p>');
 let QUARTER = keyOr(store.get('quarter', 'chart'), PLACE_LISTS, 'chart'), LAST = savedObject('quarterLast');
-// one heading of a list is open at a time: the one last pressed ('' for none), else the one that holds the open tool. Opening a tool starts over
-let GROUP = null, GROUP_FOR = '';
+// Every heading of a list that fits the screen is open. In a longer one only the heading that holds the open tool is, and pressing another
+// closes the rest. OPENED: the headings as the reader left them, until another place is opened (null: not touched yet).
+let OPENED = null, OPENED_IN = '', LIST_LONG = false;
 // from 1000 px on, the list is a column of its own at the left of the wheel; it can be folded to a strip, and that is remembered
 const WQ = window.matchMedia ? window.matchMedia('(min-width: 1000px)') : { matches: true }, WIDE = () => WQ.matches;
-if (WQ.addEventListener) WQ.addEventListener('change', () => { if (CUR && inPlaces()) render(); });
+if (WQ.addEventListener) WQ.addEventListener('change', () => { if (CUR && inPlaces()) renderTyped(); });
 let LIST_FOLDED = store.get('listFolded', false) === true;
 // on a computer or a tablet the wheel can be put away, so that a panel gets the whole width; that is remembered too
 let WHEEL_AWAY = store.get('wheelAway', false) === true;
 const wheelAway = () => inPlaces() && !MOB() && WHEEL_AWAY;
 function wheelShow() { WHEEL_OPEN = true; if (WHEEL_AWAY) { WHEEL_AWAY = false; store.set('wheelAway', false); } }
-const wheelBtn = () => MOB() ? '' : `<button type="button" class="chip wheelaway" data-wheelaway title="${WHEEL_AWAY ? `${esc(LAYERS[S.layer].label)}, ${fdate(S.date)}` : 'Give this panel the whole width'}">${WHEEL_AWAY ? 'Show the wheel' : 'Hide the wheel'}</button>`;
+// the way back is wheelLine, which stands in the wheel's place
+const wheelBtn = () => MOB() || WHEEL_AWAY ? '' : '<button type="button" class="chip wheelaway" data-wheelaway title="Give this panel the whole width">Hide the wheel</button>';
 const listFolded = () => WIDE() && LIST_FOLDED && QUARTER !== 'library';
 let ROW = '', LIST_OPEN = false, WHEEL_OPEN = false, FIND_OPEN = false, SHOW_HIDDEN = false, WHEEL_BEFORE = store.get('wheelBefore', null);
 // the pin id of what is open, with the panels that no list holds standing for the row that leads to them
@@ -110,21 +112,39 @@ function quarterList(index) {
       return li ? (label ? `<h4>${label}</h4>` : '') + `<ul>${li}</ul>` : '';
     }).join('');
     if (!n) return '';
-    if (GROUP_FOR !== QUARTER + ' ' + open) { GROUP = null; GROUP_FOR = QUARTER + ' ' + open; }
-    const shown = GROUP === null ? holds : GROUP === head;
-    return head ? `<details class="qgroup${holds ? ' holds' : ''}" data-qgroup="${esc(head)}"${shown ? ' open' : ''}><summary><b>${head}</b> <span class="muted">· ${n}</span>${flag && body.includes('data-row="yours:flags"') ? flag : ''}</summary>${body}</details>` : body;
+    if (head && n === 1) return `<div class="qlone">${body}</div>`; // one tool needs no heading over it
+    return head ? `<details class="qgroup${holds ? ' holds' : ''}" data-qgroup="${esc(head)}" open><summary><b>${head}</b> <span class="muted">· ${n}</span>${holds ? '<span class="libtag holdtag">open tool</span>' : ''}${flag && body.includes('data-row="yours:flags"') ? flag : ''}</summary>${body}</details>` : body;
   }).join('');
   const lib = QUARTER === 'library' ? `<p><button type="button" class="chip" data-tab="guide">Start here</button> <button type="button" class="chip" data-about>About and credits</button></p>` : '';
   const more = hidden ? `<p class="small muted">${hidden} not shown. <button type="button" class="chip" data-showhidden aria-pressed="false">Show them</button></p>` : SHOW_HIDDEN ? '<p class="small muted"><button type="button" class="chip" data-showhidden aria-pressed="true">Hide the ones that are off</button></p>' : '';
   return heads + lib + more;
 }
-// the list column: the pins, then the place's own list. Under 1000 px wide it folds into the button above it, else to a strip.
+// once the list is drawn, with every heading open: does it fit the screen, and which headings stay open? The open switches of Showing do not count.
+function listFit() {
+  const list = document.getElementById('qlist'); if (!list || !list.offsetHeight) return;
+  const panel = list.querySelector('#syspanel'), groups = [...list.querySelectorAll('.qgroup')], held = list.querySelector('.qgroup.holds');
+  LIST_LONG = list.offsetHeight - (panel ? panel.offsetHeight : 0) > innerHeight - 70; // 70: the button over the list, and the margins
+  if (OPENED_IN !== QUARTER) { OPENED = null; OPENED_IN = QUARTER; }
+  const row = held && held.querySelector('[aria-current]').dataset.row;
+  if (OPENED && row && OPENED.row !== row) { OPENED.add(held.dataset.qgroup); OPENED.row = row; }
+  for (const g of groups) g.open = OPENED ? OPENED.has(g.dataset.qgroup) : !LIST_LONG || g === held;
+}
+// a press on a heading. It stays under the pointer: another heading above it closes only where the list or the page can scroll by as much
+function groupPress(head) {
+  const g = head.parentElement, side = g.closest('.qside'), y = head.getBoundingClientRect().top, off = () => head.getBoundingClientRect().top - y;
+  const settle = () => { const by = off(); if (!by) return; if (side) side.scrollTop += by; else window.scrollBy({ top: by, left: 0, behavior: 'instant' }); };
+  g.open = !g.open; settle();
+  if (g.open && LIST_LONG) for (const o of [...document.querySelectorAll('.qgroup[open]')].reverse()) if (o !== g) { o.open = false; settle(); if (Math.abs(off()) > 1) { o.open = true; settle(); } }
+  const held = document.querySelector('.qgroup.holds [aria-current]');
+  OPENED = new Set([...document.querySelectorAll('.qgroup[open]')].map(o => o.dataset.qgroup)); OPENED.row = held && held.dataset.row; OPENED_IN = QUARTER;
+}
+// the list column: what is shown, the pins, the place's own list, and at its foot the recent tools, where one more moves no row. Under 1000 px wide it folds into the button above it, else to a strip.
 function listColumn(index) {
   let body;
-  try { body = pinRow(index, false) + quarterList(index); } catch (e) { console.error(e); body = `<p class="mono small">${esc(e.message)}</p>`; }
+  try { body = sysBar() + pinRow(index, false, 'pins') + quarterList(index) + pinRow(index, false, 'recent'); } catch (e) { console.error(e); body = `<p class="mono small">${esc(e.message)}</p>`; }
   const name = QUARTERS.find(x => x[0] === QUARTER)[1];
   if (QUARTER === 'library') return `<div id="qlist" class="card qlist open">${body}</div>`; // only its two buttons: nothing to fold away
-  if (WIDE()) return `<div class="card qside${LIST_FOLDED ? ' folded' : ''}" data-place="${QUARTER}"><button type="button" class="chip fold listfold" data-listfold aria-expanded="${!LIST_FOLDED}" aria-controls="qlist"${LIST_FOLDED ? ` aria-label="Tools in ${name}" title="Show the tools in ${name}"` : ''}>${LIST_FOLDED ? '<span aria-hidden="true">▸</span>' : `<span aria-hidden="true">◂</span> Tools in ${name}`}</button><div id="qlist" class="qlist"${LIST_FOLDED ? ' hidden' : ''}>${body}</div></div>`;
+  if (WIDE()) return `<div class="card qside${LIST_FOLDED ? ' folded' : ''}" data-place="${QUARTER}"><button type="button" class="chip fold listfold" data-listfold aria-expanded="${!LIST_FOLDED}" aria-controls="qlist"${LIST_FOLDED ? ` aria-label="Tools in ${name}" title="Show the tools in ${name}"` : ''}>${LIST_FOLDED ? '<span aria-hidden="true">▸</span> <span class="up">Tools</span>' : `<span aria-hidden="true">◂</span> Tools in ${name}`}</button><div id="qlist" class="qlist"${LIST_FOLDED ? ' hidden' : ''}>${body}</div></div>`;
   return `<button type="button" class="chip fold listfold" data-listfold aria-expanded="${LIST_OPEN}" aria-controls="qlist">Tools in ${name} <span aria-hidden="true">${LIST_OPEN ? '▴' : '▾'}</span></button><div id="qlist" class="card qlist${LIST_OPEN ? ' open' : ''}">${body}</div>`;
 }
 // the head of the panel: where it is, its name and the star
@@ -136,19 +156,21 @@ function panelHead(index) {
   const name = here.startsWith('dasha:') ? (index.find(x => x.id === here) || e).label : rowName(quarterRows(QUARTER).find(r => r.id === row), e);
   return `<div class="panelhead"><p class="qpath">${path}</p><h2 tabindex="-1">${esc(name)}</h2><span class="headbtns">${wheelBtn()}${pinStar(here, here.startsWith('dasha:') ? 'dasha' : 'panel')}</span></div>`;
 }
-// on a phone, outside Chart, the wheel is one line until it is asked for
-const wheelLine = () => `<button type="button" class="chip fold wheelline" data-wheelfold aria-expanded="${WHEEL_OPEN}">Wheel: ${esc(LAYERS[S.layer].label)}, ${fdate(S.date)} · ${WHEEL_OPEN ? 'hide' : 'show'}</button>`;
+// on a phone, outside Chart, the wheel is one line until it is asked for; on a wider screen that line stands for a wheel that was put away
+const wheelLine = () => { const on = WHEEL_OPEN && !wheelAway(); return `<button type="button" class="chip fold wheelline" data-wheelfold aria-expanded="${on}">Wheel: ${esc(LAYERS[S.layer].label)}, ${fdate(S.date)} · ${on ? 'hide' : 'show'}</button>`; };
 const wheelFolded = () => inPlaces() && MOB() && QUARTER !== 'chart' && !WHEEL_OPEN;
 // what the Overview adds to the Summary: the choice of systems, and what is running now
 function overviewTop() {
   const now = [];
   if (sysOn('vedic')) { const { md, ad } = currentDasha(S.date); if (md) now.push(`${md.lord} mahadasha${ad ? `, ${ad.lord} antardasha until ${fdate(ad.end)}` : ''}`); }
   if (sysOn('west') && !tu()) { const p = E.profection(BIRTH.date, S.date, NAT.asc.trop, SID_ASC); now.push(`${ORD(p.house)} house profection, ${p.lord} as time lord`); }
-  return box('Which astrology do you use?', `<p class="small">Turn on only what you use. Showing, in the ⋯ menu, changes it later.</p>${sysPanel('overview')}`) +
+  return box('Which astrology do you use?', `<p class="small">Turn on only what you use. Showing, at the top of the list, changes it later.</p>${sysPanel('overview')}`) +
     (now.length ? box('Running now', `<p>${now.join('. ')}.</p><p><button type="button" class="chip" data-quarter="timing">Open Timing</button></p>`) : '');
 }
-// a press on a row: the same way in as Find, and the focus stays on the row (on a narrow screen, goes to the panel)
-function openFromList(id) {
+// chosen with the keyboard, a tool takes the focus to its panel, which is many stops further on
+function headFocus() { const h = document.querySelector('.panelhead h2'); if (h) { h.focus({ preventScroll: true }); h.scrollIntoView({ block: 'nearest' }); } }
+// a press on a row: the same way in as Find, and the focus stays on the row (on a narrow screen or from the keyboard, goes to the panel)
+function openFromList(id, byKey) {
   const e = findIndex().find(x => x.id === id); if (!e) return;
   ROW = id; LIST_OPEN = false;
   if (id.includes('#') && !SPLIT[id.split('#')[0]]) { findGo(e); return; }
@@ -159,6 +181,7 @@ function openFromList(id) {
   const up = top() - was; if (up < -1) window.scrollBy({ top: up, left: 0, behavior: 'instant' }); // a shorter panel ends the page sooner, which pushes the list up: the page follows, so the row stays under the pointer
   const head = document.querySelector('.panelhead h2');
   if (head && !head.offsetParent) return;
+  if (byKey && WIDE()) { headFocus(); return; }
   const fold = document.querySelector('.listfold');
   if (head && fold && !WIDE()) { head.focus({ preventScroll: true }); head.scrollIntoView({ block: 'start' }); }
 }
@@ -166,20 +189,16 @@ document.addEventListener('click', ev => {
   const t = ev.target.closest && ev.target.closest('[data-quarter],[data-row],[data-listfold],[data-wheelfold],[data-wheelaway],[data-flagok],[data-findfold],[data-showhidden],[data-about],[data-nav],.qgroup > summary'); if (!t) return;
   const d = t.dataset;
   if (d.quarter) { goQuarter(d.quarter); REFOCUS = `[data-quarter="${d.quarter}"]`; render(); window.scrollTo(0, 0); }
-  else if (d.row) openFromList(d.row);
+  else if (d.row) openFromList(d.row, !ev.detail); // a click that no pointer made
   else if ('listfold' in d) { if (WIDE()) { LIST_FOLDED = !LIST_FOLDED; store.set('listFolded', LIST_FOLDED); } else LIST_OPEN = !LIST_OPEN; REFOCUS = KEEP = '[data-listfold]'; render(); }
+  else if ('wheelfold' in d && wheelAway()) { wheelShow(); REFOCUS = '[data-ctltoggle]'; render(); wheelInView(); }
   else if ('wheelfold' in d) { WHEEL_OPEN = !WHEEL_OPEN; REFOCUS = KEEP = '[data-wheelfold]'; render(); }
-  else if ('wheelaway' in d) { WHEEL_AWAY = !WHEEL_AWAY; store.set('wheelAway', WHEEL_AWAY); REFOCUS = KEEP = '[data-wheelaway]'; render(); }
-  else if ('flagok' in d) { flagSet(); REFOCUS = '.panelhead h2'; render(); }
+  else if ('wheelaway' in d) { WHEEL_AWAY = true; store.set('wheelAway', true); REFOCUS = '[data-wheelfold]'; render(); document.querySelector('.wheelstrip').scrollIntoView({ block: 'nearest' }); }
+  else if ('flagok' in d) { flagSet(); render(); const h = document.querySelector('.panelhead h2, .pane h3'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } } // the Library has no head over its panel
   else if ('findfold' in d) { FIND_OPEN = !FIND_OPEN; REFOCUS = FIND_OPEN ? '#findq' : '[data-findfold]'; render(); }
   else if ('showhidden' in d) { SHOW_HIDDEN = !SHOW_HIDDEN; REFOCUS = KEEP = '[data-showhidden]'; render(); }
   else if ('about' in d) { const f = document.querySelector('footer'); f.tabIndex = -1; f.scrollIntoView({ block: 'start' }); f.focus({ preventScroll: true }); }
   else if (d.nav) { NAV = d.nav === 'tabs' ? 'tabs' : 'places'; store.set('nav', NAV); if (NAV === 'tabs') wheelBack(); REFOCUS = '#menubtn'; render(); }
-  // a heading opened closes the one that was open, and stays under the pointer
-  else {
-    const g = t.parentElement, y = t.getBoundingClientRect().top, side = g.closest('.qside'); GROUP = g.open ? '' : g.dataset.qgroup;
-    for (const o of document.querySelectorAll('.qgroup[open]')) if (o !== g) o.open = false;
-    const by = t.getBoundingClientRect().top - y; if (by && side) side.scrollTop += by; else if (by) window.scrollBy(0, by);
-  }
+  else { ev.preventDefault(); groupPress(t); }
 });
 const navSwitch = () => `<div class="seg themeseg" role="group" aria-label="Layout">${[['places', 'Four places'], ['tabs', 'Old tabs']].map(([v, l]) => `<button type="button" data-nav="${v}" aria-pressed="${NAV === v}" class="${NAV === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;

@@ -50,16 +50,15 @@ test('every row of every place opens its panel, named at its head, with no layou
   expect(bad).toEqual([]);
 });
 
-test('in the menu, no switch of a system covers its name or its line, and the menu stays open while levels are chosen', async ({ page }) => {
-  await openChart(page, { controls: false }); await place(page, 'chart'); await expect(page.locator('.qlist [data-sysopen]')).toHaveCount(0); await page.locator('#menubtn').click(); await page.locator('#menu [data-sysopen]').click(); await expect(page.locator('#menu [data-sysopen]')).toBeFocused();
-  const rows = page.locator('#menu .sysrow'); await expect(rows).toHaveCount(4);
+test('at the head of a list, no switch of a system covers its name or its line, and choosing a level keeps the focus', async ({ page }) => {
+  await openChart(page, { controls: false }); await place(page, 'chart'); await openList(page); await expect(page.locator('#menu [data-sysopen]')).toHaveCount(0); await page.locator('.qlist [data-sysopen]').click(); await expect(page.locator('.qlist [data-sysopen]')).toBeFocused();
+  const rows = page.locator('.qlist .sysrow'); await expect(rows).toHaveCount(4);
   const covered = await rows.evaluateAll(l => l.filter(r => {
     const g = document.createRange(); g.selectNodeContents(r.querySelector('.syslab')); const t = g.getBoundingClientRect(), s = r.querySelector('.seg').getBoundingClientRect();
     return Math.min(t.right, s.right) - Math.max(t.left, s.left) > 1 && Math.min(t.bottom, s.bottom) - Math.max(t.top, s.top) > 1;
   }).map(r => r.textContent));
   expect(covered).toEqual([]); expect(await faults(page)).toEqual([]);
-  for (const b of ['[data-sys="world:off"]', '[data-sys="yours:adv"]', '[data-adv="0"]', '[data-adv="1"]']) { await page.locator('#menu ' + b).click(); await expect(page.locator('#menu ' + b)).toBeFocused(); await expect(page.locator('#menu ' + b)).toHaveAttribute('aria-pressed', 'true'); }
-  await page.keyboard.press('Escape'); await expect(page.locator('#menu')).toBeHidden(); await expect(page.locator('#menubtn')).toBeFocused();
+  for (const b of ['[data-sys="world:off"]', '[data-sys="yours:adv"]', '[data-adv="0"]', '[data-adv="1"]']) { await page.locator('.qlist ' + b).click(); await expect(page.locator('.qlist ' + b)).toBeFocused(); await expect(page.locator('.qlist ' + b)).toHaveAttribute('aria-pressed', 'true'); }
 });
 
 test('on a computer the list stands left of the wheel, which touches the panel, and folds to a strip that is remembered', async ({ page }, ti) => {
@@ -67,12 +66,12 @@ test('on a computer the list stands left of the wheel, which touches the panel, 
   const x = () => page.evaluate(() => Object.fromEntries([['list', '.qside'], ['wheel', '.wheelwrap'], ['panel', '.panel']].map(([k, s]) => { const r = document.querySelector(s).getBoundingClientRect(); return [k, [Math.round(r.left), Math.round(r.right), Math.round(r.top)]]; })));
   const open = await x(); expect(open.list[1]).toBeLessThan(open.wheel[0]); expect(open.wheel[1]).toBeLessThan(open.panel[0]); expect(open.panel[0] - open.wheel[1]).toBeLessThan(20); expect(new Set([open.list[2], open.wheel[2], open.panel[2]]).size).toBe(1);
   const fold = page.locator('[data-listfold]'); await expect(fold).toHaveAttribute('aria-expanded', 'true'); await fold.click();
-  await expect(fold).toBeFocused(); await expect(fold).toHaveAttribute('aria-expanded', 'false'); await expect(fold).toHaveAccessibleName('Tools in Chart'); await expect(page.locator('#qlist')).toBeHidden();
+  await expect(fold).toBeFocused(); await expect(fold).toHaveAttribute('aria-expanded', 'false'); await expect(fold).toHaveAccessibleName('Tools in Chart'); await expect(page.locator('#qlist')).toBeHidden(); await expect(fold).toContainText('Tools');
   const shut = await x(); expect(shut.list[1] - shut.list[0]).toBeLessThan(50); expect(shut.wheel[1] - shut.wheel[0]).toBeGreaterThan(open.wheel[1] - open.wheel[0]);
   await page.reload(); await expect(page.locator('#qlist')).toBeHidden(); await fold.click(); await expect(page.locator('#qlist')).toBeVisible();
   // below 1000 px it is the button over the panel again; and the head keeps its shape in a window between the two
   await page.setViewportSize({ width: 900, height: 900 }); await expect(page.locator('.qside')).toHaveCount(0); await expect(page.locator('.qmain > [data-listfold]')).toBeVisible();
-  for (const width of [1000, 1100, 1200, 1300]) { await page.setViewportSize({ width, height: 900 }); expect((await page.locator('header.top').boundingBox()).height, `${width}`).toBeLessThan(170); }
+  for (const width of [1000, 1100, 1200, 1300]) { await page.setViewportSize({ width, height: 900 }); await expect(page.locator('.qside')).toHaveCount(1); expect((await page.locator('header.top').boundingBox()).height, `${width}`).toBeLessThan(170); }
 });
 
 test('the pins and recent tools at the head of a list wrap inside it, however long their names', async ({ page }) => {
@@ -90,24 +89,25 @@ test('the pins and recent tools at the head of a list wrap inside it, however lo
   }
 });
 
-test('a press on a tool lights it where it stands: no chip changes its order, no row moves and the list keeps its scroll', async ({ page }) => {
+test('a press on a tool lights it where it stands: a new one joins the recent tools at the end and the others keep their order, no row moves and the list keeps its scroll', async ({ page }) => {
   test.setTimeout(120000); if (isPhone(page) || page.viewportSize().width < 1000) await page.setViewportSize({ width: 1000, height: 800 });
   await openInside(page); await page.locator('#impfile').setInputFiles(EXAMPLE); await expect(page.locator('.msgbar')).toContainText('Imported');
   await page.evaluate(() => localStorage.setItem('natal-orrery.recent', JSON.stringify(['synastry#Black Moon', 'positions', 'aspects', 'synastry#Soul, Karaka']))); await page.reload();
   await page.emulateMedia({ reducedMotion: 'reduce' }); // no smooth scroll that runs on into the next press
   const moved = [];
   for (const q of ['chart', 'timing', 'together']) {
-    await place(page, q); const chips = () => page.locator('.qlist .pinrow [data-pin]').evaluateAll(l => l.map(e => e.dataset.pin)), order = await chips(); expect(order.length, q).toBeGreaterThan(1);
+    await place(page, q); const chips = () => page.locator('.qlist .pinrow [data-pin]').evaluateAll(l => l.map(e => e.dataset.pin)), order = await chips(); expect(order.length, q).toBeGreaterThan(1); let was = order;
+    const kept = async id => { const now = await chips(), old = was.filter(x => now.includes(x)); expect(now, id).toEqual(was.includes(id) ? was : [...old, ...now.filter(x => !was.includes(x))]); expect(was.length - old.length, id).toBeLessThan(2); expect(now.length).toBeLessThan(5); was = now; };
     // the page is not scrolled past the head: its foot pushes the list up, and a longer panel then lets it down again
     const press = async (sel, id) => {
       const e = page.locator(sel); await page.evaluate(() => window.scrollTo(0, Math.min(scrollY, document.querySelector('.places .grid').getBoundingClientRect().top + scrollY))); await e.scrollIntoViewIfNeeded(); const y = (await e.boundingBox()).y; await e.click(); await expect(e).toHaveAttribute('aria-current', /.+/);
-      if (/^(reading:chart|timing:w?periods|positions)#/.test(id)) return; // a box further down a longer panel: the page scrolls to it
-      const by = Math.round((await e.boundingBox()).y - y); if (Math.abs(by) > 4) moved.push(`${q} ${id}: ${by}px`); expect(await chips(), id).toEqual(order);
+      await kept(id); if (/^(reading:chart|timing:w?periods|positions)#/.test(id)) return; // a box further down a longer panel: the page scrolls to it
+      const by = Math.round((await e.boundingBox()).y - y); if (Math.abs(by) > 4) moved.push(`${q} ${id}: ${by}px`);
     };
     for (const id of await page.evaluate(q => window.T.quarterRows(q).map(r => r.id), q)) {
       const sel = `.qrow[data-row="${id}"]`; if (!await page.locator(sel).isVisible()) await page.locator('details.qgroup', { has: page.locator(sel) }).locator('summary').click(); await press(sel, id);
     }
-    for (const id of await page.evaluate(([q, order]) => { const own = window.T.quarterRows(q).map(r => r.id); return order.filter(id => own.includes(id)); }, [q, order])) { await page.locator(`.qlist .pinrow [data-pin="${id}"]`).click(); expect(await chips(), id).toEqual(order); }
+    for (const id of await chips()) if (await page.locator(`.qlist .pinrow [data-pin="${id}"]`).count() && await page.evaluate(([q, id]) => window.T.quarterRows(q).some(r => r.id === id), [q, id])) { await page.locator(`.qlist .pinrow [data-pin="${id}"]`).click(); expect(await chips(), id).toEqual(was); }
   }
   expect(moved).toEqual([]);
 });
@@ -119,27 +119,69 @@ test('in a narrow window every chart style is inside the wheel card', async ({ p
   }
 });
 
-test('the wheel can be put away to give a panel the width, stays away over a reload, and Find brings it back', async ({ page }, ti) => {
+test('the wheel can be put away: one line stays in its place, in every place and over a reload, and brings it back, as Find does', async ({ page }, ti) => {
   await openChart(page, { controls: false }); await place(page, 'chart');
   if (isPhone(page)) { await expect(page.locator('[data-wheelaway]')).toHaveCount(0); return; } // a phone folds the wheel to a line already
-  const b = page.locator('[data-wheelaway]'), wide = async () => (await page.locator('.panel').boundingBox()).width, w0 = await wide();
-  await b.click(); await expect(b).toBeFocused(); await expect(b).toHaveText('Show the wheel'); await expect(page.locator('.wheelwrap')).toHaveCount(0);
+  const hide = page.locator('[data-wheelaway]'), line = page.locator('.wheelstrip [data-wheelfold]'), wheel = page.locator('.wheelwrap'), wide = async () => (await page.locator('.panel').boundingBox()).width, w0 = await wide();
+  await hide.click(); await expect(line).toBeFocused(); await expect(line).toBeInViewport(); await expect(line).toContainText('Tropical'); await expect(wheel).toHaveCount(0); await expect(hide).toHaveCount(0);
   if (ti.project.name === 'desktop') expect(await wide()).toBeGreaterThan(w0 * 1.6);
-  for (const q of ['timing', 'together', 'library', 'chart']) { await place(page, q); expect(await faults(page), q).toEqual([]); }
-  await page.reload(); await expect(page.locator('.wheelwrap')).toHaveCount(0); await expect(b).toHaveText('Show the wheel');
-  await page.locator('#findq').fill('draconic'); await page.locator('.findopt', { hasText: 'Draconic' }).first().click(); await expect(page.locator('.wheelwrap svg[role=img]')).toBeVisible();
+  for (const q of ['timing', 'together', 'library', 'chart']) { await place(page, q); await expect(line, q).toBeVisible(); expect(await faults(page), q).toEqual([]); }
+  await page.reload(); await expect(wheel).toHaveCount(0); await place(page, 'library'); await line.click(); await expect(wheel).toBeVisible(); await expect(page.locator('[data-ctltoggle=layer]')).toBeFocused();
+  await place(page, 'chart'); await hide.click(); await page.locator('#findq').fill('draconic'); await page.locator('.findopt', { hasText: 'Draconic' }).first().click(); await expect(page.locator('.wheelwrap svg[role=img]')).toBeVisible();
 });
 
-test('one heading of a list is open at a time, and opening a tool opens the heading that holds it', async ({ page }) => {
+test('every button of a panel that draws on the wheel brings back one that was put away, and text beside no wheel keeps a readable width', async ({ page }) => {
+  test.skip(isPhone(page), 'a phone has no such button'); await openInside(page); await page.locator('#impfile').setInputFiles(EXAMPLE); await expect(page.locator('.msgbar')).toContainText('Imported');
+  for (const [id, sel] of [['threads', '[data-thread]'], ['alfonsine:hits', '[data-act=toggle-alf]'], ['world:manazil', '[data-mansring]'], ['world:manazil', '[data-mansag]'], ['world:xiu', '[data-cringset]'], ['timing:slow', '[data-ephdate]'], ['western:wxdates', '[data-when]']]) {
+    await page.evaluate(id => { const T = window.T; for (const k in T.S.threads) T.S.threads[k] = false; T.S.alfonsine = false; T.pinOpen(id); T.render(); }, id);
+    await page.locator('[data-wheelaway]').click(); await expect(page.locator('.wheelwrap')).toHaveCount(0);
+    await page.locator('.pane ' + sel).first().dispatchEvent('click'); await expect(page.locator('.wheelwrap'), `${id} ${sel}`).toBeVisible(); await expect(page.locator('.wheelwrap'), `${id} ${sel}`).toBeInViewport();
+  }
+  await page.setViewportSize({ width: 1440, height: 900 }); await page.locator('[data-wheelaway]').click();
+  for (const id of ['world:manazil', 'synastry', 'jyotish:yogas']) { await page.evaluate(id => { window.T.pinOpen(id); window.T.render(); }, id); expect(await page.locator('.pane p').evaluateAll(l => Math.max(...l.map(e => e.getBoundingClientRect().width / parseFloat(getComputedStyle(e).fontSize)))), id).toBeLessThan(50); }
+});
+
+test('a list that fits the screen has every heading open; in a longer one a heading pressed stays where it is, and the others close where that lets it', async ({ page }) => {
   await openChart(page, { controls: false }); await place(page, 'chart'); await openList(page);
-  const open = () => page.locator('.qgroup[open]').evaluateAll(l => l.map(x => x.dataset.qgroup));
+  const open = () => page.locator('.qgroup[open]').evaluateAll(l => l.map(x => x.dataset.qgroup)), head = n => page.locator(`.qgroup[data-qgroup="${n}"] > summary`);
+  const press = async n => { await head(n).scrollIntoViewIfNeeded(); const y = (await head(n).boundingBox()).y; await head(n).click(); expect(Math.abs((await head(n).boundingBox()).y - y), n).toBeLessThan(2); };
   expect(await open()).toEqual(['Basics']);
-  const vedic = page.locator('.qgroup', { has: page.locator('summary b', { hasText: /^Vedic$/ }) }), y = (await vedic.locator('summary').boundingBox()).y;
-  await vedic.locator('summary').click(); await expect.poll(open).toEqual(['Vedic']);
-  const top = page.viewportSize().height; expect((await vedic.locator('summary').boundingBox()).y).toBeLessThanOrEqual(Math.max(y + 2, top));
-  await expect(page.locator('.qgroup.holds')).toHaveAttribute('data-qgroup', 'Basics');
-  await vedic.locator('summary').click(); await expect.poll(open).toEqual([]);
-  await vedic.locator('summary').click(); await vedic.locator('.qrow').first().click(); await openList(page); expect(await open()).toEqual(['Vedic']);
+  await press('Vedic'); expect(await open()).toContain('Vedic'); await press('Western'); expect(await open()).not.toContain('Vedic'); await press('Your layer'); expect(await open()).toContain('Your layer');
+  await press('Vedic'); expect(await open()).not.toContain('Your layer');
+  await page.locator('.qgroup[data-qgroup="Vedic"] .qrow').first().click(); await openList(page); expect(await open()).toContain('Vedic');
+  await press('Vedic'); await expect(page.locator('.qgroup.holds .holdtag')).toBeVisible(); await expect(page.locator('.qgroup.holds')).toHaveAttribute('data-qgroup', 'Vedic');
+  // a short list, as a new visitor has it on a screen it fits
+  await page.setViewportSize({ width: Math.max(page.viewportSize().width, 390), height: 1180 }); await page.evaluate(() => localStorage.setItem('natal-orrery.advanced', 'false')); await page.reload(); await place(page, 'timing'); await openList(page);
+  expect(await page.locator('.qgroup:not([open])').count()).toBe(0); expect(await page.locator('.qgroup').count()).toBeGreaterThan(0);
+  expect(await page.locator('.qgroup').evaluateAll(l => l.filter(g => g.querySelectorAll('.qrow').length < 2).length)).toBe(0);
+});
+
+test('a tool chosen with the keyboard takes the focus to the heading of its panel', async ({ page }) => {
+  await openChart(page, { controls: false }); await place(page, 'chart'); await openList(page);
+  await page.locator('[data-row=positions]').focus(); await page.keyboard.press('Enter'); await expect(page.locator('.panelhead h2')).toBeFocused(); await expect(page.locator('.panelhead h2')).toHaveText('Positions'); await expect(page.locator('.panelhead h2')).toBeInViewport();
+});
+
+test('what is typed stays, with the cursor, when the window crosses 640 or 1000 px', async ({ page }) => {
+  await openChart(page, { controls: false }); const act = async a => { await page.locator('#menubtn').click(); await page.locator(`#menu [data-act=${a}]`).click(); }, size = page.viewportSize();
+  for (const [a, id, text] of [['paste', '#pastetxt', '{"typed":1}'], ['notes', '#nt-overview', 'a note'], ['edit', '#f-name', 'A new name']]) {
+    await page.setViewportSize(size); await act(a); await page.locator(id).fill(text); await page.locator(id).evaluate(e => e.setSelectionRange(2, 4));
+    for (const width of [390, 820, 1180, 820, 390]) { await page.setViewportSize({ width, height: 844 }); await page.waitForTimeout(60); await expect(page.locator(id), `${id} at ${width}`).toHaveValue(text); await expect(page.locator(id)).toBeFocused(); expect(await page.locator(id).evaluate(e => [e.selectionStart, e.selectionEnd])).toEqual([2, 4]); }
+    await page.locator(a === 'paste' ? '[data-act=paste-cancel]' : a === 'notes' ? '[data-act=notes-close]' : '[data-act=cancel]').click();
+  }
+});
+
+test('a removed chart leaves no read flag behind, and Got it in the Library moves the focus to the panel', async ({ page }) => {
+  await openInside(page); await page.locator('#impfile').setInputFiles(EXAMPLE); await place(page, 'library');
+  await page.evaluate(() => { const T = window.T; for (let i = 0; i < 400 && !T.currentFlags().length; i++) { T.S.date = new Date(+T.S.date + 30 * 864e5); T.clearCache(); } T.render(); });
+  await page.locator('[data-flagok]').click(); await expect(page.locator('.pane h3').first()).toBeFocused();
+  const seen = () => page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('natal-orrery.flagSeen') || '{}')).length); expect(await seen()).toBe(1);
+  await page.locator('#menubtn').click(); await page.locator('#menu [data-act=delete]').click(); await page.locator('[data-act=delete-yes]').click(); expect(await seen()).toBe(0);
+});
+
+test('in the bar of the great periods a name that does not fit is shortened, not cut or dropped', async ({ page }) => {
+  await openInside(page); await page.locator('#impfile').setInputFiles(EXAMPLE); await expect(page.locator('.msgbar')).toContainText('Imported'); await page.evaluate(() => { window.T.pinOpen('timing:periods'); window.T.render(); });
+  const bad = await page.locator('.pane .bar > div').evaluateAll(l => l.filter(d => d.getBoundingClientRect().width > 17).filter(d => { const on = [...d.children].filter(c => getComputedStyle(c).display !== 'none'), b = d.getBoundingClientRect(), r = on[0] && on[0].getBoundingClientRect(); return on.length !== 1 || r.left < b.left - .5 || r.right > b.right + .5; }).map(d => `${d.title} ${Math.round(d.getBoundingClientRect().width)}px`));
+  expect(await page.locator('.pane .bar > div').count()).toBeGreaterThan(3); expect(bad).toEqual([]);
 });
 
 test('a flag line that was read marks Timing and its row, and comes back for another flag', async ({ page }) => {

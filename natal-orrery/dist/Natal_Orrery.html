@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-ursO0giExETI5NiJrsPxTS5Qj1QAJdfG2URCvuTkmXY=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-6z5dAzEheJHzP4MA8v7Q4aFXWPT57kfstvT3NwXsS54='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-ursO0giExETI5NiJrsPxTS5Qj1QAJdfG2URCvuTkmXY=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-plpbCY1MsY7PRYqpJmoQuGR/BZ+YskzEgnleAeV7ry8='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -98,7 +98,11 @@ tr.cur td{background:color-mix(in srgb, var(--gold) 9%, transparent)}
 .prayer{white-space:pre-line; font-family:var(--serif); font-size:17px; line-height:1.45}
 .bar{position:relative; height:26px; border-radius:7px; overflow:hidden; display:flex; border:1px solid var(--line)}
 .bar > div{height:100%; font-size:10px; font-family:var(--mono); display:flex; align-items:center; justify-content:center; color:#0b0b12; overflow:hidden; white-space:nowrap; border-right:1px solid rgba(0,0,0,.25)}
-.bar > div{flex-wrap:wrap} .bar > div::before{content:''; height:100%} /* a name too long for its stretch goes to a line that is not shown, instead of being cut */
+/* a name too long for its stretch is cut to two letters, and in a very thin one it is left to the title */
+.bar > div{container-type:inline-size} .bar abbr{display:none; text-decoration:none} .lordn.long{letter-spacing:-.02em}
+@container (max-width:52px){ .bar .lordn.long{display:none} .bar .lordn.long + abbr{display:inline} }
+@container (max-width:32px){ .bar .lordn{display:none} .bar .lordn + abbr{display:inline} }
+@container (max-width:14px){ .bar .lordn + abbr, .bar .lordn.long + abbr{display:none} }
 .now{position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--text)}
 .note{border-left:3px solid var(--gold2); padding:4px 10px; background:color-mix(in srgb, var(--gold) 5%, transparent); border-radius:0 8px 8px 0; font-size:12.5px}
 a{color:var(--blue)}
@@ -110,6 +114,7 @@ footer dl{margin:0} footer dt{color:var(--text); font-weight:600} footer dd{marg
 .wtools{display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; margin:0 0 6px}
 .seg.sm button{padding:4px 10px; font-size:11.5px}
 .wtools .seg.sm{flex-wrap:wrap; border-radius:14px}
+.zoomset{display:inline-flex; align-items:center; gap:6px; white-space:nowrap}
 .wscroll{overflow:auto; max-height:min(86vh, 980px); border-radius:10px; -webkit-overflow-scrolling:touch}
 .wzoom{min-width:100%}
 .slither{animation:slither 1.8s linear infinite} @keyframes slither{to{stroke-dashoffset:-28}}
@@ -306,7 +311,7 @@ body.dropping::after{content:'Drop a chart file to import it'; position:fixed; i
 .acgmap{width:100%; height:auto; display:block; border-radius:10px; margin:8px 0; --sea:color-mix(in srgb, var(--blue) 10%, var(--panel))} .acgsea{fill:var(--sea)} .acgland{fill:color-mix(in srgb, var(--text) 24%, var(--panel)); stroke:color-mix(in srgb, var(--text) 40%, var(--panel)); stroke-width:.5} .acggrid{stroke:var(--line); stroke-width:.4} .acgl{fill:none; stroke-width:1.3; opacity:.9} .acgAS{stroke-dasharray:5 3} .acgDS{stroke-dasharray:1.5 2.5} .acglab{font-size:8px; font-family:var(--mono); paint-order:stroke; stroke:var(--sea); stroke-width:2.5px; stroke-linejoin:round} .acgbirth{fill:var(--text); stroke:var(--bg); stroke-width:1.2}
 .devmaprow{display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; margin-top:6px} .devmap{font-size:12px; color:var(--muted); display:flex; gap:6px; align-items:center} .devmap input{width:130px; font-size:12px; padding:3px 7px}
 .flagbar{border:1px solid color-mix(in srgb, var(--rose) 60%, var(--line)); background:color-mix(in srgb, var(--rose) 8%, var(--panel2)); border-radius:10px; padding:6px 12px; margin:0 0 10px; font-size:13px}
-.flagbar .g{color:var(--rose)} .flagbar.big{font-size:14px; padding:9px 12px} .flagbar .linkbtn{min-height:24px; font-size:12.5px; padding:0 4px} .h.click{min-height:24px}
+.flagbar .g{color:var(--rose)} .flagbar.big{font-size:14px; padding:9px 12px} .flagbar .linkbtn{min-height:24px; font-size:12.5px; padding:0 4px} .flagbar .linkbtn + .linkbtn{margin-left:14px} .h.click{min-height:24px}
 .harmspec{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:6px;margin:6px 0 10px}.harmspec .chip{display:flex;align-items:center;gap:6px;justify-content:flex-start}.harmspec .hbar{display:inline-block;height:7px;min-width:2px;background:var(--gold);border-radius:4px}
 /* phone pass (v4.43): every tab reachable without sideways scrolling, view switch fits, long chips wrap, nothing under 12px */
 @media (max-width:640px){
@@ -444,12 +449,10 @@ header.top .findbar{margin:0; width:260px}
 .qmain{display:grid; grid-template-columns:minmax(0,1fr); gap:12px; align-content:start; min-width:0}
 .places .grid > *{min-width:0}
 .qlist{padding:8px 10px}
-.menu .sysbar{padding:0 8px}
-/* the menu is as narrow as a phone on every screen: the switches go under their system's name */
-.menu .sysrow{grid-template-columns:minmax(0,1fr); gap:4px}
-.menu .sysbar .themeseg{margin:4px 0}
-.menu .sysbar .chip[data-sysopen]{white-space:normal; width:100%; text-align:left}
-.menu:has(#syspanel){max-height:calc(100vh - 90px); overflow:auto}
+/* the list is narrow on every screen: the switches go under their system's name */
+.qlist .sysbar{padding:0 0 6px}
+.qlist .sysrow{grid-template-columns:minmax(0,1fr); gap:4px}
+.qlist .sysbar .chip[data-sysopen]{white-space:normal; text-align:left}
 .flagmark{color:var(--rose); margin-left:6px}
 .qlist .pinrow{flex-wrap:wrap; overflow:visible}
 .qlist .pinrow .chip{flex:0 1 auto; min-width:0; max-width:100%; white-space:normal; overflow-wrap:anywhere; text-align:left; border-radius:14px}
@@ -471,9 +474,13 @@ header.top .findbar{margin:0; width:260px}
 .panelhead .qpath{flex-basis:100%; margin:0; font-family:var(--mono); font-size:12px; color:var(--muted)}
 .panelhead h2{margin:0; font-family:var(--serif); font-size:21px; scroll-margin-top:8px}
 .panelhead .headbtns{margin-left:auto; display:flex; flex-wrap:wrap; gap:6px; justify-content:flex-end}
-.qgroup.holds:not([open]) > summary b{color:var(--gold)}
+.qgroup.holds:not([open]) > summary b{color:var(--gold)} .qgroup[open] > summary .holdtag{display:none}
+.qlone{border-top:1px solid var(--line2); padding:4px 0}
+.qlist .pinrow.recent{box-sizing:border-box; align-content:flex-start; border-top:1px solid var(--line2); border-bottom:0; margin:8px 0 0; padding:8px 0 0}
+.qlist #syspanel{padding-top:8px}
 .places header.top + .grid{margin-top:10px}
-/* the wheel is put away */
+/* the wheel is put away: running text keeps a width that can be read, tables take the whole */
+.away .pane :is(p,li,dd,summary,.note,.lead):not(.controls){max-width:72ch}
 .places .grid.away{grid-template-columns:minmax(0,1fr)}
 .places .pane .picker, .places .pane .jygroups, .places .pane .jypanels, .places .pane [data-alfsub]{display:none}
 .listfold, .wheelline{justify-self:start; min-height:44px}
@@ -486,10 +493,10 @@ header.top .findbar{margin:0; width:260px}
   .places .grid.folded.away{grid-template-columns:46px minmax(0,1fr)}
   .qside, .places .grid > .qlist{position:sticky; top:8px; align-self:start; max-height:calc(100vh - 16px); overflow:auto}
   .qside .listfold{margin:8px 10px 0; min-height:32px}
-  .qside.folded .listfold{display:block; margin:0; width:100%; min-height:44px; padding:0; border:0}
+  .qside.folded .listfold{display:block; margin:0; width:100%; min-height:44px; padding:10px 0; border:0} .qside.folded .listfold span{display:block; margin-inline:auto} .listfold .up{writing-mode:vertical-rl; margin-top:6px}
 }
 @media (max-width:999px){ .qlist{display:none} .qlist.open{display:block} }
-@media (max-width:700px){ .qrow{min-height:44px} }
+@media (max-width:700px){ .qrow{min-height:44px} .qlist h4{font-size:12px} }
 @media (max-width:640px){
   .app.places{padding-bottom:86px}
   .places :focus-visible{scroll-margin-bottom:90px} /* a focused control stops above the bar */
@@ -2165,7 +2172,7 @@ function chartToFile(rec, forcePublic) {
   if (!pub) { const cm = (store.get('chakramap', {}) || {})[rec.id] || {}, known = CHAKRA_PTS.filter(k => cm[k] !== undefined); if (known.length) o.chakramap = Object.fromEntries(known.map(k => [k, cm[k]])); }
   return JSON.stringify(o, null, 2) + '\n';
 }
-function chartSettings(gone, id, r) { for (const k of ['devmap', 'chakramap', 'bzsex']) { const all = store.get(k, {}), m = all && typeof all === 'object' ? all : {}, mine = r[k] && Object.keys(r[k]).length; if (!mine && !(gone && m[gone])) continue; if (gone) delete m[gone]; if (mine) m[id] = r[k]; store.set(k, m); } }
+function chartSettings(gone, id, r) { for (const k of ['devmap', 'chakramap', 'bzsex', 'flagSeen']) { const all = store.get(k, {}), m = all && typeof all === 'object' ? all : {}, mine = r[k] && Object.keys(r[k]).length; if (!mine && !(gone && m[gone])) continue; if (gone) delete m[gone]; if (mine) m[id] = r[k]; store.set(k, m); } }
 function chartIn(r) {
   const rec = r.rec, name = rec.name || 'Unnamed', old = rec.name && !r.pick && chartsFresh().find(c => c.name === rec.name);
   S.msg = ''; if (!r.form) S.pasteOpen = false;
@@ -2230,16 +2237,14 @@ const subPick = (tab, list, k) => { const L = subsShown(tab, list); return L.som
 const sysSeg = (k, at) => `<div class="sysrow"><span class="syslab"><b id="sys-${at}-${k}">${SYSTEMS[k].label}</b><span class="tiny muted">${SYSTEMS[k].what}</span></span><div class="seg themeseg" role="group" aria-labelledby="sys-${at}-${k}">${SYS_LEVELS.map(([v, l]) => { const on = sysLevel(k) === v; return `<button type="button" data-sys="${k}:${v}" aria-pressed="${on}" class="${on ? 'on' : ''}">${l}</button>`; }).join('')}</div></div>`;
 const sysPanel = at => `<div class="syspanel">${Object.keys(SYSTEMS).map(k => sysSeg(k, at)).join('')}</div>`; // at: where it stands, so both copies on a page keep their own ids
 let SYS_OPEN = false;
-let MENU_STAYS = false;
-function renderInMenu(t) { MENU_STAYS = inPlaces() && !!t.closest('#menu'); render(); MENU_STAYS = false; }
 function sysBar() {
   const on = Object.keys(SYSTEMS).filter(k => sysOn(k)).map(k => SYSTEMS[k].label);
   return `<div class="sysbar"><button type="button" class="chip" data-sysopen aria-expanded="${SYS_OPEN}" aria-controls="syspanel"><span class="muted">Showing</span> ${inPlaces() ? (S.advanced ? 'Advanced · ' : 'Simple · ') : ''}${on.length === Object.keys(SYSTEMS).length ? 'all systems' : on.join(', ') || 'the shared tabs only'}&nbsp;<span aria-hidden="true">${SYS_OPEN ? '▴' : '▾'}</span></button>${SYS_OPEN ? `<div id="syspanel">${inPlaces() ? advSwitch() : ''}${sysPanel('bar')}</div>` : ''}</div>`;
 }
 document.addEventListener('click', ev => {
   const t = ev.target.closest && ev.target.closest('[data-sys],[data-sysopen]'); if (!t) return;
-  if ('sysopen' in t.dataset) { SYS_OPEN = !SYS_OPEN; REFOCUS = KEEP = '[data-sysopen]'; renderInMenu(t); return; }
-  const [k, v] = t.dataset.sys.split(':'); sysSet(k, v); REFOCUS = KEEP = `${t.closest('.sysbar') ? '.sysbar' : '.pane'} [data-sys="${k}:${v}"]`; renderInMenu(t);
+  if ('sysopen' in t.dataset) { SYS_OPEN = !SYS_OPEN; REFOCUS = KEEP = '[data-sysopen]'; render(); return; }
+  const [k, v] = t.dataset.sys.split(':'); sysSet(k, v); REFOCUS = KEEP = `${t.closest('.sysbar') ? '.sysbar' : '.pane'} [data-sys="${k}:${v}"]`; render();
 });
 const CTLS = { layer: 'Layer', date: 'Date', display: 'Display' };
 let CTL_OPEN = (v => v === true ? 'display' : Object.hasOwn(CTLS, v) ? v : '')(store.get('controls', '')), STEPS_OPEN = false;
@@ -3191,7 +3196,7 @@ function chartView(L) {
   const z = S.zoom || 1, v = S.view || 'wheel';
   const is3D = v === 'zenith3d' || v === 'orrery3d';
   const body = is3D ? canvas3DHTML(L) : (v === 'diamond' && (tu() || L.asc == null) ? `<p class="empty" role="note">${noLagnaText(L)[1]}${tu() ? ' Use the wheel, or add the time with Edit.' : ' Use the wheel.'}</p>` : flatChartSVG(L));
-  return `${v === 'wheel' ? figPillsHTML(L) + mansNoteHTML(L) : ''}<div class="wtools"><div class="seg sm" role="group" aria-label="Chart style">${VIEWS.filter(w => S.advanced || !w.adv).map(w => `<button type="button" data-view="${w.id}" class="${v === w.id ? 'on' : ''}"${w.title ? ` title="${w.title}"` : ''}>${w.label}</button>`).join('')}</div><span style="flex:1"></span>${is3D ? '<span class="tiny muted mono">Drag to orbit · scroll to zoom · click star/planet</span>' : `<button type="button" class="chip" data-export="svg" title="Download this chart as an SVG image">SVG</button><button type="button" class="chip" data-export="png" title="Download this chart as a PNG image">PNG</button><button type="button" class="chip" data-zoom="-1" aria-label="Zoom out">−</button><span class="mono tiny">${Math.round(z * 100)}%</span><button type="button" class="chip" data-zoom="1" aria-label="Zoom in">+</button>${z !== 1 ? '<button type="button" class="chip" data-zoom="0">Fit</button>' : ''}`}</div>${is3D ? body : `<div class="wscroll"><div class="wzoom" style="width:${z * 100}%">${body}</div></div>`}`;
+  return `${v === 'wheel' ? figPillsHTML(L) + mansNoteHTML(L) : ''}<div class="wtools"><div class="seg sm" role="group" aria-label="Chart style">${VIEWS.filter(w => S.advanced || !w.adv).map(w => `<button type="button" data-view="${w.id}" class="${v === w.id ? 'on' : ''}"${w.title ? ` title="${w.title}"` : ''}>${w.label}</button>`).join('')}</div><span style="flex:1"></span>${is3D ? '<span class="tiny muted mono">Drag to orbit · scroll to zoom · click star/planet</span>' : `<button type="button" class="chip" data-export="svg" title="Download this chart as an SVG image">SVG</button><button type="button" class="chip" data-export="png" title="Download this chart as a PNG image">PNG</button><span class="zoomset"><button type="button" class="chip" data-zoom="-1" aria-label="Zoom out">−</button><span class="mono tiny">${Math.round(z * 100)}%</span><button type="button" class="chip" data-zoom="1" aria-label="Zoom in">+</button>${z !== 1 ? '<button type="button" class="chip" data-zoom="0">Fit</button>' : ''}</span>`}</div>${is3D ? body : `<div class="wscroll"><div class="wzoom" style="width:${z * 100}%">${body}</div></div>`}`;
 }
 function project3D(x, y, z, cx, cy, scale) {
   const az = (S.camAz || 0) * Math.PI / 180, el = (S.camEl || 0) * Math.PI / 180;
@@ -3899,7 +3904,7 @@ function legendHTML() {
     ['Figure pills', 'Above the wheel, one pill per aspect figure (grand trine, kite, T-square, grand cross, yod, mystic rectangle, stellium). A pill spotlights its figure; a second press clears it.', 'tropical, sidereal, composite and Davison layers'],
     ['Chart style', 'Wheel, the North Indian Diamond, the South and East Indian charts, and the Zenith 3D and Orrery 3D views; SVG and PNG save the drawing.', 'the 3D views are Advanced'],
     ['Simple / Advanced', 'Simple keeps the core chart, the Start here guide and a few panels of each system; Advanced adds the overlays and the 3D views and sets every system to Advanced, except one you turned off.', ''],
-    ['Systems', `${inPlaces() ? 'Showing, in the ⋯ menu.' : 'The line above the tabs that starts with Showing.'} Western, Vedic, World and Your layer can each be Off, Simple or Advanced. Off takes away that system\'s ${inPlaces() ? 'rows' : 'tabs'} and its boxes under Timing; the wheel, Positions, Aspects and Find are shared and stay.`, ''],
+    ['Systems', `${inPlaces() ? 'Showing, at the top of each list.' : 'The line above the tabs that starts with Showing.'} Western, Vedic, World and Your layer can each be Off, Simple or Advanced. Off takes away that system\'s ${inPlaces() ? 'rows' : 'tabs'} and its boxes under Timing; the wheel, Positions, Aspects and Find are shared and stay.`, ''],
     ['Public mode', 'In the ⋯ menu at the top. Hides the birthplace, private notes and personal panels for sharing; exports made in it leave out the place and round the coordinates.', '']
   ].map(c => row(...c)).join('');
   return `<div id="legendpanel" class="card legend" role="region" aria-label="Legend"><h3>Legend</h3><h4>Threads</h4><div class="tw"><table><tbody>${thr}</tbody></table></div><h4>Wheel toggles</h4><div class="tw"><table><tbody>${chips}</tbody></table></div>${GUESS_S('lens', 'The Shakta lens maps each Vedic name to a Devi form through this page\'s Shakta tables. The Classical lens shows the names as the texts give them; the ishta tally counts whichever names the lens shows, by the same rules.')}</div>`;
@@ -4200,16 +4205,16 @@ let PARTS = savedObject('parts');
 const partOf = key => !inPlaces() || !SPLIT[key] ? '' : SPLIT[key].includes(PARTS[key]) ? PARTS[key] : SPLIT[key][0];
 const setPart = (key, part) => { if (SPLIT[key]) { PARTS = { ...PARTS, [key]: part }; store.set('parts', PARTS); } };
 const wants = (key, name) => !partOf(key) || partOf(key) === name;
-const vedicOffBox = name => box(name, '<p class="muted">This belongs to Vedic astrology, which is off. Turn it on under Showing, in the ⋯ menu.</p>');
+const vedicOffBox = name => box(name, '<p class="muted">This belongs to Vedic astrology, which is off. Turn it on under Showing, at the top of the list.</p>');
 let QUARTER = keyOr(store.get('quarter', 'chart'), PLACE_LISTS, 'chart'), LAST = savedObject('quarterLast');
-let GROUP = null, GROUP_FOR = '';
+let OPENED = null, OPENED_IN = '', LIST_LONG = false;
 const WQ = window.matchMedia ? window.matchMedia('(min-width: 1000px)') : { matches: true }, WIDE = () => WQ.matches;
-if (WQ.addEventListener) WQ.addEventListener('change', () => { if (CUR && inPlaces()) render(); });
+if (WQ.addEventListener) WQ.addEventListener('change', () => { if (CUR && inPlaces()) renderTyped(); });
 let LIST_FOLDED = store.get('listFolded', false) === true;
 let WHEEL_AWAY = store.get('wheelAway', false) === true;
 const wheelAway = () => inPlaces() && !MOB() && WHEEL_AWAY;
 function wheelShow() { WHEEL_OPEN = true; if (WHEEL_AWAY) { WHEEL_AWAY = false; store.set('wheelAway', false); } }
-const wheelBtn = () => MOB() ? '' : `<button type="button" class="chip wheelaway" data-wheelaway title="${WHEEL_AWAY ? `${esc(LAYERS[S.layer].label)}, ${fdate(S.date)}` : 'Give this panel the whole width'}">${WHEEL_AWAY ? 'Show the wheel' : 'Hide the wheel'}</button>`;
+const wheelBtn = () => MOB() || WHEEL_AWAY ? '' : '<button type="button" class="chip wheelaway" data-wheelaway title="Give this panel the whole width">Hide the wheel</button>';
 const listFolded = () => WIDE() && LIST_FOLDED && QUARTER !== 'library';
 let ROW = '', LIST_OPEN = false, WHEEL_OPEN = false, FIND_OPEN = false, SHOW_HIDDEN = false, WHEEL_BEFORE = store.get('wheelBefore', null);
 const listedAs = here => here && here.startsWith('dasha:') ? 'jyotish:dashas' : here || S.tab;
@@ -4256,20 +4261,36 @@ function quarterList(index) {
       return li ? (label ? `<h4>${label}</h4>` : '') + `<ul>${li}</ul>` : '';
     }).join('');
     if (!n) return '';
-    if (GROUP_FOR !== QUARTER + ' ' + open) { GROUP = null; GROUP_FOR = QUARTER + ' ' + open; }
-    const shown = GROUP === null ? holds : GROUP === head;
-    return head ? `<details class="qgroup${holds ? ' holds' : ''}" data-qgroup="${esc(head)}"${shown ? ' open' : ''}><summary><b>${head}</b> <span class="muted">· ${n}</span>${flag && body.includes('data-row="yours:flags"') ? flag : ''}</summary>${body}</details>` : body;
+    if (head && n === 1) return `<div class="qlone">${body}</div>`; // one tool needs no heading over it
+    return head ? `<details class="qgroup${holds ? ' holds' : ''}" data-qgroup="${esc(head)}" open><summary><b>${head}</b> <span class="muted">· ${n}</span>${holds ? '<span class="libtag holdtag">open tool</span>' : ''}${flag && body.includes('data-row="yours:flags"') ? flag : ''}</summary>${body}</details>` : body;
   }).join('');
   const lib = QUARTER === 'library' ? `<p><button type="button" class="chip" data-tab="guide">Start here</button> <button type="button" class="chip" data-about>About and credits</button></p>` : '';
   const more = hidden ? `<p class="small muted">${hidden} not shown. <button type="button" class="chip" data-showhidden aria-pressed="false">Show them</button></p>` : SHOW_HIDDEN ? '<p class="small muted"><button type="button" class="chip" data-showhidden aria-pressed="true">Hide the ones that are off</button></p>' : '';
   return heads + lib + more;
 }
+function listFit() {
+  const list = document.getElementById('qlist'); if (!list || !list.offsetHeight) return;
+  const panel = list.querySelector('#syspanel'), groups = [...list.querySelectorAll('.qgroup')], held = list.querySelector('.qgroup.holds');
+  LIST_LONG = list.offsetHeight - (panel ? panel.offsetHeight : 0) > innerHeight - 70; // 70: the button over the list, and the margins
+  if (OPENED_IN !== QUARTER) { OPENED = null; OPENED_IN = QUARTER; }
+  const row = held && held.querySelector('[aria-current]').dataset.row;
+  if (OPENED && row && OPENED.row !== row) { OPENED.add(held.dataset.qgroup); OPENED.row = row; }
+  for (const g of groups) g.open = OPENED ? OPENED.has(g.dataset.qgroup) : !LIST_LONG || g === held;
+}
+function groupPress(head) {
+  const g = head.parentElement, side = g.closest('.qside'), y = head.getBoundingClientRect().top, off = () => head.getBoundingClientRect().top - y;
+  const settle = () => { const by = off(); if (!by) return; if (side) side.scrollTop += by; else window.scrollBy({ top: by, left: 0, behavior: 'instant' }); };
+  g.open = !g.open; settle();
+  if (g.open && LIST_LONG) for (const o of [...document.querySelectorAll('.qgroup[open]')].reverse()) if (o !== g) { o.open = false; settle(); if (Math.abs(off()) > 1) { o.open = true; settle(); } }
+  const held = document.querySelector('.qgroup.holds [aria-current]');
+  OPENED = new Set([...document.querySelectorAll('.qgroup[open]')].map(o => o.dataset.qgroup)); OPENED.row = held && held.dataset.row; OPENED_IN = QUARTER;
+}
 function listColumn(index) {
   let body;
-  try { body = pinRow(index, false) + quarterList(index); } catch (e) { console.error(e); body = `<p class="mono small">${esc(e.message)}</p>`; }
+  try { body = sysBar() + pinRow(index, false, 'pins') + quarterList(index) + pinRow(index, false, 'recent'); } catch (e) { console.error(e); body = `<p class="mono small">${esc(e.message)}</p>`; }
   const name = QUARTERS.find(x => x[0] === QUARTER)[1];
   if (QUARTER === 'library') return `<div id="qlist" class="card qlist open">${body}</div>`; // only its two buttons: nothing to fold away
-  if (WIDE()) return `<div class="card qside${LIST_FOLDED ? ' folded' : ''}" data-place="${QUARTER}"><button type="button" class="chip fold listfold" data-listfold aria-expanded="${!LIST_FOLDED}" aria-controls="qlist"${LIST_FOLDED ? ` aria-label="Tools in ${name}" title="Show the tools in ${name}"` : ''}>${LIST_FOLDED ? '<span aria-hidden="true">▸</span>' : `<span aria-hidden="true">◂</span> Tools in ${name}`}</button><div id="qlist" class="qlist"${LIST_FOLDED ? ' hidden' : ''}>${body}</div></div>`;
+  if (WIDE()) return `<div class="card qside${LIST_FOLDED ? ' folded' : ''}" data-place="${QUARTER}"><button type="button" class="chip fold listfold" data-listfold aria-expanded="${!LIST_FOLDED}" aria-controls="qlist"${LIST_FOLDED ? ` aria-label="Tools in ${name}" title="Show the tools in ${name}"` : ''}>${LIST_FOLDED ? '<span aria-hidden="true">▸</span> <span class="up">Tools</span>' : `<span aria-hidden="true">◂</span> Tools in ${name}`}</button><div id="qlist" class="qlist"${LIST_FOLDED ? ' hidden' : ''}>${body}</div></div>`;
   return `<button type="button" class="chip fold listfold" data-listfold aria-expanded="${LIST_OPEN}" aria-controls="qlist">Tools in ${name} <span aria-hidden="true">${LIST_OPEN ? '▴' : '▾'}</span></button><div id="qlist" class="card qlist${LIST_OPEN ? ' open' : ''}">${body}</div>`;
 }
 function panelHead(index) {
@@ -4280,16 +4301,17 @@ function panelHead(index) {
   const name = here.startsWith('dasha:') ? (index.find(x => x.id === here) || e).label : rowName(quarterRows(QUARTER).find(r => r.id === row), e);
   return `<div class="panelhead"><p class="qpath">${path}</p><h2 tabindex="-1">${esc(name)}</h2><span class="headbtns">${wheelBtn()}${pinStar(here, here.startsWith('dasha:') ? 'dasha' : 'panel')}</span></div>`;
 }
-const wheelLine = () => `<button type="button" class="chip fold wheelline" data-wheelfold aria-expanded="${WHEEL_OPEN}">Wheel: ${esc(LAYERS[S.layer].label)}, ${fdate(S.date)} · ${WHEEL_OPEN ? 'hide' : 'show'}</button>`;
+const wheelLine = () => { const on = WHEEL_OPEN && !wheelAway(); return `<button type="button" class="chip fold wheelline" data-wheelfold aria-expanded="${on}">Wheel: ${esc(LAYERS[S.layer].label)}, ${fdate(S.date)} · ${on ? 'hide' : 'show'}</button>`; };
 const wheelFolded = () => inPlaces() && MOB() && QUARTER !== 'chart' && !WHEEL_OPEN;
 function overviewTop() {
   const now = [];
   if (sysOn('vedic')) { const { md, ad } = currentDasha(S.date); if (md) now.push(`${md.lord} mahadasha${ad ? `, ${ad.lord} antardasha until ${fdate(ad.end)}` : ''}`); }
   if (sysOn('west') && !tu()) { const p = E.profection(BIRTH.date, S.date, NAT.asc.trop, SID_ASC); now.push(`${ORD(p.house)} house profection, ${p.lord} as time lord`); }
-  return box('Which astrology do you use?', `<p class="small">Turn on only what you use. Showing, in the ⋯ menu, changes it later.</p>${sysPanel('overview')}`) +
+  return box('Which astrology do you use?', `<p class="small">Turn on only what you use. Showing, at the top of the list, changes it later.</p>${sysPanel('overview')}`) +
     (now.length ? box('Running now', `<p>${now.join('. ')}.</p><p><button type="button" class="chip" data-quarter="timing">Open Timing</button></p>`) : '');
 }
-function openFromList(id) {
+function headFocus() { const h = document.querySelector('.panelhead h2'); if (h) { h.focus({ preventScroll: true }); h.scrollIntoView({ block: 'nearest' }); } }
+function openFromList(id, byKey) {
   const e = findIndex().find(x => x.id === id); if (!e) return;
   ROW = id; LIST_OPEN = false;
   if (id.includes('#') && !SPLIT[id.split('#')[0]]) { findGo(e); return; }
@@ -4300,6 +4322,7 @@ function openFromList(id) {
   const up = top() - was; if (up < -1) window.scrollBy({ top: up, left: 0, behavior: 'instant' }); // a shorter panel ends the page sooner, which pushes the list up: the page follows, so the row stays under the pointer
   const head = document.querySelector('.panelhead h2');
   if (head && !head.offsetParent) return;
+  if (byKey && WIDE()) { headFocus(); return; }
   const fold = document.querySelector('.listfold');
   if (head && fold && !WIDE()) { head.focus({ preventScroll: true }); head.scrollIntoView({ block: 'start' }); }
 }
@@ -4307,20 +4330,17 @@ document.addEventListener('click', ev => {
   const t = ev.target.closest && ev.target.closest('[data-quarter],[data-row],[data-listfold],[data-wheelfold],[data-wheelaway],[data-flagok],[data-findfold],[data-showhidden],[data-about],[data-nav],.qgroup > summary'); if (!t) return;
   const d = t.dataset;
   if (d.quarter) { goQuarter(d.quarter); REFOCUS = `[data-quarter="${d.quarter}"]`; render(); window.scrollTo(0, 0); }
-  else if (d.row) openFromList(d.row);
+  else if (d.row) openFromList(d.row, !ev.detail); // a click that no pointer made
   else if ('listfold' in d) { if (WIDE()) { LIST_FOLDED = !LIST_FOLDED; store.set('listFolded', LIST_FOLDED); } else LIST_OPEN = !LIST_OPEN; REFOCUS = KEEP = '[data-listfold]'; render(); }
+  else if ('wheelfold' in d && wheelAway()) { wheelShow(); REFOCUS = '[data-ctltoggle]'; render(); wheelInView(); }
   else if ('wheelfold' in d) { WHEEL_OPEN = !WHEEL_OPEN; REFOCUS = KEEP = '[data-wheelfold]'; render(); }
-  else if ('wheelaway' in d) { WHEEL_AWAY = !WHEEL_AWAY; store.set('wheelAway', WHEEL_AWAY); REFOCUS = KEEP = '[data-wheelaway]'; render(); }
-  else if ('flagok' in d) { flagSet(); REFOCUS = '.panelhead h2'; render(); }
+  else if ('wheelaway' in d) { WHEEL_AWAY = true; store.set('wheelAway', true); REFOCUS = '[data-wheelfold]'; render(); document.querySelector('.wheelstrip').scrollIntoView({ block: 'nearest' }); }
+  else if ('flagok' in d) { flagSet(); render(); const h = document.querySelector('.panelhead h2, .pane h3'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } } // the Library has no head over its panel
   else if ('findfold' in d) { FIND_OPEN = !FIND_OPEN; REFOCUS = FIND_OPEN ? '#findq' : '[data-findfold]'; render(); }
   else if ('showhidden' in d) { SHOW_HIDDEN = !SHOW_HIDDEN; REFOCUS = KEEP = '[data-showhidden]'; render(); }
   else if ('about' in d) { const f = document.querySelector('footer'); f.tabIndex = -1; f.scrollIntoView({ block: 'start' }); f.focus({ preventScroll: true }); }
   else if (d.nav) { NAV = d.nav === 'tabs' ? 'tabs' : 'places'; store.set('nav', NAV); if (NAV === 'tabs') wheelBack(); REFOCUS = '#menubtn'; render(); }
-  else {
-    const g = t.parentElement, y = t.getBoundingClientRect().top, side = g.closest('.qside'); GROUP = g.open ? '' : g.dataset.qgroup;
-    for (const o of document.querySelectorAll('.qgroup[open]')) if (o !== g) o.open = false;
-    const by = t.getBoundingClientRect().top - y; if (by && side) side.scrollTop += by; else if (by) window.scrollBy(0, by);
-  }
+  else { ev.preventDefault(); groupPress(t); }
 });
 const navSwitch = () => `<div class="seg themeseg" role="group" aria-label="Layout">${[['places', 'Four places'], ['tabs', 'Old tabs']].map(([v, l]) => `<button type="button" data-nav="${v}" aria-pressed="${NAV === v}" class="${NAV === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
 const wheelBtns = (...layers) => {
@@ -4335,13 +4355,20 @@ function showOnWheel(t) {
   if (TU_OFF(wheel)) return;
   S.layer = wheel; S.sel = null; S.msg = '';
   if (when) { const start = listDate(); S.date = new Date(+when); LIST_HOLD = { from: start, shown: +S.date }; CACHE = {}; }
-  WHEEL_OPEN = true; persist();
+  wheelShow(); persist();
   REFOCUS = when ? `[data-when="${when}"]` : `[data-wheel="${wheel}"][data-from="${from}"]`;
-  render();
+  render(); wheelInView();
+}
+function wheelInView() {
   const w = document.querySelector('.wheelwrap'), r = w && w.getBoundingClientRect();
   if (r && (r.bottom <= 0 || r.top >= innerHeight)) { w.tabIndex = -1; w.focus({ preventScroll: true }); w.scrollIntoView({ block: 'start' }); }
 }
 document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('[data-wheel]'); if (t) showOnWheel(t); });
+const DRAWS = '[data-thread],[data-act=toggle-alf],[data-mansring],[data-cringset],[data-mansag],[data-ephdate]';
+document.addEventListener('click', ev => {
+  const t = ev.target.closest && ev.target.closest(DRAWS); if (!t || !t.closest('.pane') || t.classList.contains('on') || !(wheelAway() || wheelFolded())) return;
+  wheelShow(); setTimeout(wheelInView);
+}, true);
 const sumTxt = el => el ? el.textContent.replace(/\s+/g, ' ').trim() : '';
 const sumKV = (r, lab) => { for (const d of r.querySelectorAll('.kv > div')) { const b = sumTxt(d.querySelector('b')); if (lab instanceof RegExp ? lab.test(b) : b === lab) return [b, sumTxt(d.querySelector('span'))]; } return null; };
 const sumRow = (r, lab) => { for (const tr of r.querySelectorAll('tr')) { const c = tr.querySelectorAll('td'); if (c.length > 1 && sumTxt(c[0]) === lab) return [lab, sumTxt(c[1])]; } return null; };
@@ -4817,7 +4844,7 @@ document.addEventListener('click', ev => { const t = ev.target.closest && ev.tar
 function timingPane(L) {
   const now = S.date, { md, ad, pd } = currentDasha(now), yg = currentYogini(now), fd = currentFirdar(now), p = place();
   const by0 = BIRTH.date.getUTCFullYear(), span0 = Date.UTC(by0, 0, 1), span1 = Date.UTC(by0 + 81, 0, 1), pct = t => ((t - span0) / (span1 - span0) * 100);
-  let bar = `<div class="bar">${DASHA.filter(m => m.end.getTime() > span0 && m.start.getTime() < span1).map(m => `<div style="width:${pct(Math.min(m.end, span1)) - pct(Math.max(m.start, span0))}%;background:${LORD_COLOR[m.lord]}" title="${m.lord} ${fdate(m.start)} to ${fdate(m.end)}">${m.lord}</div>`).join('')}<span class="now" style="left:${Math.max(0, Math.min(100, pct(now.getTime())))}%"></span></div><p class="tiny">Mahadashas from birth to ${by0 + 80}; the line marks the scrubbed date.</p>`;
+  let bar = `<div class="bar">${DASHA.filter(m => m.end.getTime() > span0 && m.start.getTime() < span1).map(m => `<div style="width:${pct(Math.min(m.end, span1)) - pct(Math.max(m.start, span0))}%;background:${LORD_COLOR[m.lord]}" title="${m.lord} ${fdate(m.start)} to ${fdate(m.end)}"><span class="lordn${m.lord.length > 4 ? ' long' : ''}">${m.lord}</span><abbr aria-hidden="true">${m.lord.slice(0, 2)}</abbr></div>`).join('')}<span class="now" style="left:${Math.max(0, Math.min(100, pct(now.getTime())))}%"></span></div><p class="tiny">Mahadashas from birth to ${by0 + 80}; the line marks the scrubbed date.</p>`;
   const adRows = md ? md.antar.map(a => tr([a.lord, fdate(a.start), fdate(a.end)], a === ad ? 'class="cur"' : '')) : [];
   const pdRows = ad && ad.praty ? ad.praty.map(pr => tr([pr.lord, fdate(pr.start), fdate(pr.end)], pr === pd ? 'class="cur"' : '')) : [];
   const g = timingGroup(), on = k => g === k; let h = on('now') || on('slow') ? temporalScrubberHTML() : '';
@@ -5948,7 +5975,7 @@ function flagScan() {
 }
 const flagKey = () => { try { return sysOn('yours', 'adv') ? currentFlags().map(x => x.name + ' ' + x.nak).join('|') : ''; } catch (e) { console.error(e); return ''; } };
 const flagSeen = () => { const k = flagKey(); return !!k && inPlaces() && savedObject('flagSeen')[CUR.id] === k; };
-const flagSet = () => store.set('flagSeen', { ...Object.fromEntries(Object.entries(savedObject('flagSeen')).filter(([id]) => CHARTS.some(c => c.id === id))), [CUR.id]: flagKey() });
+const flagSet = () => store.set('flagSeen', { ...savedObject('flagSeen'), [CUR.id]: flagKey() });
 const flagMark = () => '<span class="flagmark" role="img" aria-label="transit flag now" title="A transit flag is up now">⚑</span>';
 function flagBanner() {
   if (flagSeen()) return '';
@@ -7409,14 +7436,14 @@ function guidePane(L) {
   const legend = glyphs.map(id => `<span class="gleg"><span class="g">${GLYPH[id] || ''}&#xFE0E;</span> ${esc(nm(id))}</span>`).join('');
   const asp = Object.entries(ASP_COLOR).filter(([k]) => ASP_MAJOR.includes(k) || orbOf(k).on).map(([k, c]) => `<span class="gleg"><span class="gline" style="background:${c}"></span> ${k}</span>`).join('');
   let h = `<p class="lead">A birth chart drawn from the sky at the moment and place of birth. Everything is computed inside this page; charts are kept in this browser only.</p>`;
-  h += step(1, 'Which astrology do you use?', `<p>Turn on only what you use. ${inPlaces() ? 'Showing, in the ⋯ menu,' : 'The line above the tabs'} changes it later.</p>${sysPanel('guide')}`);
+  h += step(1, 'Which astrology do you use?', `<p>Turn on only what you use. ${inPlaces() ? 'Showing, at the top of each list,' : 'The line above the tabs'} changes it later.</p>${sysPanel('guide')}`);
   h += step(2, 'Enter a birth', `<p>Press <b>New</b> ${inPlaces() ? 'in the <b>⋯</b> menu' : 'at the top'} and fill in the date, the time (as exact as known) and the birthplace. Without a time the chart uses noon, and the rising sign and houses are hidden. Several charts can be saved; switch between them with the list at the top.</p>`);
   h += step(3, 'Read the wheel', `<p>The outer band holds the twelve signs, starting with the rising sign on the left (the gold line marked AC). The numbers inside are the twelve houses. Each disc is a planet or point:</p><div class="glegs">${legend}</div><p>Lines across the middle are aspects, the angles between planets:</p><div class="glegs">${asp}</div><p>Click any disc, house number or line, and the ${go('inspect', 'Inspector')} explains it.</p>`);
   h += step(4, 'Change the layer', `<p>Press <b>Layer</b> above the wheel and pick one. The layers switch between the <b>Tropical</b> chart (Western), the <b>Sidereal</b> chart (Vedic, measured against the stars), the <b>Draconic</b> chart, and the timing charts: <b>Transits</b> (the sky on a chosen date against the birth chart), <b>Progressions</b>, <b>Solar arc</b>, and the <b>Solar return</b> and <b>Lunar return</b>. <b>Synastry</b> and <b>Composite</b> compare two saved charts.</p><p>The buttons at the top of the chart's frame switch the drawing: <b>Wheel</b>, or the Indian square charts <b>Diamond</b> (North), <b>South</b> and <b>East</b>.</p>`);
   h += step(5, 'Follow a thread', `<p>Threads light up one group of points across the chart: ${Object.keys(THREADS).map(t => `<b>${esc(R(THREADS[t].label))}</b>`).join(', ')}. Turn them on under <b>Display</b>, above the wheel; the ${go('threads', 'Threads')} ${inPlaces() ? 'panel' : 'tab'} gives the full account.</p>`);
   h += step(6, inPlaces() ? 'Look through the four places' : 'Look through the tabs', `<p>${go('positions', 'Positions')} lists every point with sign, house and nakshatra (lunar mansion). ${go('aspects', 'Aspects')} lists the angles. ${go('timing', 'Timing')} shows the periods running now (dashas, profections, transits); set the date above to look at another day. ${go('reading', 'Reading')} puts the chart into plain sentences. ${go('library', 'Library')} lists every tool, with a line on what it does.${inPlaces() ? ' Chart, Timing, Together and Library each have their own list; the star pins a tool to the top of it.' : ''}</p>`);
   h += step(7, 'Keep and share', `<p><b>Export Full</b> saves the whole chart as a file, name, birthplace and notes included; <b>Export Public</b>, in the <b>⋯</b> menu, saves a copy without them, for sharing. <b>Import</b> opens either. <b>Public mode</b>, in the same menu, hides the birthplace, private notes and personal panels on screen, for screenshots.</p>`);
-  h += step(8, 'More tools', `<p><b>Advanced</b> (${inPlaces() ? 'under Showing, in the ⋯ menu' : 'top right; in the <b>⋯</b> menu on phones'}) sets every system to Advanced and adds the overlays on the wheel and the 3D sky views. A system you turned off stays off. <b>Simple</b> brings this guide back.</p>`);
+  h += step(8, 'More tools', `<p><b>Advanced</b> (${inPlaces() ? 'under Showing' : 'top right; in the <b>⋯</b> menu on phones'}) sets every system to Advanced and adds the overlays on the wheel and the 3D sky views. A system you turned off stays off. <b>Simple</b> brings this guide back.</p>`);
   return box('Start here', h);
 }
 const V5 = Object.assign({ yAll: false, pWhen: 'birth', sbView: 'graha', vyOff: 0, tpOff: 0, kcDasha: false, ayRef: 'lahiri', kotaPlan: 'jhora', shoolaBase: 'sun', vainasika: '23', ayDetail: 'lagna', chMap: 'rulers', chZod: 'sid', ringFrame: 'trop', mansFrame: 'trop', bzSolar: true, bzZi: 'split', wsDate: 'birth', gateOrder: 'descent', mayaCorr: 584283, tgroup: 'now', argRef: 'h1', karakas: '7', argBack: true, vtOpen: false, moonRule: 'half', sudV: 1, sudPts: 'grahas', sudFrom: 'sign', sbBase: 'moon', sbCount: '27', sbLetter: '', vpA: 1, vpB: 9, tlHalo: false, kcBase: 'sun', mcOff: 0, almOff: 0, almSpan: 'm', almShow: 'all', coA: 'sun', coB: 'moon', dxSel: 'now', dxUttara: 'lagna', hylegVar: 'ptolemy', wxSub: 'wxdates', wxSid: false, wxSpan: '12', wxWho: 'slow', wxAsp: 'major', wxHow: 'all', wxSky: true, wxBounds: 'egyptian', wxTri: 'dorothean', wxProg: 'tertiary', wxSig: 'asc', wxKey: 'naibod', wxWin: 'near', wxDecFrom: 'sect', wxDecCal: '360', wxQ: 7, wxHorSys: 'regiomontanus', prMode: 'time', prNo: 1, kuSys: 'eight' }, (() => { const v = store.get('v5', {}); return v && typeof v === 'object' ? v : {}; })());
@@ -8774,19 +8801,21 @@ const recentWith = here => !here || here === 'inspect' ? RECENT : [here].concat(
 const pinStar = (id, what) => { const on = PINS.includes(id); return `<button type="button" class="chip pinstar ${on ? 'on' : ''}" data-pinset="${esc(id)}" aria-pressed="${on}" title="${on ? `Take this ${what} off the row of pins` : `Keep this ${what} in the row of pins`}">${on ? '★ Pinned' : `☆ Pin this ${what}`}</button>`; };
 let SHOWN = null, SHOWN_IN = '';
 function recentShown(here, known) {
-  const at = inPlaces() ? QUARTER : 'tabs', fresh = () => known(recentWith(here).filter(x => !PINS.includes(x))).slice(0, 4).map(e => e.id);
-  const stays = SHOWN && SHOWN_IN === at && (at !== 'tabs' || !here || here === 'inspect' || PINS.includes(here) || SHOWN.includes(here));
-  if (stays) return [at, SHOWN];
-  const ids = fresh(); return [at, at !== 'tabs' && !ids.some(id => id !== here) ? [] : ids];
+  const at = inPlaces() ? 'places' : 'tabs', own = SHOWN && SHOWN_IN === at ? SHOWN : null, open = here && here !== 'inspect' && !PINS.includes(here) ? here : null;
+  const newest = L => known(L.filter(x => !PINS.includes(x))).slice(0, 4).map(e => e.id);
+  if (at === 'tabs') return [at, own && (!open || own.includes(open)) ? own : newest(recentWith(here))];
+  const ids = own ? own.slice() : newest(RECENT).reverse(), age = x => (RECENT.indexOf(x) + 1 || 99);
+  if (open && !ids.includes(open) && known([open]).length) { ids.push(open); if (ids.length > 4) { const old = ids.slice(0, -1).sort((a, b) => age(b) - age(a))[0]; ids.splice(ids.indexOf(old), 1); } }
+  return [at, ids];
 }
-function pinRow(index = findIndex(), star = true) {
+function pinRow(index = findIndex(), star = true, part = '') {
   const here = pinHere(), all = index;
   const known = ids => ids.map(id => all.find(e => e.id === id)).filter(e => e && !findTurnsOn(e));
   const chip = (e, mark) => { const l = e.id.startsWith('layer:') && e.id.slice(6), off = l && TU_OFF(l), on = l ? l === S.layer : e.id === here; return `<button type="button" class="chip ${on ? 'on' : ''}${off ? ' off' : ''}" data-pin="${esc(e.id)}" ${on ? 'aria-current="true"' : ''}${off ? 'aria-disabled="true" title="Needs the birth time"' : ''}>${mark}${e.where === 'Timing' ? 'Timing: ' : ''}${esc(e.label)}${off ? ' (needs time)' : ''}</button>`; };
-  const P = known(PINS), [at, ids] = recentShown(here, known), L = known(ids.filter(x => !PINS.includes(x)));
-  queueMicrotask(() => { SHOWN = ids; SHOWN_IN = at; const r = recentWith(CUR && !S.form ? pinHere() : null); if (r.join() !== RECENT.join()) store.set('recent', RECENT = r); });
-  const recent = (at === 'tabs' ? L.some(e => e.id !== here) : L.length) ? `<span class="lab">Recent</span>${L.map(e => chip(e, '')).join('')}` : '';
-  return (star && here) || P.length || recent ? `<div class="pinrow" role="group" aria-label="Pinned and recent tools">${star && here ? pinStar(here, here.startsWith('dasha:') ? 'dasha' : 'panel') : ''}${P.map(e => chip(e, '<span aria-hidden="true">★ </span>')).join('')}${recent}</div>` : '';
+  const P = part === 'recent' ? [] : known(PINS), [at, ids] = recentShown(here, known), L = part === 'pins' ? [] : known(ids.filter(x => !PINS.includes(x)));
+  if (part !== 'pins') queueMicrotask(() => { SHOWN = ids; SHOWN_IN = at; const r = recentWith(CUR && !S.form ? pinHere() : null); if (r.join() !== RECENT.join()) store.set('recent', RECENT = r); });
+  const recent = L.some(e => e.id !== here) ? `<span class="lab">Recent</span>${L.map(e => chip(e, '')).join('')}` : '';
+  return (star && here) || P.length || recent ? `<div class="pinrow${part === 'recent' ? ' recent' : ''}" role="group" aria-label="${{ pins: 'Pinned tools', recent: 'Recent tools' }[part] || 'Pinned and recent tools'}">${star && here ? pinStar(here, here.startsWith('dasha:') ? 'dasha' : 'panel') : ''}${P.map(e => chip(e, '<span aria-hidden="true">★ </span>')).join('')}${recent}</div>` : '';
 }
 function pinOpen(id) {
   const [main, part] = id.split('#'), [t, k] = main.split(':'); S.msg = '';
@@ -8810,6 +8839,7 @@ document.addEventListener('click', ev => {
   if (set) { PINS = PINS.includes(id) ? PINS.filter(x => x !== id) : PINS.concat(id); store.set('pins', PINS); } else { if (id.startsWith('layer:')) wheelShow(); pinOpen(id); persist(); }
   REFOCUS = KEEP = `[data-${set ? 'pinset' : 'pin'}="${CSS.escape(id)}"]`; render();
   const a = document.activeElement; if (a && a.closest('.pinrow')) a.scrollIntoView({ block: 'nearest', inline: 'nearest' }); // the row scrolls sideways, and a render starts it at its left end
+  if (!set && inPlaces() && !ev.detail && !id.startsWith('layer:')) headFocus();
   if (!set && id.startsWith('layer:') && MOB()) document.querySelector('.wheelwrap').scrollIntoView({ block: 'start' }); // on a phone the wheel is above the row
 });
 const TL_SYS = [['vim', 'Vimshottari'], ['vimad', 'its sub-periods'], ['yog', 'Yogini'], ['chara', 'Chara dasha'], ['fir', 'Firdaria'], ['firs', 'its sub-periods'], ['prof', 'Profections'], ['zr', 'Zodiacal Releasing'], ['zr2', 'its sub-periods']];
@@ -10268,7 +10298,7 @@ function chartRender(app) {
   app.innerHTML = `<header class="top">${headerHTML(places)}</header>${S.pasteOpen ? pasteHTML() : ''}${S.notesOpen && !S.redact ? notesEditorHTML() : ''}
   ${tu() ? '<div class="note tunote" role="note"><b>Birth time unknown.</b> This chart uses 12:00 local time. The rising sign, houses, Midheaven, the Moon\'s exact degree and nakshatra pada, and the fast divisional charts are unreliable without it, so the angles and houses are hidden and those charts are switched off. Press Edit to add the time.</div>' : ''}${MOB() && (!places || FIND_OPEN) ? findBar() : ''}${flagBanner()}
   <div class="grid${places && WIDE() ? ` wide${listFolded() ? ' folded' : ''}` : ''}${wheelAway() ? ' away' : ''}">${places && WIDE() ? listColumn(index) : ''}${wheelAway() ? '' : `<div class="card wheelwrap${CTL_OPEN ? ' ctlon' : ''}">${places && MOB() && QUARTER !== 'chart' ? wheelLine() : ''}${wheelFolded() ? '' : `${controls}${chartView(L)}<div class="caption">${S.view === 'diamond' && lagS != null ? 'North Indian diamond · whole sign from ' + SIGNS[lagS] + (S.layer === 'sidereal' || LAYERS[S.layer].n ? '' : ' (tropical signs)') + ' · ' : ''}${['south', 'east'].includes(S.view) ? (S.view === 'south' ? 'South' : 'East') + ' Indian chart · fixed signs' + (lagS == null ? '' : ', lagna in ' + SIGNS[lagS]) + (S.layer === 'sidereal' || LAYERS[S.layer].n ? '' : ' (tropical signs)') + ' · ' : ''}<span id="layercap">${esc(['diamond', 'south', 'east'].includes(S.view) && lagS != null ? captionNoLagna(L.caption) : L.caption)}</span> · <span class="muted">${esc(layerDesc(S.layer))}</span> <span class="lensbadge ${S.shakta ? 'shk' : 'cls'}" title="Deity names on this page follow the ${esc(lensName())}; the Shakta switch under Overlays (Advanced) changes the lens">${esc(lensName())}</span></div><div class="legend">${[["Conjunction", "conjunction"], ["Square", "square · opposition"], ["Trine", "trine"], ["Sextile", "sextile"]].map(([k, t]) => `<span><span style="color:${ASP_COLOR[k]}">━</span> ${t}</span>`).join("")}${L.outer ? `<span><span style="color:var(--${S.layer === 'synastry' ? 'violet' : 'blue'})">●</span> outer ring: ${S.layer === 'draconic' ? 'natal' : ['return', 'lunar'].includes(S.layer) ? 'natal' : S.layer === 'synastry' && L.partner ? esc(L.partner.rec.name || 'partner') : LAYERS[S.layer].label.toLowerCase()}</span>` : ''}</div>`}</div>`}
-  ${places ? `<div class="qmain">${WIDE() ? '' : listColumn(index)}<div class="card panel">${panelHead(index)}<div class="pane">${pane}</div></div></div></div>` : `<div class="card">${MOB() ? '' : findBar()}${sysBar()}<div class="tabs" role="tablist">${tabs.map(([k, v]) => `<button role="tab" data-tab="${k}" aria-selected="${S.tab === k}" class="${S.tab === k ? 'on' : ''}">${v}</button>`).join('')}</div><div class="pane">${pane}</div></div></div>`}
+  ${places ? `<div class="qmain">${wheelAway() ? `<div class="card wheelstrip">${wheelLine()}</div>` : ''}${WIDE() ? '' : listColumn(index)}<div class="card panel">${panelHead(index)}<div class="pane">${pane}</div></div></div></div>` : `<div class="card">${MOB() ? '' : findBar()}${sysBar()}<div class="tabs" role="tablist">${tabs.map(([k, v]) => `<button role="tab" data-tab="${k}" aria-selected="${S.tab === k}" class="${S.tab === k ? 'on' : ''}">${v}</button>`).join('')}</div><div class="pane">${pane}</div></div></div>`}
   ${chartFooter()}${places && MOB() ? quarterNav() : ''}`;
 }
 function persist() { store.set('layer', S.layer); store.set('tab', S.tab); store.set('threads', S.threads); store.set('all', S.all); store.set('lots', S_RAW.lots); store.set('apsides', S_RAW.apsides); store.set('astWheel', S_RAW.astWheel); store.set('decans', S_RAW.decans); store.set('profRing', S_RAW.profRing); store.set('antiscia', S_RAW.antiscia); store.set('alfonsine', S_RAW.alfonsine); store.set('alfSub', S.alfSub); lensSave(); dsPersist(); store.set('vargaAll', S.vargaAll); store.set('partnerId', S.partnerId); store.set('synSid', S.synSid); store.set('helio3d', S.helio3d); store.set('inner3d', S.inner3d); store.set('speed3d', S.speed3d); store.set('redact', S.redact); store.set('place', S.place); store.set('view', S.view); store.set('zoom', S.zoom); store.set('rsub', S.rsub); store.set('jsub', S.jsub); store.set('ysub', S.ysub); store.set('yNodes', S.yNodes); store.set('yLilith', S.yLilith); store.set('yOuter', S.yOuter); store.set('yAst', S.yAst); store.set('coLords', S.coLords); store.set('sbcMotion', S.sbcMotion); }
@@ -10433,11 +10463,21 @@ function keepPlace(sel, y0, x0) {
 }
 let BACKY = null; // page scroll to restore after "Back to <tab>"
 let REFOCUS = null; // selector to focus after the next render (a render rebuilds the page, which drops focus)
-if (MQ.addEventListener) MQ.addEventListener('change', () => { const a = document.getElementById('app'); if (a && a.firstChild) { S.delAsk = false; render(); } });
+if (MQ.addEventListener) MQ.addEventListener('change', () => { const a = document.getElementById('app'); if (a && a.firstChild) { S.delAsk = false; renderTyped(); } });
+function renderTyped() {
+  const form = document.getElementById('chartform'); if (form) S.form = Object.assign(S.form || {}, formValues(form));
+  const kept = [...document.querySelectorAll('#pastetxt,.notescard textarea')].map(e => [e.id, e.value, e.scrollTop]), a = document.activeElement, tz = form && !document.getElementById('tzedit').hidden;
+  const at = a && a.id && a.closest('#chartform,.pastecard,.notescard') ? [a.id, a.selectionStart, a.selectionEnd] : null; // null where a field has no text cursor
+  render();
+  for (const [id, v, y] of kept) { const e = document.getElementById(id); if (e) { e.value = v; e.scrollTop = y; } }
+  if (tz) { const b = document.getElementById('tzchange'); if (b && document.getElementById('tzedit').hidden) b.click(); }
+  const e = at && document.getElementById(at[0]); if (!e) return;
+  e.focus({ preventScroll: true }); if (at[1] != null) e.setSelectionRange(at[1], at[2]); e.scrollIntoView({ block: 'nearest' });
+}
 const EXPORT_HOLDS = { full: 'The file holds everything saved with the chart, including any name, birthplace and notes, so keep it private.', pub: 'The file has no name, place or notes, and rounded coordinates. It still holds the birth date, and the time if there is one.' };
 function menuHTML(places) {
   const mob = MOB(), full = mob || places, mi = (act, label, title) => `<button type="button" class="menuitem" data-act="${act}"${title ? ` title="${esc(title)}"` : ''}>${label}</button>`;
-  return `<div class="menuwrap"><button type="button" id="menubtn" class="chip menubtn" aria-label="Menu: chart actions and colour theme" aria-expanded="${MENU_STAYS}" aria-controls="menu"><span aria-hidden="true">⋯</span></button><div id="menu" class="menu" role="group" aria-label="Chart actions and colour theme"${MENU_STAYS ? '' : ' hidden'}>${full ? mi('new', 'New') : ''}${full && CUR ? mi('edit', 'Edit birth data') : ''}${CUR && !S.redact ? mi('notes', 'Notes & Sealed…') : ''}${full && CUR && !S.redact ? mi('export', 'Export Full', EXPORT_HOLDS.full) : ''}${CUR && (full || !S.redact) ? mi('export-public', 'Export Public', EXPORT_HOLDS.pub) : ''}${full ? mi('import', 'Import file') : ''}${mi('paste', 'Paste JSON')}${CUR ? mi('redact', S.redact ? 'Exit Public mode' : 'Public mode (seal PII)') : ''}${mob && !places ? `<div class="menulab" aria-hidden="true">View</div>${advSwitch()}` : ''}${places && CUR ? `<div class="menusep">${sysBar()}</div>` : ''}${CUR ? `<div class="menulab" aria-hidden="true">Layout</div>${navSwitch()}` : ''}<div class="menulab" aria-hidden="true">Colour theme</div>${themeSwitch()}${CUR ? `<div class="menusep">${mi('delete', 'Delete chart…')}</div>` : ''}</div></div>`;
+  return `<div class="menuwrap"><button type="button" id="menubtn" class="chip menubtn" aria-label="Menu: chart actions and colour theme" aria-expanded="false" aria-controls="menu"><span aria-hidden="true">⋯</span></button><div id="menu" class="menu" role="group" aria-label="Chart actions and colour theme" hidden>${full ? mi('new', 'New') : ''}${full && CUR ? mi('edit', 'Edit birth data') : ''}${CUR && !S.redact ? mi('notes', 'Notes & Sealed…') : ''}${full && CUR && !S.redact ? mi('export', 'Export Full', EXPORT_HOLDS.full) : ''}${CUR && (full || !S.redact) ? mi('export-public', 'Export Public', EXPORT_HOLDS.pub) : ''}${full ? mi('import', 'Import file') : ''}${mi('paste', 'Paste JSON')}${CUR ? mi('redact', S.redact ? 'Exit Public mode' : 'Public mode (seal PII)') : ''}${mob && !places ? `<div class="menulab" aria-hidden="true">View</div>${advSwitch()}` : ''}${CUR ? `<div class="menulab" aria-hidden="true">Layout</div>${navSwitch()}` : ''}<div class="menulab" aria-hidden="true">Colour theme</div>${themeSwitch()}${CUR ? `<div class="menusep">${mi('delete', 'Delete chart…')}</div>` : ''}</div></div>`;
 }
 function pasteHTML() {
   return `<div class="card pastecard" role="region" aria-label="Paste chart JSON"><h3>Import chart from JSON text</h3><p class="small muted">Paste the contents of an <code>.orrery.json</code> file below (useful when a mobile browser blocks file pickers).</p><textarea id="pastetxt" spellcheck="false" placeholder='{"format":"orrery-chart","version":1,...}'></textarea><div class="row"><button type="button" class="chip on" data-act="paste-go">Import pasted JSON</button><button type="button" class="chip" data-act="paste-cancel">Cancel</button></div></div>`;
@@ -10736,7 +10776,7 @@ document.addEventListener('click', ev => {
   const t = ev.target; if (!t || !t.closest) return;
   const o = t.closest('#res .opt'); if (o) { pickResult(+o.dataset.i); return; }
   if (t.closest('#tzchange')) { const e = $('tzedit'), b = $('tzchange'); e.hidden = !e.hidden; b.setAttribute('aria-expanded', String(!e.hidden)); b.textContent = e.hidden ? 'change' : 'done'; if (!e.hidden) $('f-tz').focus(); return; }
-  const av = t.closest('[data-adv]'); if (av) { setAdvanced(av.dataset.adv === '1'); REFOCUS = '[data-adv="' + av.dataset.adv + '"]'; renderInMenu(av); return; }
+  const av = t.closest('[data-adv]'); if (av) { setAdvanced(av.dataset.adv === '1'); REFOCUS = '[data-adv="' + av.dataset.adv + '"]'; render(); return; }
   const th = t.closest('[data-theme-set]'); if (th) { store.set('theme', th.dataset.themeSet); applyTheme(th.dataset.themeSet); document.querySelectorAll('[data-theme-set]').forEach(b => { const on = b.dataset.themeSet === th.dataset.themeSet; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); return; }
   if (!t.closest('#qwrap') && $('res') && !$('res').hidden) closeResults();
 });
@@ -10876,11 +10916,15 @@ function render() {
   if (first && typing()) S.form = Object.assign(S.form || {}, formValues(first)); // a first chart being typed is kept, and another tab's chart does not take its place
   if (STALE && !S.form && !S.notesOpen) { STALE = false; try { chartsTake(chartsFresh()); if (!CUR && CHARTS[0]) loadChart(CHARTS[0]); } catch (e) { console.error(e); } }
   const ks = KEEP, k0 = ks && document.querySelector(ks), y0 = k0 && k0.getBoundingClientRect().top, x0 = k0 && k0.scrollLeft; KEEP = null;
-  const l0 = document.querySelector('.qside'), ly = l0 && l0.scrollTop; // the list of tools stays where it was scrolled to
+  const l0 = document.querySelector('.qside'), ly = l0 && l0.scrollTop, r0 = l0 && l0.querySelector('.recent'), rh = r0 ? r0.offsetHeight : 0; // the list of tools stays where it was scrolled to
   const w0 = document.querySelector('.wscroll'), mid = w0 && w0.scrollWidth && w0.scrollHeight ? [(w0.scrollLeft + w0.clientWidth / 2) / w0.scrollWidth, (w0.scrollTop + w0.clientHeight / 2) / w0.scrollHeight] : [.5, .5];
   if (!CUR || S.form) { app.innerHTML = formHTML(); initForm(); }
-  else { chartRender(app); mount3DCanvas(); syncAnim3D(); phoneDiagrams(app); }
-  const l1 = ly && document.querySelector('.qside'); if (l1 && l1.dataset.place === l0.dataset.place) l1.scrollTop = ly;
+  else { chartRender(app); mount3DCanvas(); syncAnim3D(); phoneDiagrams(app); listFit(); }
+  const l1 = l0 && document.querySelector('.qside');
+  if (l1 && l1.dataset.place === l0.dataset.place) {
+    const r1 = l1.querySelector('.recent'); if (r1 && rh > r1.offsetHeight) r1.style.minHeight = rh + 'px'; // shorter names at its foot must not let a list scrolled to its end slide down
+    l1.scrollTop = ly;
+  }
   if (REFOCUS) { let e = document.querySelector(REFOCUS); REFOCUS = null; if (e && e.disabled) e = document.getElementById('layersel'); if (!e && inPlaces()) e = document.querySelector('.panelhead h2'); if (e) e.focus({ preventScroll: true }); }
   const w1 = document.querySelector('.wscroll'); if (w1 && S.zoom > 1) { w1.scrollLeft = mid[0] * w1.scrollWidth - w1.clientWidth / 2; w1.scrollTop = mid[1] * w1.scrollHeight - w1.clientHeight / 2; } // a zoomed chart keeps the part that was in view; at Fit it starts at its top
   if (k0) keepPlace(ks, y0, x0);
