@@ -736,7 +736,7 @@ test('the Tree of Life starts with the common names, and the Hebrew ones reach e
   await press('treeNames:common'); expect(await names()).toEqual(common[0]);
 });
 
-test('the paths of the Tree of Life are lit by aspects at first, and by signs in either layout of the letters', async ({ page }) => {
+test('the paths of the Tree of Life are lit by aspects at first, and by signs in each layout of the letters', async ({ page }) => {
   await openChart(page); await page.locator('.tabs [data-tab=yours]').click(); await page.locator('[data-ysub=qliph]').click();
   const press = v => page.locator(`[data-tmset="${v}"]`).click(), pane = page.locator('.pane'), road = page.locator('#treeroad');
   for (const v of ['treeLight:aspect', 'treeLayout:golden']) await expect(page.locator(`[data-tmset="${v}"]`)).toHaveAttribute('aria-pressed', 'true');
@@ -747,8 +747,8 @@ test('the paths of the Tree of Life are lit by aspects at first, and by signs in
   const rows = () => page.locator('#treepaths tbody tr').evaluateAll(l => l.map(e => [0, 1, 4].map(i => e.cells[i].textContent)));
   const spots = await pane.locator('table').first().locator('tbody tr').evaluateAll(l => l.map(e => [e.cells[2].textContent, e.cells[3].textContent]));
   const signs = { Heh: 'Aries', Vav: 'Taurus', Zayin: 'Gemini', Cheth: 'Cancer', Teth: 'Leo', Yod: 'Virgo', Lamed: 'Libra', Nun: 'Scorpio', Samekh: 'Sagittarius', Ayin: 'Capricorn', Tzaddi: 'Aquarius', Qoph: 'Pisces' };
-  const some = { golden: { Daleth: 'Chokmah – Binah', Samekh: 'Tiphareth – Yesod', Tav: 'Yesod – Malkuth' }, lurianic: { Shin: 'Chokmah – Binah', Samekh: 'Chokmah – Tiphareth', Teth: 'Tiphareth – Hod', Zayin: 'Chokmah – Geburah', Tav: 'Yesod – Malkuth' } };
-  for (const layout of ['golden', 'lurianic']) {
+  const some = { golden: { Daleth: 'Chokmah – Binah', Samekh: 'Tiphareth – Yesod', Tav: 'Yesod – Malkuth' }, lurianic: { Shin: 'Chokmah – Binah', Samekh: 'Chokmah – Tiphareth', Teth: 'Tiphareth – Hod', Zayin: 'Chokmah – Geburah', Tav: 'Yesod – Malkuth' }, gaon: { Shin: 'Chokmah – Binah', Teth: 'Chesed – Tiphareth', Lamed: 'Chesed – Yesod', Yod: 'Geburah – Tiphareth', Samekh: 'Netzach – Yesod', Tav: 'Yesod – Malkuth' } };
+  for (const layout of ['golden', 'gaon', 'lurianic']) {
     await press('treeLayout:' + layout); await press('treeLight:sign'); const got = await rows();
     expect(new Set(got.map(x => x[0])).size, layout).toBe(22); expect(new Set(got.map(x => x[1])).size, layout).toBe(22);
     for (const [l, path] of Object.entries(some[layout])) expect(got.find(x => x[0].endsWith(' ' + l))[1], `${layout} ${l}`).toBe(path);
