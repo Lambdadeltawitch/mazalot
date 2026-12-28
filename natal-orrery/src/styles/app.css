@@ -411,11 +411,13 @@ header.top .findbar{margin:0; width:260px}
 .qmain{display:grid; grid-template-columns:minmax(0,1fr); gap:12px; align-content:start; min-width:0}
 .places .grid > *{min-width:0}
 .qlist{padding:8px 10px}
-.qlist .sysbar{padding:0 0 6px}
-/* the list is as narrow as a phone on every screen: the switches go under their system's name */
-.qlist .sysrow{grid-template-columns:minmax(0,1fr); gap:4px}
-.qlist .sysbar .chip[data-sysopen]{white-space:normal; max-width:100%; padding-inline:8px; text-align:left}
-.qlist #syspanel{margin-top:6px}
+.menu .sysbar{padding:0 8px}
+/* the menu is as narrow as a phone on every screen: the switches go under their system's name */
+.menu .sysrow{grid-template-columns:minmax(0,1fr); gap:4px}
+.menu .sysbar .themeseg{margin:4px 0}
+.menu .sysbar .chip[data-sysopen]{white-space:normal; width:100%; text-align:left}
+.menu:has(#syspanel){max-height:calc(100vh - 90px); overflow:auto}
+.flagmark{color:var(--rose); margin-left:6px}
 .qlist .pinrow{flex-wrap:wrap; overflow:visible}
 .qlist .pinrow .chip{white-space:normal; text-align:left}
 .qlist ul{list-style:none; margin:0; padding:0}
@@ -433,7 +435,11 @@ header.top .findbar{margin:0; width:260px}
 .panelhead{display:flex; flex-wrap:wrap; gap:4px 12px; align-items:center; padding:12px 14px 0}
 .panelhead .qpath{flex-basis:100%; margin:0; font-family:var(--mono); font-size:12px; color:var(--muted)}
 .panelhead h2{margin:0; font-family:var(--serif); font-size:21px; scroll-margin-top:8px}
-.panelhead .pinstar{margin-left:auto}
+.panelhead .headbtns{margin-left:auto; display:flex; flex-wrap:wrap; gap:6px; justify-content:flex-end}
+.qgroup.holds:not([open]) > summary b{color:var(--gold)}
+.places header.top + .grid{margin-top:10px}
+/* the wheel is put away */
+.places .grid.away{grid-template-columns:minmax(0,1fr)}
 .places .pane .picker, .places .pane .jygroups, .places .pane .jypanels, .places .pane [data-alfsub]{display:none}
 .listfold, .wheelline{justify-self:start; min-height:44px}
 .wheelline{margin:8px}
@@ -441,6 +447,8 @@ header.top .findbar{margin:0; width:260px}
   /* the list stands at the left, so that the wheel and the panel that explains it are side by side */
   .places .grid{grid-template-columns:minmax(0,236px) minmax(0,1.1fr) minmax(0,1fr)}
   .places .grid.folded{grid-template-columns:46px minmax(0,1.1fr) minmax(0,1fr)}
+  .places .grid.wide.away{grid-template-columns:minmax(0,236px) minmax(0,1fr)}
+  .places .grid.folded.away{grid-template-columns:46px minmax(0,1fr)}
   .qside, .places .grid > .qlist{position:sticky; top:8px; align-self:start; max-height:calc(100vh - 16px); overflow:auto}
   .qside .listfold{margin:8px 10px 0; min-height:32px}
   .qside.folded .listfold{display:block; margin:0; width:100%; min-height:44px; padding:0; border:0}

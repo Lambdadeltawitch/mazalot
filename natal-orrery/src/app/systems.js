@@ -26,12 +26,15 @@ const sysSeg = (k, at) => `<div class="sysrow"><span class="syslab"><b id="sys-$
 const sysPanel = at => `<div class="syspanel">${Object.keys(SYSTEMS).map(k => sysSeg(k, at)).join('')}</div>`; // at: where it stands, so both copies on a page keep their own ids
 // one line above the tabs says which systems are on; it opens the switches in place
 let SYS_OPEN = false;
+// in the four places the line stands in the ⋯ menu, which stays open while a level is chosen
+let MENU_STAYS = false;
+function renderInMenu(t) { MENU_STAYS = inPlaces() && !!t.closest('#menu'); render(); MENU_STAYS = false; }
 function sysBar() {
   const on = Object.keys(SYSTEMS).filter(k => sysOn(k)).map(k => SYSTEMS[k].label);
   return `<div class="sysbar"><button type="button" class="chip" data-sysopen aria-expanded="${SYS_OPEN}" aria-controls="syspanel"><span class="muted">Showing</span> ${inPlaces() ? (S.advanced ? 'Advanced · ' : 'Simple · ') : ''}${on.length === Object.keys(SYSTEMS).length ? 'all systems' : on.join(', ') || 'the shared tabs only'}&nbsp;<span aria-hidden="true">${SYS_OPEN ? '▴' : '▾'}</span></button>${SYS_OPEN ? `<div id="syspanel">${inPlaces() ? advSwitch() : ''}${sysPanel('bar')}</div>` : ''}</div>`;
 }
 document.addEventListener('click', ev => {
   const t = ev.target.closest && ev.target.closest('[data-sys],[data-sysopen]'); if (!t) return;
-  if ('sysopen' in t.dataset) { SYS_OPEN = !SYS_OPEN; REFOCUS = KEEP = '[data-sysopen]'; render(); return; }
-  const [k, v] = t.dataset.sys.split(':'); sysSet(k, v); REFOCUS = KEEP = `${t.closest('.sysbar') ? '.sysbar' : '.pane'} [data-sys="${k}:${v}"]`; render();
+  if ('sysopen' in t.dataset) { SYS_OPEN = !SYS_OPEN; REFOCUS = KEEP = '[data-sysopen]'; renderInMenu(t); return; }
+  const [k, v] = t.dataset.sys.split(':'); sysSet(k, v); REFOCUS = KEEP = `${t.closest('.sysbar') ? '.sysbar' : '.pane'} [data-sys="${k}:${v}"]`; renderInMenu(t);
 });
