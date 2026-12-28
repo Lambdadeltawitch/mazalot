@@ -1,0 +1,68 @@
+// ---------- the tables and arithmetic of the newer panels, with nothing of the page in them, so that check/more.js can run them ----------
+const XC = (() => {
+  const norm = v => ((v % 360) + 360) % 360, m12 = x => ((x % 12) + 12) % 12, sep = (a, b) => { const d = norm(a - b); return Math.min(d, 360 - d); };
+  const G7 = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn'], CHALD = ['saturn', 'jupiter', 'mars', 'sun', 'venus', 'mercury', 'moon'];
+  const LORD = ['mars', 'venus', 'mercury', 'moon', 'sun', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'saturn', 'jupiter'];
+  // ----- one degree at a time -----
+  const twelfth = l => norm(Math.floor(norm(l) / 30) * 30 + (norm(l) % 30) * 12);
+  const monoLord = l => CHALD[(CHALD.indexOf(LORD[Math.floor(norm(l) / 30)]) + Math.floor(norm(l) % 30)) % 7];
+  // ----- Balbillus: [least years, degree of exaltation]; a planet loses years in the measure that it stands away from its exaltation -----
+  const BALB = { sun: [19, 19], moon: [25, 33], mercury: [20, 165], venus: [8, 357], mars: [15, 298], jupiter: [12, 105], saturn: [30, 201] };
+  function balbillus(P, first, full, YEAR) { // ages in years: [{ g, from, to, sub: [{ g, from, to }] }]
+    const order = G7.slice().sort((a, b) => norm(P[a] - P[first]) - norm(P[b] - P[first])); let t = 0;
+    return order.map((g, i) => { const [y, e] = BALB[g], n = full ? y : y * (1 - sep(P[g], e) / YEAR), from = t; t += n; let u = from; return { g, from, to: t, sub: order.slice(i).concat(order.slice(0, i)).map(s => { const a = u; u += n * BALB[s][0] / 129; return { g: s, from: a, to: u }; }) }; });
+  }
+  const TRIP = [['sun', 'jupiter', 'saturn'], ['venus', 'moon', 'mars'], ['saturn', 'mercury', 'jupiter'], ['venus', 'mars', 'moon']]; // fire, earth, air, water: by day, by night, sharing
+  const tripLords = (sign, day) => { const [a, b, c] = TRIP[sign % 4]; return day ? [a, b, c] : [b, a, c]; };
+  // ----- Jyotish -----
+  const bhrigu = (rahu, moon) => norm(rahu + norm(moon - rahu) / 2);
+  const KAK = ['saturn', 'jupiter', 'mars', 'sun', 'venus', 'mercury', 'moon', 'lagna'];
+  const badhaka = lag => ({ house: [11, 9, 7][lag % 3], sign: m12(lag + [10, 8, 6][lag % 3]) });
+  const PUSH = [[6, 8], [2, 4], [5, 7], [0, 2]], PUSH_DEG = [21, 14, 24, 7]; // by element: the ninths, counted from 0, and the single degree
+  const pushkara = l => { const s = Math.floor(norm(l) / 30), d = norm(l) % 30; return { ninth: PUSH[s % 4].includes(Math.floor(d * 0.3)), degree: Math.floor(d) === PUSH_DEG[s % 4] - 1 }; };
+  // ----- the 36 demons of the Testament of Solomon and the 72 of the Goetia, by ten degrees -----
+  const TEST = 'Ruax|idle heads;Barsafael|pain in half the head;Arotosael|harm to the eyes;;Iudal|deafness;Sphendonael|swollen glands;Sphandor|weak shoulders and hands;Belbel|hearts and minds turned aside;Kurtael|colic;Metathiax|pain in the kidneys;Katanikotael|strife in the house;Saphathorael|factions and stumbling;Bobel|illness of the nerves;Kumeatel|shivering;Roeled|cold and a sore stomach;Atrax|fevers;Ieropael|fits and falls;Buldumech|parting husband and wife;Naoth|sitting on the knees;Mardero|lasting fever;Alath|the coughs of children;;Nefthada|painful water;Akton|pain in the ribs and loins;Anatreth|burning within;Enenuth|stolen minds;Pheth|wasting and bleeding;Harpax|sleeplessness;Anoster|frenzy of the womb;Alleborith|bones stuck in the throat;Hephesimireth|lingering illness;Ichthion|numb muscles;Agchonion|hiding in the swaddling clothes;Autothith|grudges and fights;Phthenoth|the evil eye;Bianakith|wasted bodies and ruined houses'.split(';').map(x => x ? x.split('|') : null);
+  const GOE = ('Bael|K|going unseen;Agares|D|languages, and bringing back those who ran;Vassago|P|past, future and lost things;Samigina|M|sciences, and news of the dead;Marbas|R|hidden things, illness and its cure, changes of shape;Valefor|D|a good familiar, but one that tempts to steal;Amon|M|past and future, love, and quarrels mended;Barbatos|D|the speech of animals, and treasure;Paimon|K|arts, sciences and secrets;Buer|R|philosophy, herbs and healing;Gusion|D|past, present and future, and friends reconciled;Sitri|P|love and desire;Beleth|K|love;Leraje|M|battles and arrow wounds;Eligos|D|hidden things, wars and the favour of the great;Zepar|D|love, and barrenness;Botis|RE|past and future, and friends reconciled;Bathin|D|herbs and stones, and sudden journeys;Sallos|D|love between women and men;Purson|K|hidden things and treasure;Marax|EP|astronomy, herbs and stones;Ipos|EP|past and future, wit and boldness;Aim|D|fire, wit, and private matters;Naberius|M|arts, rhetoric and lost honours;'
+    + 'Glasya-Labolas|RE|arts and sciences, bloodshed, going unseen;Bune|D|riches, eloquence, and the places of the dead;Ronove|ME|rhetoric, languages and favour;Berith|D|past and future, metals and honours;Astaroth|D|past, present and future, and the liberal sciences;Forneus|M|rhetoric, languages and a good name;Foras|R|herbs and stones, logic, long life and lost things;Asmoday|K|numbers, astronomy and crafts, and guarded treasure;Gaap|RP|philosophy, love and hatred, quick journeys;Furfur|E|love between a couple, storms, secret things;Marchosias|M|strength in a fight, and true answers;Stolas|P|astronomy, herbs and precious stones;'
+    + 'Phenex|M|poetry and the sciences;Halphas|E|towers, weapons and soldiers;Malphas|R|houses and towers, and the plans of enemies;Raum|E|theft, cities brought down, friends and enemies reconciled;Focalor|D|winds and seas;Vepar|D|waters, ships and storms;Sabnock|M|towers and camps, and wounds;Shax|M|sight and hearing taken, and hidden things;Vine|KE|hidden things, witches, walls and storms;Bifrons|E|astrology, geometry, herbs and stones, and the dead;Uvall|D|the love of women, and friendship;Haagenti|R|wisdom, and metals turned to gold;Crocell|D|geometry and the sound of waters;Furcas|N|philosophy, astrology and logic;Balam|K|past, present and future, wit, going unseen;Alloces|D|astronomy and the liberal sciences;Camio|R|the speech of birds and beasts, and things to come;Murmur|DE|philosophy, and souls made to answer;Orobas|P|past, present and future, and good faith;Gremory|D|hidden treasure and the love of women;Ose|R|liberal sciences, secret things, changes of shape;Amy|R|astrology and the liberal sciences;Orias|M|the stars and their houses, and favour;Vapula|D|crafts and philosophy;'
+    + 'Zagan|KR|wit, and one thing turned into another;Valac|R|hidden treasure and serpents;Andras|M|discord;Haures|D|past, present and future, and enemies burned;Andrealphus|M|geometry and measures;Cimeies|M|grammar, logic and lost things;Amdusias|D|music heard with no player;Belial|K|offices and favour;Decarabia|M|birds and precious stones;Seere|P|quick journeys and stolen things;Dantalion|D|arts and sciences, and the thoughts of others;Andromalius|E|thieves caught and stolen goods returned').split(';').map((x, i) => { const [name, rank, office] = x.split('|'); return { n: i + 1, name, rank, office }; });
+  const RANK = { K: 'king', D: 'duke', P: 'prince', M: 'marquis', E: 'earl', R: 'president', N: 'knight' }, rankOf = r => [...r].map(c => RANK[c]).join(' and ');
+  const goetic = (l, day) => GOE[Math.floor(norm(l) / 10) + (day ? 0 : 36)];
+  // ----- Dead Sea Scrolls -----
+  function lightParts(asc) { const p = (norm(asc) % 30) * 0.3, k = Math.floor(p); return { light: k, dark: 8 - k, on: k + 1, frac: p - k }; }
+  function scrollMoon(month, day) { let s = month >= 12 ? 0 : month, n = 0; for (const w of [2, 2, 3, 2, 2, 3, 2, 2, 3, 2, 2, 3, 2]) { n += w; if (day <= n) break; s++; } return m12(s); } // month from Nisan = 1; Adar begins in Aries
+  // ----- the Mandaean calendar: twelve months of 30 days and five days between Shumbulta and Qaina, with no leap day. 1 Daula fell on 8 August 1934 -----
+  const MAND = ['Umbara', 'Taura', 'Silmia', 'Sartana', 'Aria', 'Shumbulta', 'Qaina', 'Arqba', 'Hatia', 'Gadia', 'Daula', 'Nuna'], MAND_PL = { sun: 'Shamish', moon: 'Sin', mars: 'Nirigh', mercury: 'Enbu', jupiter: 'Bil', venus: 'Libat', saturn: 'Kiwan' };
+  function mandaean(jdn) { const n = (((jdn - 2427658) % 365) + 365) % 365; if (n >= 240 && n < 245) return { month: 5, extra: n - 239 }; const k = n < 240 ? n : n - 5; return { month: (Math.floor(k / 30) + 10) % 12, day: k % 30 + 1 }; }
+  // ----- stars overhead (ziqpu): [name, star, right ascension in degrees, declination], J2000 -----
+  const ZIQ = [['the Old Man', 'Algol', 47.04, 40.96], ['the Crook', 'Capella', 79.17, 46], ['the Great Twins', 'Pollux', 116.33, 28.03], ['the Crab', 'Praesepe', 130.1, 19.7], ['the Lion', 'Regulus', 152.09, 11.97], ['the tail of the Lion', 'Denebola', 177.26, 14.57], ['ŠU.PA', 'Arcturus', 213.92, 19.18], ['the Crown', 'Alphecca', 233.67, 26.71], ['the Kneeler', 'in Hercules', 258.66, 14.39], ['the She-Goat', 'Vega', 279.23, 38.78], ['the Panther', 'Deneb', 310.36, 45.28], ['the Field', 'Scheat', 345.94, 28.08], ['the Stag', 'Mirach', 17.43, 35.62]];
+  // ----- Zi Wei Dou Shu. Branches count from Zi (Rat) = 0, stems from Jia = 0 -----
+  const ZW14 = [['紫微', 'Zi Wei', 'the emperor'], ['天机', 'Tian Ji', 'the strategist'], ['太阳', 'Tai Yang', 'the Sun'], ['武曲', 'Wu Qu', 'the general of money'], ['天同', 'Tian Tong', 'ease'], ['廉贞', 'Lian Zhen', 'the chaste and the captive'], ['天府', 'Tian Fu', 'the treasury'], ['太阴', 'Tai Yin', 'the Moon'], ['贪狼', 'Tan Lang', 'the greedy wolf'], ['巨门', 'Ju Men', 'the great gate, the mouth'], ['天相', 'Tian Xiang', 'the minister'], ['天梁', 'Tian Liang', 'the elder'], ['七杀', 'Qi Sha', 'the seven killings'], ['破军', 'Po Jun', 'the breaker of armies']];
+  const ZWM = [['左辅', 'Zuo Fu'], ['右弼', 'You Bi'], ['文昌', 'Wen Chang'], ['文曲', 'Wen Qu'], ['天魁', 'Tian Kui'], ['天钺', 'Tian Yue'], ['禄存', 'Lu Cun'], ['天马', 'Tian Ma'], ['擎羊', 'Qing Yang'], ['陀罗', 'Tuo Luo'], ['火星', 'Huo Xing'], ['铃星', 'Ling Xing'], ['地空', 'Di Kong'], ['地劫', 'Di Jie']];
+  const ZWP = [['命', 'Self'], ['兄弟', 'Siblings'], ['夫妻', 'Partner'], ['子女', 'Children'], ['财帛', 'Money'], ['疾厄', 'Health'], ['迁移', 'Travel'], ['仆役', 'Friends'], ['官禄', 'Work'], ['田宅', 'Home'], ['福德', 'Spirit'], ['父母', 'Parents']];
+  const ZWH = ['廉贞破军武曲太阳', '天机天梁紫微太阴', '天同天机文昌廉贞', '太阴天同天机巨门', '贪狼太阴右弼天机', '武曲贪狼天梁文曲', '太阳武曲太阴天同', '巨门太阳文曲文昌', '天梁紫微左辅武曲', '破军巨门太阴贪狼'].map(s => s.match(/../g)), ZWH_T = [['禄', 'gain'], ['权', 'power'], ['科', 'fame'], ['忌', 'knot']];
+  const ZW_EL = [['木', 3], ['金', 4], ['水', 2], ['火', 6], ['土', 5]]; // by ((stem pair + branch group) mod 5)
+  // stem and branch of the lunar year, lunar month (a second half of a leap month already counted as the next), day, and the double hour 0 to 11
+  function ziwei({ ys, yb, month, day, hour, fwd }) {
+    const m = month - 1, self = m12(2 + m - hour), body = m12(2 + m + hour), stemAt = b => ((ys % 5) * 2 + 2 + m12(b - 2)) % 10;
+    const st = stemAt(self), el = ZW_EL[(Math.floor(st / 2) + Math.floor((self % 6) / 2) + 1) % 5], n = el[1];
+    let q = Math.ceil(day / n), rest = q * n - day; const zi = m12(2 + q - 1 + (rest % 2 ? -rest : rest)), fu = m12(4 - zi), S = {};
+    const put = (name, b) => { S[name] = m12(b); };
+    [0, -1, -3, -4, -5, -8].forEach((o, i) => put(ZW14[i][0], zi + o)); [0, 1, 2, 3, 4, 5, 6, 10].forEach((o, i) => put(ZW14[6 + i][0], fu + o));
+    const lu = [2, 3, 5, 6, 5, 6, 8, 9, 11, 0][ys], g = yb % 4, [hu, li] = g === 2 ? [1, 3] : g === 0 ? [2, 10] : g === 1 ? [3, 10] : [9, 10], [kui, yue] = [[1, 7], [0, 8], [11, 9], [11, 9], [1, 7], [0, 8], [1, 7], [6, 2], [3, 5], [3, 5]][ys];
+    [4 + m, 10 - m, 10 - hour, 4 + hour, kui, yue, lu, [2, 11, 8, 5][g], lu + 1, lu - 1, hu + hour, li + hour, 11 - hour, 11 + hour].forEach((b, i) => put(ZWM[i][0], b));
+    const four = Object.fromEntries(ZWH[ys].map((s, i) => [s, i]));
+    return { el, self, body, stars: S, four, pal: ZWP.map((p, i) => { const b = m12(self - i), k = fwd ? m12(-i) : i; return { name: p, b, stem: stemAt(b), body: b === body, from: n + k * 10, to: n + k * 10 + 9, stars: ZW14.concat(ZWM).filter(s => S[s[0]] === b).map(s => ({ s, four: four[s[0]] })) }; }) };
+  }
+  // the date in the Chinese calendar of a civil day (Julian day number): new moons and solar terms on Beijing time (its own mean time before 1929), months numbered from the solstice
+  function lunarDate(A, jdn) {
+    const DAY = 864e5, Z = jdn < 2425613 ? 1397 / 4320 : 1 / 3, day = t => Math.floor(+t / DAY + Z) + 2440588, at = j => new Date((j - 2440588 - Z) * DAY), sol = y => day(A.SearchSunLongitude(270, A.MakeTime(new Date(Date.UTC(y, 11, 10))), 25).date), next = j => day(A.SearchMoonPhase(0, A.MakeTime(at(j)), 32).date);
+    const y0 = new Date((jdn - 2440587.5) * DAY).getUTCFullYear(), Y = jdn >= start(sol(y0)) ? y0 : y0 - 1;
+    function start(j) { let a = next(j - 31); for (;;) { const b = next(a + 1); if (b > j) return a; a = b; } } // the month that holds this day
+    const a = start(sol(Y)), z = start(sol(Y + 1)), M = [a]; while (M[M.length - 1] < z) M.push(next(M[M.length - 1] + 1));
+    const term = j => Math.floor(norm(A.SunPosition(A.MakeTime(at(j))).elon) / 30), leap = M.length - 1 === 13 ? M.findIndex((m, i) => i > 0 && i < 13 && term(m) === term(M[i + 1])) : -1;
+    const i = M.findIndex((m, k) => jdn >= m && jdn < M[k + 1]), n = i - (leap >= 0 && i >= leap ? 1 : 0);
+    return { year: n >= 2 ? Y + 1 : Y, month: m12(n + 10) + 1, leap: i === leap, day: jdn - M[i] + 1 };
+  }
+  return { lunarDate, twelfth, monoLord, balbillus, BALB, TRIP, tripLords, bhrigu, KAK, badhaka, pushkara, TEST, GOE, rankOf, goetic, lightParts, scrollMoon, MAND, MAND_PL, mandaean, ZIQ, ZW14, ZWH_T, ziwei, G7, CHALD, sep, norm, m12 };
+})();

@@ -140,6 +140,9 @@ jobs:
     - name: Kuta matching (worked pairs)
       run: node natal-orrery/check/kuta.js
 
+    - name: Newer techniques (Zi Wei against an independent library, and worked cases)
+      run: node natal-orrery/check/more.js
+
     - name: Whose you are rates (20,000 made-up births)
       run: node natal-orrery/check/whose-you-are.js
 

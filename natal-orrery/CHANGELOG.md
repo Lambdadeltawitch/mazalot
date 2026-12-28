@@ -4,6 +4,13 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 
 ## Unreleased
 
+- New in Timing, for transits and progressions: Lunar arc, Converse progressions, The turning angles (the daily angles of the progressed chart) and Kakshya, the weeks in which Saturn or Jupiter gives.
+- New in Timing, for periods and returns: Balbillus, the Age point of the Hubers, The Moon meets herself (kinetic lunar returns), Rounds of Venus and the Black Moon clock.
+- New in Chart, under Western: Degree by degree (twelfth-parts, lords of the degrees, Sabian numbers), Portrait of a point, From the Sun, Lords of the light, After death: the Greek places, and Local space.
+- New in Chart, under Vedic: Bhrigu Bindu, Badhaka, Pushkara, Joined planets, and Where the soul goes, which gives what two old textbooks say and where they disagree.
+- New in Chart, under World: Zi Wei Dou Shu, the Mandaean birth sign, Stars overhead (ziqpu), the Dead Sea Scrolls, the Testament of Solomon and the Goetia by decan.
+- Each of them starts in Advanced, and says at its foot what its method rests on and what is this page's own reading.
+
 - Saving, fixed: a chart with a very long note, or very many notes, exports to a file that imports again. A chart file may now be up to 20 MB.
 - Saved charts: the question about a name already in use has a Cancel button, and Escape now cancels instead of keeping both. Removing a chart removes its settings too. Editing a chart from a public file keeps it marked as one. "Try saving again" writes a chart file's devata and chakra settings that were refused, and finishes removing those of a removed chart; a setting changed by hand and refused is said to be lost. A first chart being typed is no longer replaced by one another tab saves, and one emptied again gives way. A chart put back after another tab removed it is named, whichever save wrote it. A full export of a chart from a public file brings its devata and chakra settings back. An import says it succeeded while another chart's settings still wait.
 - Fixed: in a narrow table column, a button whose label takes two lines is a rounded box, not an oval.

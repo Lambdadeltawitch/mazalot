@@ -1,0 +1,63 @@
+// ---------- more traditions: the Dead Sea Scrolls, two books of Solomon, the stars overhead in Babylon, the Mandaeans, and Zi Wei Dou Shu ----------
+const mwDecan = l => { const s = Math.floor(l / 30); return `${SIGNS[s]} ${Math.floor(l % 30 / 10) * 10}° to ${Math.floor(l % 30 / 10) * 10 + 10}°`; };
+WS_SUBS.push(['scrolls', 'Dead Sea Scrolls']); WS_PANE.scrolls = () => {
+  const H = hebrewBirth().H, m = H.i < 6 ? H.i + 7 : H.i - (H.leap ? 7 : 6) + 1, mon = H.i < 6 ? H.i + 7 : H.leap && H.i <= 6 ? 12 : m, s = XC.scrollMoon(mon, Math.min(H.d, 30)), real = Math.floor(NAT.moon.trop / 30), adar = mon === 12;
+  let h = `<p class="lead">Two scraps of astrology were found in the caves of Qumran. One reads a person's share of light and darkness from the part of the sign that was rising. The other gives the Moon a sign for every day of the month.</p>`;
+  h += `<h4>The parts of light (4Q186)</h4>`;
+  if (tu()) h += v5Need('This one is read from the rising sign, so it needs the birth time.');
+  else h += table(['Zodiac', 'Rising', 'House of light', 'Pit of darkness', 'On the horizon'], [['Tropical', NAT.asc.trop], [frameText('Sidereal (Lahiri)'), NAT.asc.sid]].map(([n, l]) => { const p = XC.lightParts(l); return tr([n, SIGNS[Math.floor(l / 30)], `<strong>${p.light}</strong> of 9`, `<strong>${p.dark}</strong> of 9`, `the ${ord(p.on)} part, ${Math.round(p.frac * 100)}% risen`]); })) + '<p class="small">The scroll gives such a person a body to match, a birth animal and a stone. Only a few of its people survive, so no body is read here.</p>';
+  h += `<h4>The Moon's calendar (4Q318)</h4><p>Born on ${esc(hebDateTxt(H))}. By the scroll the Moon is in <strong>${SIGNS[s]}</strong> on that day; she was really in <strong>${SIGNS[real]}</strong>. ${s === real ? tag('they agree', 'm') : tag('they differ', '')}</p>${adar ? '' : '<p class="small">Only parts of Shevat and Adar survive. This month is rebuilt from the same pattern.</p>'}`;
+  h += GUESS_S('scrolls', 'The rising sign is cut into nine parts. Those already over the horizon are counted as light, after Mladen Popović; others count them the other way round. ¶The calendar¶The Moon has two days in a sign, two in the next, three in the one after, and so on through a month of thirty days, and Adar opens in Aries. The scroll counts thirty-day months of its own; here the day of the present Hebrew calendar is used, which can be a day or two off.');
+  return box('Two scrolls from Qumran', h);
+};
+WS_SUBS.push(['solomon', 'Testament of Solomon']); WS_PANE.solomon = () => {
+  const ids = mcPts();
+  let h = `<p class="lead">In the Testament of Solomon the king has the thirty-six rulers of the zodiac's ten-degree parts brought before him. Each must say its name and the harm it does, so that it can be driven off. This is who stands behind each planet of the chart.</p>`;
+  h += table(['Point', 'Ten degrees', 'Who', 'What it owns to'], ids.map(id => { const i = Math.floor(NAT[id].trop / 10), T = XC.TEST[i]; return tr([`<strong>${wxName(id)}</strong>`, `${mwDecan(NAT[id].trop)}<br><span class="tiny">decan ${i + 1}</span>`, T ? `<strong>${esc(T[0])}</strong>` : '<span class="muted">missing in the text</span>', T ? esc(T[1]) : '']); }));
+  h += GUESS_S('solomon', 'Names and harms are shortened from F. C. Conybeare\'s translation of 1898, which skips the 4th and the 22nd. Manuscripts spell the names in many ways. ¶Not a health reading¶The book is a list of charms against illness, and lists only harm. Setting it beside a birth chart is this page\'s own step, and it says nothing about anyone\'s health.');
+  return box('The thirty-six of the Testament of Solomon', h);
+};
+WS_SUBS.push(['goetia', 'Goetia']); WS_PANE.goetia = () => {
+  const ids = mcPts(), known = !tu(), day = known ? dayBirth() : true, cell = g => `<strong>${esc(g.name)}</strong> <span class="tiny">${g.n}, ${XC.rankOf(g.rank)}</span><br><span class="tiny">${esc(g.office)}</span>`;
+  let h = `<p class="lead">The seventy-two spirits of the Goetia, set round the zodiac two to every ten degrees, one for the day and one for the night. ${known ? `Born by ${day ? 'day' : 'night'}, so the ${day ? 'day' : 'night'} spirits are this chart's own.` : 'Without a birth time it is not known which of the two is meant.'}</p>`;
+  const cols = day ? ['By day', 'By night'] : ['By night', 'By day']; h += table(['Point', ...cols], ids.map(id => { const l = NAT[id].trop; return tr([`<strong>${wxName(id)}</strong><br><span class="tiny">${mwDecan(l)}</span>`, cell(XC.goetic(l, day)), cell(XC.goetic(l, !day))]); }));
+  h += GUESS_S('goetia', 'The seventy-two go in the order of the book, the first thirty-six by day from the start of Aries, the rest by night. That is the arrangement of the Golden Dawn, printed by Aleister Crowley in 777. The book itself has no zodiac; it sorts the spirits by rank and gives each rank a metal. Others give one spirit to every five degrees. ¶Offices¶What each one does is cut down to a few words from the edition of S. L. MacGregor Mathers (1904).');
+  return box('The seventy-two of the Goetia', h);
+};
+WS_SUBS.push(['ziqpu', 'Stars overhead']); WS_PANE.ziqpu = () => {
+  if (tu()) return proNeedTime('The stars overhead');
+  const T = (BIRTH.date - Date.UTC(2000, 0, 1, 12)) / 864e5 / 36525, d2r = Math.PI / 180, prec = (ra, dc) => { const m = 1.2812, n = 0.5567; return E.norm(ra + T * (m + n * Math.sin(ra * d2r) * Math.tan(dc * d2r))); }, lst = E.eclToHor(0, 0, BIRTH.date, BIRTH.lat, BIRTH.lng).lst, R = XC.ZIQ.map(([n, s, ra, dc]) => ({ n, s, m: WC.wrap(prec(ra, dc) - lst) * 4 / 1.0027379 })).sort((a, b) => a.m - b.m), c = R.slice().sort((a, b) => Math.abs(a.m) - Math.abs(b.m))[0];
+  let h = `<p class="lead">To tell the time at night, the astronomers of Babylon watched which star stood highest. These are their stars, in the order they pass, as they stood at this birth.</p><p>Closest to the top of the sky: <strong>${esc(c.n)}</strong> (${esc(c.s)}), ${Math.round(Math.abs(c.m))} minutes ${c.m > 0 ? 'before' : 'after'} it got there.</p>`;
+  h += table(['Star', 'Today', 'From the top of the sky'], R.filter(x => Math.abs(x.m) < 400).map(x => tr([`<strong>${esc(x.n)}</strong>`, esc(x.s), S.redact ? (x.m > 0 ? 'still to come' : 'passed') : `${Math.floor(Math.abs(x.m) / 60)} h ${Math.round(Math.abs(x.m) % 60)} min ${x.m > 0 ? 'to go' : 'ago'}`], x === c ? 'class="cur"' : '')));
+  h += GUESS_S('ziqpu', 'The ziqpu stars of MUL.APIN and later lists. Which bright star each name meant is a modern match, sure for some and likely for others, and one star stands here for a whole figure. Positions are carried from the year 2000 by precession alone. The stars are given by day too, when nobody could have seen them.');
+  return box('The stars overhead (ziqpu)', h);
+};
+WS_SUBS.push(['mandaean', 'Mandaean']); WS_PANE.mandaean = () => {
+  if (tu()) return proNeedTime('The Mandaean birth sign');
+  const sr = v5Sunrises(BIRTH.date, BIRTH.lat, BIRTH.lng); if (!sr.rise || !sr.set || !sr.next) return box('The Mandaean birth sign', v5Need('The Sun did not rise or set at this latitude, so the hours of the day cannot be counted.'));
+  const l = wsLocal(sr.rise, PLACES.birth.tz), j = wsJDN(l.y, l.m, l.d), D = XC.mandaean(j), day = sunIsUp(sr, BIRTH.date, BIRTH.lat, BIRTH.lng), hour = day ? Math.floor((BIRTH.date - sr.rise) / (sr.set - sr.rise) * 12) + 1 : Math.floor((BIRTH.date - sr.set) / (sr.next - sr.set) * 12) + 13;
+  const dl = ['moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn', 'sun'][j % 7], hl = XC.CHALD[(XC.CHALD.indexOf(dl) + hour - 1) % 7], z = (D.month + hour) % 12, pl = g => `${XC.MAND_PL[g]} <span class="tiny">(${wxName(g)})</span>`;
+  let h = `<p class="lead">The Mandaeans of Iraq and Iran find a child's sign by counting: from the month of birth, on by the hour. The sign gives the number that the child's temple name and the mother's must add up to.</p>`;
+  h += wsKV([['Day', D.extra ? `day ${D.extra} of Parwanaya, the five days outside the months` : `${D.day} ${XC.MAND[D.month]}`], ['Lord of the day', pl(dl)], ['Hour', `the ${ord(hour)} from dawn, of ${pl(hl)}`], ['Sign', `<strong>${XC.MAND[z]}</strong> <span class="tiny">(${SIGNS[z]})</span>`], ['Number', `<strong>${z + 1}</strong>`]]);
+  h += '<p class="small">The temple name, the malwasha, comes from lists that the priests keep, so an everyday name cannot take its place in the count. What the book says of each sign is long, and different for men and women; read it in Drower\'s translation.</p>';
+  h += GUESS_S('mandaean', 'After E. S. Drower, The Mandaeans of Iraq and Iran (1937) and The Book of the Zodiac (1949). The year has twelve months of thirty days and five days more, with no leap day, so it slips against the seasons. It is counted here from 4 February 1935, her date for the first day of Aria. ¶The hours¶She writes that the day begins at dawn and has twelve hours of light and twelve of dark; these stretch with the season. The worked example in her book seems to count by the clock, which would give another sign.');
+  return box('The Mandaean birth sign', h);
+};
+// ----- Zi Wei Dou Shu -----
+function zwData() {
+  return jyMemo('ziwei', JSON.stringify(bzRec()), () => {
+    const r = bzRec(), pol = bzPol(r), l = wsLocal(BIRTH.date, PLACES.birth.tz), hour = Math.floor(((l.h + 1) % 24) / 2), L = XC.lunarDate(E.A, wsJDN(l.y, l.m, l.d) + (l.h >= 23 ? 1 : 0)), ys = (((L.year - 4) % 10) + 10) % 10, yb = (((L.year - 4) % 12) + 12) % 12;
+    return { L, ys, yb, pol, hour, Z: XC.ziwei({ ys, yb, month: L.month + (L.leap && L.day > 15 ? 1 : 0), day: L.day, hour, fwd: (r.dir ? r.dir === 'fwd' : pol ? (pol === 'yang') === (ys % 2 === 0) : true) }), dir: !!(r.dir || pol) };
+  });
+}
+WS_SUBS.push(['ziwei', 'Zi Wei Dou Shu']); WS_PANE.ziwei = () => {
+  if (tu()) return proNeedTime('Zi Wei Dou Shu');
+  const { L, ys, yb, Z, dir } = zwData(), age = wsLocal(S.date, PLACES.birth.tz).y - wsLocal(BIRTH.date, PLACES.birth.tz).y + 1, star = ({ s, four }) => `<span title="${esc(s[2] || '')}">${s[0]} ${esc(s[1])}</span>${four == null ? '' : ` ${tag(`${XC.ZWH_T[four][0]} ${XC.ZWH_T[four][1]}`, four === 3 ? 'vs' : 'm')}`}`, big = p => p.stars.filter(x => x.s[2]), small = p => p.stars.filter(x => !x.s[2]);
+  let h = `<p class="lead">Purple Star astrology, the other great Chinese system beside the four pillars. It places a set of stars, most of them no stars in the sky, into twelve palaces of life by the lunar birth date and the double hour.</p>`;
+  h += `<p>Born on day ${L.day} of ${L.leap ? 'the leap month after month' : 'month'} ${L.month} in the year ${BZ_STEM[ys][1]} ${BZ_BRANCH[yb][1]}, the ${BZ_BRANCH[yb][2]}. The chart belongs to <strong>${{ 木: 'Wood', 金: 'Metal', 水: 'Water', 火: 'Fire', 土: 'Earth' }[Z.el[0]]}, ${Z.el[1]}</strong>.</p>`;
+  h += `<div class="subnav" role="group" aria-label="The ten-year periods run"><span class="tiny muted">The ten-year periods run for</span>${[['woman', 'a woman'], ['man', 'a man']].map(([v, t]) => `<button type="button" class="chip ${bzRec().g === v ? 'on' : ''}" data-bzset="g:${v}" aria-pressed="${bzRec().g === v}">${t}</button>`).join('')}</div>`;
+  h += table(['Palace', 'Main stars', 'Lesser stars', 'Ages'], Z.pal.map(p => tr([`<strong>${p.name[1]}</strong> ${p.name[0]}<br><span class="tiny">${BZ_STEM[p.stem][1]} ${BZ_BRANCH[p.b][1]}, ${BZ_BRANCH[p.b][2]}</span>${p.body ? `<br>${tag('body', 's')}` : ''}`, big(p).map(star).join('<br>') || '<span class="muted">none</span>', small(p).map(star).join('<br>') || '<span class="muted">none</span>', dir ? `${p.from} to ${p.to}` : '<span class="muted">choose above</span>'], dir && age >= p.from && age <= p.to ? 'class="cur"' : '')));
+  h += `<p class="small">A palace with no main star borrows those of the palace across from it. The four marks (gain, power, fame, knot) go to four stars by the year's stem.</p>`;
+  h += GUESS_S('ziwei', 'The common southern school: the palace of the self from month and hour, the element from its Nayin, the Purple Star from element and day, and the fourteen main and fourteen lesser stars from those. The placement agrees with the open library iztro on thousands of made-up births. How bright each star stands is left out. ¶Calendar and hour¶The hour is that of the clock at the birthplace. From 23:00 the next day has begun. The second half of a leap month counts as the month after it. Ages count from 1 at birth and rise at the New Year. ¶Man or woman¶The old rule turns the periods one way for men born in yang years and women born in yin years, and the other way for the rest. The choice is shared with Da Yun, where it can also be set directly.');
+  return box('Zi Wei Dou Shu: Purple Star', h);
+};

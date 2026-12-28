@@ -12,19 +12,21 @@ const TOOL_ROWS = [
   ['Chart', 'Western', [
     ['western:wxdign'], ['western:wxcond'], ['western:wxpoint'], ['pro:lots'], ['pro:mid'], ['pro:dial'], ['pro:harm'], ['pro:ast'],
     ['positions#Before birth', 'Before birth', 'Gives the last new or full moon and the last eclipses before the birth.', 'syzygy prenatal eclipse saros'],
+    ['western:wxdeg'], ['western:wxport'], ['western:wxhelio'], ['western:wxtrip'], ['western:wxdoors'],
     ['western:wxstar'], ['pro:parans'],
     ['alfonsine:hits', 'Alfonsine star hits', 'Shows which fixed stars stand beside the planets, from the star list of King Alfonso.'],
     ['alfonsine:parans', 'Birth-day star parans', 'Shows which stars crossed the horizon or stood overhead on the day of birth.', 'alfonsine zenith culminating'],
     ['alfonsine:stars', 'Alfonsine star catalogue', 'Lists the fixed stars, with the nature each was given.', 'catalog'],
-    ['alfonsine:consts', 'The 48 constellations', 'Lists the old constellations and the stars in each.'], ['pro:acg']]],
+    ['alfonsine:consts', 'The 48 constellations', 'Lists the old constellations and the stars in each.'], ['pro:acg'], ['western:wxlocal']]],
   ['Chart', 'Vedic', [
-    ['jyotish:panchanga'], ['jyotish:adhana'], ['jyotish:yogas'], ['jyotish:doshas'], ['jyotish:shadbala'], ['jyotish:ashtaka'], ['jyotish:sudarsana'], ['jyotish:natures'], ['jyotish:argala'], ['jyotish:arudha'],
-    ['jyotish:points'], ['jyotish:sahams'], ['jyotish:release'], ['jyotish:hold'], ['jyotish:sbc'], ['jyotish:kota'], ['jyotish:trident'], ['jyotish:directions'], ['jyotish:chakra'], ['jyotish:vpair'], ['jyotish:cooc'], ['jyotish:ayanamsa'], ['jyotish:tally']]],
+    ['jyotish:panchanga'], ['jyotish:adhana'], ['jyotish:yogas'], ['jyotish:doshas'], ['jyotish:shadbala'], ['jyotish:ashtaka'], ['jyotish:sudarsana'], ['jyotish:natures'], ['jyotish:argala'], ['jyotish:arudha'], ['jyotish:joined'], ['jyotish:loka'],
+    ['jyotish:points'], ['jyotish:sahams'], ['jyotish:release'], ['jyotish:hold'], ['jyotish:bhrigu'], ['jyotish:badhaka'], ['jyotish:pushkara'], ['jyotish:sbc'], ['jyotish:kota'], ['jyotish:trident'], ['jyotish:directions'], ['jyotish:chakra'], ['jyotish:vpair'], ['jyotish:cooc'], ['jyotish:ayanamsa'], ['jyotish:tally']]],
   ['Chart', 'World', [
     ['world:hebrew'], ['world:bazi'], ['world:bazi#Da Yun', 'Da Yun: the luck pillars', 'Gives the ten-year chapters of a BaZi chart.', 'chinese four pillars'], ['world:tibet'], ['world:maya'], ['world:persia'],
     ['world:persia#The victor of the chart', 'The victor of the chart', 'Finds the planet with the most say in the chart, by the Persian count.', 'almuten figuris'],
     ['world:persia#The great conjunctions', 'The great conjunctions', 'Gives the meetings of Jupiter and Saturn around the birth.', 'persian'],
-    ['world:babylon'], ['world:manazil'], ['world:xiu'], ['world:egdecans'], ['world:mulapin']]],
+    ['world:babylon'], ['world:manazil'], ['world:xiu'], ['world:egdecans'], ['world:mulapin'], ['world:ziqpu'],
+    ['world:ziwei'], ['world:scrolls'], ['world:solomon'], ['world:goetia'], ['world:mandaean']]],
   ['Chart', 'Your layer', [['yours:gana'], ['yours:knots'], ['yours:ishta'], ['yours:qliph'], ['yours:chakras'], ['yours:gates']]],
   ['Timing', 'Now', [
     ['timing:now#The sky', 'The sky on the date', 'Gives the Moon, the day ruler and the planetary hour for the chosen date.', 'phase sunrise sunset now'],
@@ -34,7 +36,7 @@ const TOOL_ROWS = [
     ['timing:wperiods#Annual', 'Annual & monthly profections', 'Moves the rising sign one house for each year of life, and names the lord of the year.', 'profected time lord'],
     ['timing:wperiods#Zodiacal Releasing', 'Zodiacal Releasing', 'Divides life into chapters by sign, from the Lot of Fortune or Spirit.', 'valens peak loosing of the bond time lords'],
     ['timing:wperiods#Persian Firdaria', 'Persian Firdaria', 'Gives each planet a run of years in a fixed order, 75 in all.', 'firdar time lords'],
-    ['western:wxdec'], ['western:wxbound'],
+    ['western:wxdec'], ['western:wxbound'], ['western:wxbalb'], ['western:wxhuber'],
     ['timing:wperiods#Hyleg', 'Hyleg & kadkhuda', 'The old arithmetic for a length of life, shown as arithmetic and not as a forecast.', 'alcocoden giver of life length of life']]],
   ['Timing', 'Vedic periods', [
     ['timing:periods#Vimshottari', 'Vimshottari dasha', 'Divides life into chapters by planet, from the Moon\'s birth star. The one most used.', 'mahadasha antardasha tree'],
@@ -43,10 +45,10 @@ const TOOL_ROWS = [
     ['jyotish:kalachakra', 'Kalachakra dasha'], ['jyotish:dashas'],
     ['jyotish:varsha#Mudda', 'Mudda dasha', 'Fits the round of Vimshottari into one year.', 'varshaphal annual'], ['jyotish:ayurdaya']]],
   ['Timing', 'Transits and progressions', [
-    ['western:wxdates'], ['western:wxmoon'], ['western:wxprog'], ['pro:primary'],
+    ['western:wxdates'], ['western:wxmoon'], ['western:wxprog'], ['western:wxarc'], ['western:wxconv'], ['western:wxquot'], ['pro:primary'],
     ['timing:slow#Graphical ephemeris', 'Graphical ephemeris', 'Draws the slow planets as lines across the months ahead.', 'retrograde loops slow sky'],
-    ['jyotish:saturn'], ['yours:flags'], ['yours:eclipses']]],
-  ['Timing', 'Years and returns', [['pro:returns'], ['jyotish:varsha'], ['jyotish:tithipravesha'], ['jyotish:tripataki']]],
+    ['jyotish:saturn'], ['jyotish:kakshya'], ['yours:flags'], ['yours:eclipses']]],
+  ['Timing', 'Years and returns', [['pro:returns'], ['western:wxkin'], ['western:wxvenus'], ['yours:bmclock'], ['jyotish:varsha'], ['jyotish:tithipravesha'], ['jyotish:tripataki']]],
   ['Timing', 'Moon and hours', [
     ['timing:moon#Planetary hours', 'Planetary hours', 'Shows which planet rules each hour of the day.', 'chaldean day ruler'],
     ['timing:moon#A month of the Moon', 'A month of the Moon', 'Shows the Moon\'s phase and sign for each day of a month, and when she is void of course.', 'calendar void of course'],
