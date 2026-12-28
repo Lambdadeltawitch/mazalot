@@ -84,25 +84,28 @@ function pinHere() {
 // the Inspector opens at every press on the wheel, so it would always be among the last ones
 const recentWith = here => !here || here === 'inspect' ? RECENT : [here].concat(RECENT.filter(x => x !== here)).slice(0, 12);
 const pinStar = (id, what) => { const on = PINS.includes(id); return `<button type="button" class="chip pinstar ${on ? 'on' : ''}" data-pinset="${esc(id)}" aria-pressed="${on}" title="${on ? `Take this ${what} off the row of pins` : `Keep this ${what} in the row of pins`}">${on ? '★ Pinned' : `☆ Pin this ${what}`}</button>`; };
-// The recent tools on show keep their order while they are pressed: the open one is only lit. In a place the four are chosen on the way in,
-// so the list under them never moves; over the old tabs a tool that is not among them comes in at the front.
+// The recent tools on show keep their order while they are pressed: the open one is only lit. In the four places a tool that is not among
+// them joins at the end, and the one unused for longest leaves; over the old tabs it comes in at the front.
 let SHOWN = null, SHOWN_IN = '';
 function recentShown(here, known) {
-  const at = inPlaces() ? QUARTER : 'tabs', fresh = () => known(recentWith(here).filter(x => !PINS.includes(x))).slice(0, 4).map(e => e.id);
-  const stays = SHOWN && SHOWN_IN === at && (at !== 'tabs' || !here || here === 'inspect' || PINS.includes(here) || SHOWN.includes(here));
-  if (stays) return [at, SHOWN];
-  const ids = fresh(); return [at, at !== 'tabs' && !ids.some(id => id !== here) ? [] : ids];
+  const at = inPlaces() ? 'places' : 'tabs', own = SHOWN && SHOWN_IN === at ? SHOWN : null, open = here && here !== 'inspect' && !PINS.includes(here) ? here : null;
+  const newest = L => known(L.filter(x => !PINS.includes(x))).slice(0, 4).map(e => e.id);
+  if (at === 'tabs') return [at, own && (!open || own.includes(open)) ? own : newest(recentWith(here))];
+  const ids = own ? own.slice() : newest(RECENT).reverse(), age = x => (RECENT.indexOf(x) + 1 || 99);
+  if (open && !ids.includes(open) && known([open]).length) { ids.push(open); if (ids.length > 4) { const old = ids.slice(0, -1).sort((a, b) => age(b) - age(a))[0]; ids.splice(ids.indexOf(old), 1); } }
+  return [at, ids];
 }
-function pinRow(index = findIndex(), star = true) {
+// part: 'pins' or 'recent' for one of the two alone, as the lists of the four places have them; else both in one row
+function pinRow(index = findIndex(), star = true, part = '') {
   const here = pinHere(), all = index;
   // left out: what this chart or version does not have, and what would have to turn a system on first
   const known = ids => ids.map(id => all.find(e => e.id === id)).filter(e => e && !findTurnsOn(e));
   const chip = (e, mark) => { const l = e.id.startsWith('layer:') && e.id.slice(6), off = l && TU_OFF(l), on = l ? l === S.layer : e.id === here; return `<button type="button" class="chip ${on ? 'on' : ''}${off ? ' off' : ''}" data-pin="${esc(e.id)}" ${on ? 'aria-current="true"' : ''}${off ? 'aria-disabled="true" title="Needs the birth time"' : ''}>${mark}${e.where === 'Timing' ? 'Timing: ' : ''}${esc(e.label)}${off ? ' (needs time)' : ''}</button>`; };
-  const P = known(PINS), [at, ids] = recentShown(here, known), L = known(ids.filter(x => !PINS.includes(x)));
+  const P = part === 'recent' ? [] : known(PINS), [at, ids] = recentShown(here, known), L = part === 'pins' ? [] : known(ids.filter(x => !PINS.includes(x)));
   // noted once the press is over, so the panels that Find passes on its way are not counted
-  queueMicrotask(() => { SHOWN = ids; SHOWN_IN = at; const r = recentWith(CUR && !S.form ? pinHere() : null); if (r.join() !== RECENT.join()) store.set('recent', RECENT = r); });
-  const recent = (at === 'tabs' ? L.some(e => e.id !== here) : L.length) ? `<span class="lab">Recent</span>${L.map(e => chip(e, '')).join('')}` : '';
-  return (star && here) || P.length || recent ? `<div class="pinrow" role="group" aria-label="Pinned and recent tools">${star && here ? pinStar(here, here.startsWith('dasha:') ? 'dasha' : 'panel') : ''}${P.map(e => chip(e, '<span aria-hidden="true">★ </span>')).join('')}${recent}</div>` : '';
+  if (part !== 'pins') queueMicrotask(() => { SHOWN = ids; SHOWN_IN = at; const r = recentWith(CUR && !S.form ? pinHere() : null); if (r.join() !== RECENT.join()) store.set('recent', RECENT = r); });
+  const recent = L.some(e => e.id !== here) ? `<span class="lab">Recent</span>${L.map(e => chip(e, '')).join('')}` : '';
+  return (star && here) || P.length || recent ? `<div class="pinrow${part === 'recent' ? ' recent' : ''}" role="group" aria-label="${{ pins: 'Pinned tools', recent: 'Recent tools' }[part] || 'Pinned and recent tools'}">${star && here ? pinStar(here, here.startsWith('dasha:') ? 'dasha' : 'panel') : ''}${P.map(e => chip(e, '<span aria-hidden="true">★ </span>')).join('')}${recent}</div>` : '';
 }
 function pinOpen(id) {
   const [main, part] = id.split('#'), [t, k] = main.split(':'); S.msg = '';
@@ -126,5 +129,6 @@ document.addEventListener('click', ev => {
   if (set) { PINS = PINS.includes(id) ? PINS.filter(x => x !== id) : PINS.concat(id); store.set('pins', PINS); } else { if (id.startsWith('layer:')) wheelShow(); pinOpen(id); persist(); }
   REFOCUS = KEEP = `[data-${set ? 'pinset' : 'pin'}="${CSS.escape(id)}"]`; render();
   const a = document.activeElement; if (a && a.closest('.pinrow')) a.scrollIntoView({ block: 'nearest', inline: 'nearest' }); // the row scrolls sideways, and a render starts it at its left end
+  if (!set && inPlaces() && !ev.detail && !id.startsWith('layer:')) headFocus();
   if (!set && id.startsWith('layer:') && MOB()) document.querySelector('.wheelwrap').scrollIntoView({ block: 'start' }); // on a phone the wheel is above the row
 });

@@ -29,12 +29,23 @@ function keepPlace(sel, y0, x0) {
 }
 let BACKY = null; // page scroll to restore after "Back to <tab>"
 let REFOCUS = null; // selector to focus after the next render (a render rebuilds the page, which drops focus)
-if (MQ.addEventListener) MQ.addEventListener('change', () => { const a = document.getElementById('app'); if (a && a.firstChild) { S.delAsk = false; render(); } });
+if (MQ.addEventListener) MQ.addEventListener('change', () => { const a = document.getElementById('app'); if (a && a.firstChild) { S.delAsk = false; renderTyped(); } });
+// a window that crosses a width is drawn again: what is typed but not saved yet (pasted text, notes, the birth form) goes along, with the cursor
+function renderTyped() {
+  const form = document.getElementById('chartform'); if (form) S.form = Object.assign(S.form || {}, formValues(form));
+  const kept = [...document.querySelectorAll('#pastetxt,.notescard textarea')].map(e => [e.id, e.value, e.scrollTop]), a = document.activeElement, tz = form && !document.getElementById('tzedit').hidden;
+  const at = a && a.id && a.closest('#chartform,.pastecard,.notescard') ? [a.id, a.selectionStart, a.selectionEnd] : null; // null where a field has no text cursor
+  render();
+  for (const [id, v, y] of kept) { const e = document.getElementById(id); if (e) { e.value = v; e.scrollTop = y; } }
+  if (tz) { const b = document.getElementById('tzchange'); if (b && document.getElementById('tzedit').hidden) b.click(); }
+  const e = at && document.getElementById(at[0]); if (!e) return;
+  e.focus({ preventScroll: true }); if (at[1] != null) e.setSelectionRange(at[1], at[2]); e.scrollIntoView({ block: 'nearest' });
+}
 // what each export file holds: the button tooltips and the message after saving
 const EXPORT_HOLDS = { full: 'The file holds everything saved with the chart, including any name, birthplace and notes, so keep it private.', pub: 'The file has no name, place or notes, and rounded coordinates. It still holds the birth date, and the time if there is one.' };
 function menuHTML(places) {
   const mob = MOB(), full = mob || places, mi = (act, label, title) => `<button type="button" class="menuitem" data-act="${act}"${title ? ` title="${esc(title)}"` : ''}>${label}</button>`;
-  return `<div class="menuwrap"><button type="button" id="menubtn" class="chip menubtn" aria-label="Menu: chart actions and colour theme" aria-expanded="${MENU_STAYS}" aria-controls="menu"><span aria-hidden="true">⋯</span></button><div id="menu" class="menu" role="group" aria-label="Chart actions and colour theme"${MENU_STAYS ? '' : ' hidden'}>${full ? mi('new', 'New') : ''}${full && CUR ? mi('edit', 'Edit birth data') : ''}${CUR && !S.redact ? mi('notes', 'Notes & Sealed…') : ''}${full && CUR && !S.redact ? mi('export', 'Export Full', EXPORT_HOLDS.full) : ''}${CUR && (full || !S.redact) ? mi('export-public', 'Export Public', EXPORT_HOLDS.pub) : ''}${full ? mi('import', 'Import file') : ''}${mi('paste', 'Paste JSON')}${CUR ? mi('redact', S.redact ? 'Exit Public mode' : 'Public mode (seal PII)') : ''}${mob && !places ? `<div class="menulab" aria-hidden="true">View</div>${advSwitch()}` : ''}${places && CUR ? `<div class="menusep">${sysBar()}</div>` : ''}${CUR ? `<div class="menulab" aria-hidden="true">Layout</div>${navSwitch()}` : ''}<div class="menulab" aria-hidden="true">Colour theme</div>${themeSwitch()}${CUR ? `<div class="menusep">${mi('delete', 'Delete chart…')}</div>` : ''}</div></div>`;
+  return `<div class="menuwrap"><button type="button" id="menubtn" class="chip menubtn" aria-label="Menu: chart actions and colour theme" aria-expanded="false" aria-controls="menu"><span aria-hidden="true">⋯</span></button><div id="menu" class="menu" role="group" aria-label="Chart actions and colour theme" hidden>${full ? mi('new', 'New') : ''}${full && CUR ? mi('edit', 'Edit birth data') : ''}${CUR && !S.redact ? mi('notes', 'Notes & Sealed…') : ''}${full && CUR && !S.redact ? mi('export', 'Export Full', EXPORT_HOLDS.full) : ''}${CUR && (full || !S.redact) ? mi('export-public', 'Export Public', EXPORT_HOLDS.pub) : ''}${full ? mi('import', 'Import file') : ''}${mi('paste', 'Paste JSON')}${CUR ? mi('redact', S.redact ? 'Exit Public mode' : 'Public mode (seal PII)') : ''}${mob && !places ? `<div class="menulab" aria-hidden="true">View</div>${advSwitch()}` : ''}${CUR ? `<div class="menulab" aria-hidden="true">Layout</div>${navSwitch()}` : ''}<div class="menulab" aria-hidden="true">Colour theme</div>${themeSwitch()}${CUR ? `<div class="menusep">${mi('delete', 'Delete chart…')}</div>` : ''}</div></div>`;
 }
 function pasteHTML() {
   return `<div class="card pastecard" role="region" aria-label="Paste chart JSON"><h3>Import chart from JSON text</h3><p class="small muted">Paste the contents of an <code>.orrery.json</code> file below (useful when a mobile browser blocks file pickers).</p><textarea id="pastetxt" spellcheck="false" placeholder='{"format":"orrery-chart","version":1,...}'></textarea><div class="row"><button type="button" class="chip on" data-act="paste-go">Import pasted JSON</button><button type="button" class="chip" data-act="paste-cancel">Cancel</button></div></div>`;
@@ -353,7 +364,7 @@ document.addEventListener('click', ev => {
   const t = ev.target; if (!t || !t.closest) return;
   const o = t.closest('#res .opt'); if (o) { pickResult(+o.dataset.i); return; }
   if (t.closest('#tzchange')) { const e = $('tzedit'), b = $('tzchange'); e.hidden = !e.hidden; b.setAttribute('aria-expanded', String(!e.hidden)); b.textContent = e.hidden ? 'change' : 'done'; if (!e.hidden) $('f-tz').focus(); return; }
-  const av = t.closest('[data-adv]'); if (av) { setAdvanced(av.dataset.adv === '1'); REFOCUS = '[data-adv="' + av.dataset.adv + '"]'; renderInMenu(av); return; }
+  const av = t.closest('[data-adv]'); if (av) { setAdvanced(av.dataset.adv === '1'); REFOCUS = '[data-adv="' + av.dataset.adv + '"]'; render(); return; }
   const th = t.closest('[data-theme-set]'); if (th) { store.set('theme', th.dataset.themeSet); applyTheme(th.dataset.themeSet); document.querySelectorAll('[data-theme-set]').forEach(b => { const on = b.dataset.themeSet === th.dataset.themeSet; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); return; }
   if (!t.closest('#qwrap') && $('res') && !$('res').hidden) closeResults();
 });
@@ -498,11 +509,15 @@ function render() {
   if (first && typing()) S.form = Object.assign(S.form || {}, formValues(first)); // a first chart being typed is kept, and another tab's chart does not take its place
   if (STALE && !S.form && !S.notesOpen) { STALE = false; try { chartsTake(chartsFresh()); if (!CUR && CHARTS[0]) loadChart(CHARTS[0]); } catch (e) { console.error(e); } }
   const ks = KEEP, k0 = ks && document.querySelector(ks), y0 = k0 && k0.getBoundingClientRect().top, x0 = k0 && k0.scrollLeft; KEEP = null;
-  const l0 = document.querySelector('.qside'), ly = l0 && l0.scrollTop; // the list of tools stays where it was scrolled to
+  const l0 = document.querySelector('.qside'), ly = l0 && l0.scrollTop, r0 = l0 && l0.querySelector('.recent'), rh = r0 ? r0.offsetHeight : 0; // the list of tools stays where it was scrolled to
   const w0 = document.querySelector('.wscroll'), mid = w0 && w0.scrollWidth && w0.scrollHeight ? [(w0.scrollLeft + w0.clientWidth / 2) / w0.scrollWidth, (w0.scrollTop + w0.clientHeight / 2) / w0.scrollHeight] : [.5, .5];
   if (!CUR || S.form) { app.innerHTML = formHTML(); initForm(); }
-  else { chartRender(app); mount3DCanvas(); syncAnim3D(); phoneDiagrams(app); }
-  const l1 = ly && document.querySelector('.qside'); if (l1 && l1.dataset.place === l0.dataset.place) l1.scrollTop = ly;
+  else { chartRender(app); mount3DCanvas(); syncAnim3D(); phoneDiagrams(app); listFit(); }
+  const l1 = l0 && document.querySelector('.qside');
+  if (l1 && l1.dataset.place === l0.dataset.place) {
+    const r1 = l1.querySelector('.recent'); if (r1 && rh > r1.offsetHeight) r1.style.minHeight = rh + 'px'; // shorter names at its foot must not let a list scrolled to its end slide down
+    l1.scrollTop = ly;
+  }
   if (REFOCUS) { let e = document.querySelector(REFOCUS); REFOCUS = null; if (e && e.disabled) e = document.getElementById('layersel'); if (!e && inPlaces()) e = document.querySelector('.panelhead h2'); if (e) e.focus({ preventScroll: true }); }
   const w1 = document.querySelector('.wscroll'); if (w1 && S.zoom > 1) { w1.scrollLeft = mid[0] * w1.scrollWidth - w1.clientWidth / 2; w1.scrollTop = mid[1] * w1.scrollHeight - w1.clientHeight / 2; } // a zoomed chart keeps the part that was in view; at Fit it starts at its top
   if (k0) keepPlace(ks, y0, x0);
