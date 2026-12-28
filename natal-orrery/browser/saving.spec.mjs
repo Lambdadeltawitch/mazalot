@@ -265,6 +265,12 @@ test('a first chart being typed stays when another tab saves one', async ({ page
   await expect(b.locator('#f-name'), 'and what is typed after that').toHaveValue('Made-up typed again'); expect(b.errs).toEqual([]);
 });
 
+test('an untouched first form still takes a chart from another tab after a turn of the screen', async ({ page }, ti) => {
+  once(ti); await knownVisitor(page); await page.goto(PAGE); const b = await otherTab(page);
+  for (const width of [390, 820, 1180]) { await b.setViewportSize({ width, height: 844 }); await b.waitForTimeout(60); }
+  await importChart(page, madeUp('Made-up from the first tab')); await expect(b.locator('#chartform')).toHaveCount(0); await expect(b.locator('.brand p')).toContainText('Made-up from the first tab'); expect(b.errs).toEqual([]);
+});
+
 test('a rectified birth time is written to the chart', async ({ page }, ti) => {
   once(ti); await openChart(page); const was = (await stored(page))[0].time;
   await openCtl(page, 'layer'); await page.locator('[data-layer=sidereal]').first().click(); await page.locator('#rectrng').fill('90'); await page.locator('#rectrng').dispatchEvent('change');

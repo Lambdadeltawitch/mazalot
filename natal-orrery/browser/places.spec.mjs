@@ -132,7 +132,7 @@ test('the wheel can be put away: one line stays in its place, in every place and
 
 test('every button of a panel that draws on the wheel brings back one that was put away, and text beside no wheel keeps a readable width', async ({ page }) => {
   test.skip(isPhone(page), 'a phone has no such button'); await openInside(page); await page.locator('#impfile').setInputFiles(EXAMPLE); await expect(page.locator('.msgbar')).toContainText('Imported');
-  for (const [id, sel] of [['threads', '[data-thread]'], ['alfonsine:hits', '[data-act=toggle-alf]'], ['world:manazil', '[data-mansring]'], ['world:manazil', '[data-mansag]'], ['world:xiu', '[data-cringset]'], ['timing:slow', '[data-ephdate]'], ['western:wxdates', '[data-when]']]) {
+  for (const [id, sel] of [['threads', '[data-thread]'], ['alfonsine:hits', '[data-act=toggle-alf]'], ['world:manazil', '[data-mansring]'], ['world:manazil', '[data-mansag]'], ['world:xiu', '[data-cringset]'], ['timing:slow', '[data-ephdate]'], ['western:wxdates', '[data-when]'], ['timing:now', '#tlhalo'], ['alfonsine:parans', '[data-paranjump]']]) {
     await page.evaluate(id => { const T = window.T; for (const k in T.S.threads) T.S.threads[k] = false; T.S.alfonsine = false; T.pinOpen(id); T.render(); }, id);
     await page.locator('[data-wheelaway]').click(); await expect(page.locator('.wheelwrap')).toHaveCount(0);
     await page.locator('.pane ' + sel).first().dispatchEvent('click'); await expect(page.locator('.wheelwrap'), `${id} ${sel}`).toBeVisible(); await expect(page.locator('.wheelwrap'), `${id} ${sel}`).toBeInViewport();
@@ -168,6 +168,30 @@ test('what is typed stays, with the cursor, when the window crosses 640 or 1000 
     for (const width of [390, 820, 1180, 820, 390]) { await page.setViewportSize({ width, height: 844 }); await page.waitForTimeout(60); await expect(page.locator(id), `${id} at ${width}`).toHaveValue(text); await expect(page.locator(id)).toBeFocused(); expect(await page.locator(id).evaluate(e => [e.selectionStart, e.selectionEnd])).toEqual([2, 4]); }
     await page.locator(a === 'paste' ? '[data-act=paste-cancel]' : a === 'notes' ? '[data-act=notes-close]' : '[data-act=cancel]').click();
   }
+});
+
+test('the other fields keep what is typed too, with the focus, and it is saved when they are left', async ({ page }) => {
+  await openInside(page); await page.locator('#impfile').setInputFiles(EXAMPLE); await expect(page.locator('.msgbar')).toContainText('Imported'); const h = 844;
+  const turn = async (sel, text) => { for (const width of [1180, 820, 390, 820, 1180]) { await page.setViewportSize({ width, height: h }); await page.waitForTimeout(60); await expect(page.locator(sel), `${sel} at ${width}`).toHaveValue(text); await expect(page.locator(sel), `${sel} at ${width}`).toBeFocused(); } };
+  const show = async id => { await page.setViewportSize({ width: 820, height: h }); await page.evaluate(id => { window.T.pinOpen(id); window.T.render(); }, id); };
+  await show('positions'); await page.locator('#findq').fill('dasha'); await turn('#findq', 'dasha'); await expect(page.locator('#findres [role=option]').first()).toBeVisible(); await page.locator('#findq').fill('');
+  await show('pro:harm'); await page.locator('#proharm').fill('17'); await turn('#proharm', '17'); await page.keyboard.press('Tab'); await expect.poll(() => page.locator('#proharm').evaluate(e => e.defaultValue)).toBe('17');
+  await page.evaluate(() => { window.T.S.shakta = true; window.T.S.yLilith = true; }); await show('yours:ishta'); const dev = page.locator('[data-devmap]').first(), key = await dev.getAttribute('data-devmap'); await dev.fill('Matangi'); await turn(`[data-devmap="${key}"]`, 'Matangi'); await page.keyboard.press('Tab');
+  await expect.poll(() => page.evaluate(k => Object.values(JSON.parse(localStorage.getItem('natal-orrery.devmap') || '{}')).map(m => m[k]), key)).toEqual(['Matangi']);
+  await show('reading:chart'); for (const [sel, text] of [['#aikey', 'made-up-key'], ['#aimodel', 'made-up-model']]) { await page.locator(sel).fill(text); await turn(sel, text); await page.locator(sel).evaluate(e => { e.value = e.defaultValue; }); }
+});
+
+test('the question before a chart is removed keeps the focus over 1000 px, and any other control does too', async ({ page }) => {
+  await openChart(page, { controls: false }); await page.setViewportSize({ width: 820, height: 900 }); await page.locator('#menubtn').click(); await page.locator('#menu [data-act=delete]').click(); await expect(page.locator('#delno')).toBeFocused();
+  for (const width of [1180, 820]) { await page.setViewportSize({ width, height: 900 }); await page.waitForTimeout(60); await expect(page.locator('#delno'), `${width}`).toBeFocused(); }
+  await page.locator('#delno').click(); await page.locator('[data-quarter=timing]').focus(); await page.setViewportSize({ width: 1180, height: 900 }); await page.waitForTimeout(60); await expect(page.locator('[data-quarter=timing]')).toBeFocused();
+});
+
+test('a window that grows or shrinks in height fits the headings again, and the folded strip has its word under its arrow', async ({ page }) => {
+  test.skip(isPhone(page), 'for a computer'); await openChart(page, { controls: false }); await page.setViewportSize({ width: 1440, height: 600 }); await place(page, 'timing'); await openList(page);
+  const shut = () => page.locator('.qgroup:not([open])').count(); await expect.poll(shut).toBeGreaterThan(0); await page.setViewportSize({ width: 1440, height: 2600 }); await expect.poll(shut).toBe(0); await page.setViewportSize({ width: 1440, height: 600 }); await expect.poll(shut).toBeGreaterThan(0);
+  await page.locator('[data-listfold]').click(); const [a, b] = await page.locator('.qside.folded .listfold span').evaluateAll(l => l.map(e => { const r = e.getBoundingClientRect(); return [(r.left + r.right) / 2, r.top, r.bottom]; }));
+  expect(Math.abs(a[0] - b[0])).toBeLessThan(1.5); expect(b[1]).toBeGreaterThanOrEqual(a[2] - 1);
 });
 
 test('a removed chart leaves no read flag behind, and Got it in the Library moves the focus to the panel', async ({ page }) => {

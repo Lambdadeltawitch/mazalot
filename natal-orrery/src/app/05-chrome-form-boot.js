@@ -29,17 +29,31 @@ function keepPlace(sel, y0, x0) {
 }
 let BACKY = null; // page scroll to restore after "Back to <tab>"
 let REFOCUS = null; // selector to focus after the next render (a render rebuilds the page, which drops focus)
-if (MQ.addEventListener) MQ.addEventListener('change', () => { const a = document.getElementById('app'); if (a && a.firstChild) { S.delAsk = false; renderTyped(); } });
-// a window that crosses a width is drawn again: what is typed but not saved yet (pasted text, notes, the birth form) goes along, with the cursor
+if (MQ.addEventListener) MQ.addEventListener('change', () => { const a = document.getElementById('app'); if (a && a.firstChild) { if (S.delAsk) { S.delAsk = false; REFOCUS = '#menubtn'; } renderTyped(); } });
+// a way to find a control again after a redraw: its id, or else the first of its data attributes
+function sameAgain(e) {
+  if (e.id) return '#' + CSS.escape(e.id);
+  const d = [...e.attributes].find(x => x.name.startsWith('data-')); return d ? `[${d.name}="${CSS.escape(d.value)}"]` : null;
+}
+// A window that crosses a width is drawn again. What is typed but not saved yet goes along (pasted text, notes, the birth form, Find, a key, a number, a name),
+// and so does the focus, with the cursor.
 function renderTyped() {
-  const form = document.getElementById('chartform'); if (form) S.form = Object.assign(S.form || {}, formValues(form));
-  const kept = [...document.querySelectorAll('#pastetxt,.notescard textarea')].map(e => [e.id, e.value, e.scrollTop]), a = document.activeElement, tz = form && !document.getElementById('tzedit').hidden;
-  const at = a && a.id && a.closest('#chartform,.pastecard,.notescard') ? [a.id, a.selectionStart, a.selectionEnd] : null; // null where a field has no text cursor
+  const form = document.getElementById('chartform'), a = document.activeElement, sel = a && a !== document.body && sameAgain(a), tz = form && !document.getElementById('tzedit').hidden;
+  if (form && (S.form || typing())) S.form = Object.assign(S.form || {}, formValues(form)); // an untouched first form stays open to a chart from another tab
+  const kept = [...document.querySelectorAll('#app textarea,#app input')].filter(e => !e.closest('#chartform') && (e.matches('textarea') || (!/^(checkbox|radio|range|file)$/.test(e.type) && e.value !== e.defaultValue))).map(e => [sameAgain(e), e.value, e.scrollTop]).filter(x => x[0]);
+  const at = sel && [sel, a.selectionStart, a.selectionEnd]; // null where a field has no text cursor
+  if (kept.some(x => x[0] === '#findq')) FIND_OPEN = true; // on a phone Find is folded away until it is asked for
   render();
-  for (const [id, v, y] of kept) { const e = document.getElementById(id); if (e) { e.value = v; e.scrollTop = y; } }
+  for (const [q, v, y] of kept) { const e = document.querySelector(q); if (e) { e.value = v; e.scrollTop = y; if (e.matches('input')) saveOnLeave(e); if (e.id === 'findq') findShow(v); } }
   if (tz) { const b = document.getElementById('tzchange'); if (b && document.getElementById('tzedit').hidden) b.click(); }
-  const e = at && document.getElementById(at[0]); if (!e) return;
-  e.focus({ preventScroll: true }); if (at[1] != null) e.setSelectionRange(at[1], at[2]); e.scrollIntoView({ block: 'nearest' });
+  const e = at && document.querySelector(at[0]); if (!e) return;
+  e.focus({ preventScroll: true }); if (at[1] != null) e.setSelectionRange(at[1], at[2]); if (e.matches('input,textarea,select')) e.scrollIntoView({ block: 'nearest' });
+}
+// A browser says "change" only for what was typed into a field itself, not for a value put back into it: this says it when the field is left, or on Enter
+function saveOnLeave(e) {
+  let done = false; const say = () => { if (done || !e.isConnected || e.value === e.defaultValue) return; const a = document.activeElement; if (a && a !== e && a !== document.body) REFOCUS = sameAgain(a); e.dispatchEvent(new Event('change', { bubbles: true })); };
+  e.addEventListener('change', () => { done = true; }); e.addEventListener('keydown', ev => { if (ev.key === 'Enter') say(); });
+  e.addEventListener('blur', () => setTimeout(say)); // later, because a redraw takes the field away with the focus in it
 }
 // what each export file holds: the button tooltips and the message after saving
 const EXPORT_HOLDS = { full: 'The file holds everything saved with the chart, including any name, birthplace and notes, so keep it private.', pub: 'The file has no name, place or notes, and rounded coordinates. It still holds the birth date, and the time if there is one.' };

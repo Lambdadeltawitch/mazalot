@@ -18,7 +18,7 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 - Pressing a tool, in the list or among the recent ones, lights it where it stands, and a scrolled list no longer jumps back to its top. In the four places the recent tools stand at the foot of the list: a newly used one joins at the end, and the others keep their order.
 - Fixed: in a window about 1000 pixels wide the last chart styles were cut off at the edge of the wheel and could not be pressed, and so were two long buttons in the panels. Labels at the sides of the tridents and of the Tripataki diagram are no longer cut when several planets share a place, and a planet's name too long for its stretch of the period bar is shortened.
 - Fixed: a long name among the pins and recent tools at the head of a list was cut off at the edge and made the list scroll sideways. It now goes on to a second line.
-- Fixed: turning a tablet or a phone, or resizing the window, no longer wipes what is being typed in the paste box, the notes or the birth form.
+- Fixed: turning a tablet or a phone, or resizing the window, no longer wipes what is being typed, in the paste box, the notes, the birth form, Find or any other field, and the focus stays where it was.
 - Fixed: in a window 1000 to 1300 pixels wide the name and birth line were squeezed into a column a few letters wide, and pushed the wheel down.
 - In the four places, each tool of Moon & hours and of Synastry has its own row and opens alone, and Muhurta, Kuja and the rest say so when Vedic astrology is off.
 - All dashas is the side-by-side table: filter it by name, jump to a kind, press a name to open that dasha, and go back.
