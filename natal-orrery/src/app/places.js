@@ -17,7 +17,7 @@ const PLACE_LISTS = {
     ['Vedic periods', [['', ['timing:periods#Vimshottari', 'timing:periods#Yogini', 'timing:periods#Jaimini Chara', 'jyotish:kalachakra', 'jyotish:ayurdaya', 'jyotish:dashas=All dashas']]]],
     ['Transits and progressions', [['', ['western:wxdates', 'western:wxmoon', 'western:wxprog', 'pro:primary', 'timing:slow#Graphical ephemeris', 'jyotish:saturn', 'yours:flags', 'yours:eclipses']]]],
     ['Years and returns', [['', ['pro:returns', 'jyotish:varsha', 'jyotish:tithipravesha', 'jyotish:tripataki']]]],
-    ['Moon and hours', [['', ['timing:moon#Planetary hours', 'timing:moon#A month of the Moon']]]],
+    ['Moon and hours', [['', ['timing:moon#Planetary hours', 'timing:moon#A month of the Moon', 'timing:moon#Almanac']]]],
     ['Choose or ask', [['', ['timing:moon#Muhurta', 'western:wxelect', 'western:wxhor', 'jyotish:prashna']]]],
     ['Read today\'s planets', [['', ['jyotish:sbc', 'jyotish:kota']]]]],
   together: [
