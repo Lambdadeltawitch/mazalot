@@ -15,6 +15,7 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 - "Showing", with Simple, Advanced and the switch of each system, moved from the head of every list into the ⋯ menu. Its switches no longer cover the names next to them.
 - One heading of a list is open at a time, and the heading that holds the open tool is gold when it is closed.
 - The line about a transit flag has a button, Got it. It then leaves a mark on Timing and on its row there, and the line comes back when a flag changes.
+- Fixed: a long name among the pins and recent tools at the head of a list was cut off at the edge and made the list scroll sideways. It now goes on to a second line.
 - Fixed: in a window 1000 to 1300 pixels wide the name and birth line were squeezed into a column a few letters wide, and pushed the wheel down.
 - In the four places, each tool of Moon & hours and of Synastry has its own row and opens alone, and Muhurta, Kuja and the rest say so when Vedic astrology is off.
 - All dashas is the side-by-side table: filter it by name, jump to a kind, press a name to open that dasha, and go back.
