@@ -75,6 +75,21 @@ test('on a computer the list stands left of the wheel, which touches the panel, 
   for (const width of [1000, 1100, 1200, 1300]) { await page.setViewportSize({ width, height: 900 }); expect((await page.locator('header.top').boundingBox()).height, `${width}`).toBeLessThan(170); }
 });
 
+test('the pins and recent tools at the head of a list wrap inside it, however long their names', async ({ page }) => {
+  await openInside(page); await page.locator('#impfile').setInputFiles(EXAMPLE); await expect(page.locator('.msgbar')).toContainText('Imported');
+  const ids = await page.evaluate(() => window.T.findIndex().filter(e => e.id && e.label).sort((a, b) => b.label.length - a.label.length).map(e => e.id));
+  await page.evaluate(ids => { localStorage.setItem('natal-orrery.pins', JSON.stringify(ids.slice(0, 6))); localStorage.setItem('natal-orrery.recent', JSON.stringify(ids.slice(6, 12))); }, ids); await page.reload();
+  const wide = isPhone(page) ? [page.viewportSize().width] : [820, 1000, 1200, 1440];
+  for (const width of wide) for (const q of ['chart', 'timing', 'together']) {
+    await page.setViewportSize({ width, height: 900 }); await place(page, q); await openList(page);
+    expect(await page.locator('.qlist .pinrow .chip').count(), `${q} at ${width}`).toBeGreaterThan(6);
+    expect(await page.evaluate(() => {
+      const list = document.querySelector('.qlist'), box = list.closest('.qside') || list, b = list.getBoundingClientRect();
+      return [...(box.scrollWidth > box.clientWidth ? ['the list scrolls sideways'] : []), ...[...list.querySelectorAll('.pinrow .chip')].filter(c => c.getBoundingClientRect().right > b.right - 8 || c.scrollWidth > c.clientWidth + 1).map(c => c.textContent)];
+    }), `${q} at ${width}`).toEqual([]);
+  }
+});
+
 test('the wheel can be put away to give a panel the width, stays away over a reload, and Find brings it back', async ({ page }, ti) => {
   await openChart(page, { controls: false }); await place(page, 'chart');
   if (isPhone(page)) { await expect(page.locator('[data-wheelaway]')).toHaveCount(0); return; } // a phone folds the wheel to a line already
