@@ -84,15 +84,24 @@ function pinHere() {
 // the Inspector opens at every press on the wheel, so it would always be among the last ones
 const recentWith = here => !here || here === 'inspect' ? RECENT : [here].concat(RECENT.filter(x => x !== here)).slice(0, 12);
 const pinStar = (id, what) => { const on = PINS.includes(id); return `<button type="button" class="chip pinstar ${on ? 'on' : ''}" data-pinset="${esc(id)}" aria-pressed="${on}" title="${on ? `Take this ${what} off the row of pins` : `Keep this ${what} in the row of pins`}">${on ? '★ Pinned' : `☆ Pin this ${what}`}</button>`; };
+// The recent tools on show keep their order while they are pressed: the open one is only lit. In a place the four are chosen on the way in,
+// so the list under them never moves; over the old tabs a tool that is not among them comes in at the front.
+let SHOWN = null, SHOWN_IN = '';
+function recentShown(here, known) {
+  const at = inPlaces() ? QUARTER : 'tabs', fresh = () => known(recentWith(here).filter(x => !PINS.includes(x))).slice(0, 4).map(e => e.id);
+  const stays = SHOWN && SHOWN_IN === at && (at !== 'tabs' || !here || here === 'inspect' || PINS.includes(here) || SHOWN.includes(here));
+  if (stays) return [at, SHOWN];
+  const ids = fresh(); return [at, at !== 'tabs' && !ids.some(id => id !== here) ? [] : ids];
+}
 function pinRow(index = findIndex(), star = true) {
-  const here = pinHere(), all = index, R = recentWith(here);
+  const here = pinHere(), all = index;
   // left out: what this chart or version does not have, and what would have to turn a system on first
   const known = ids => ids.map(id => all.find(e => e.id === id)).filter(e => e && !findTurnsOn(e));
   const chip = (e, mark) => { const l = e.id.startsWith('layer:') && e.id.slice(6), off = l && TU_OFF(l), on = l ? l === S.layer : e.id === here; return `<button type="button" class="chip ${on ? 'on' : ''}${off ? ' off' : ''}" data-pin="${esc(e.id)}" ${on ? 'aria-current="true"' : ''}${off ? 'aria-disabled="true" title="Needs the birth time"' : ''}>${mark}${e.where === 'Timing' ? 'Timing: ' : ''}${esc(e.label)}${off ? ' (needs time)' : ''}</button>`; };
-  const P = known(PINS), L = known(R.filter(x => !PINS.includes(x))).slice(0, 4);
+  const P = known(PINS), [at, ids] = recentShown(here, known), L = known(ids.filter(x => !PINS.includes(x)));
   // noted once the press is over, so the panels that Find passes on its way are not counted
-  queueMicrotask(() => { const r = recentWith(CUR && !S.form ? pinHere() : null); if (r.join() !== RECENT.join()) store.set('recent', RECENT = r); });
-  const recent = L.some(e => e.id !== here) ? `<span class="lab">Recent</span>${L.map(e => chip(e, '')).join('')}` : '';
+  queueMicrotask(() => { SHOWN = ids; SHOWN_IN = at; const r = recentWith(CUR && !S.form ? pinHere() : null); if (r.join() !== RECENT.join()) store.set('recent', RECENT = r); });
+  const recent = (at === 'tabs' ? L.some(e => e.id !== here) : L.length) ? `<span class="lab">Recent</span>${L.map(e => chip(e, '')).join('')}` : '';
   return (star && here) || P.length || recent ? `<div class="pinrow" role="group" aria-label="Pinned and recent tools">${star && here ? pinStar(here, here.startsWith('dasha:') ? 'dasha' : 'panel') : ''}${P.map(e => chip(e, '<span aria-hidden="true">★ </span>')).join('')}${recent}</div>` : '';
 }
 function pinOpen(id) {

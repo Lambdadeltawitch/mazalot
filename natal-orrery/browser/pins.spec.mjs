@@ -36,8 +36,8 @@ test('a dasha and a layer can be pinned; the pins stay after a reload and open w
 test('the last tools opened are listed, newest first, without the panels that Find passed on its way', async ({ page }) => {
   await openChart(page); await tab(page, 'positions'); await findOpen(page, 'shoola'); await findOpen(page, 'midpoints'); await tab(page, 'aspects');
   await expect(row(page)).toContainText('Recent'); expect(await ids(page)).toEqual(['aspects', 'pro:mid', 'dasha:shoola', 'positions']);
-  // a press keeps the keyboard on the chip, in view, though it moves to the front
-  await pin(page, 'positions').focus(); await page.keyboard.press('Enter'); await expect(pin(page, 'positions')).toBeFocused(); await expect(pin(page, 'positions')).toBeInViewport({ ratio: .9 }); expect(await ids(page)).toEqual(['positions', 'aspects', 'pro:mid', 'dasha:shoola']);
+  // a press keeps the keyboard on the chip, in view, and the chips keep their order
+  await pin(page, 'positions').focus(); await page.keyboard.press('Enter'); await expect(pin(page, 'positions')).toBeFocused(); await expect(pin(page, 'positions')).toBeInViewport({ ratio: .9 }); expect(await ids(page)).toEqual(['aspects', 'pro:mid', 'dasha:shoola', 'positions']);
   // a pinned one leaves the list, the Inspector never joins it, and both last through a reload
   await row(page).locator('[data-pinset]').click(); await tab(page, 'inspect'); expect((await ids(page)).slice(0, 4)).toEqual(['positions', 'aspects', 'pro:mid', 'dasha:shoola']); await page.reload(); expect((await ids(page)).slice(0, 4)).toEqual(['positions', 'aspects', 'pro:mid', 'dasha:shoola']);
 });

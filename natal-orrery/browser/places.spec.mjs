@@ -90,6 +90,35 @@ test('the pins and recent tools at the head of a list wrap inside it, however lo
   }
 });
 
+test('a press on a tool lights it where it stands: no chip changes its order, no row moves and the list keeps its scroll', async ({ page }) => {
+  test.setTimeout(120000); if (isPhone(page) || page.viewportSize().width < 1000) await page.setViewportSize({ width: 1000, height: 800 });
+  await openInside(page); await page.locator('#impfile').setInputFiles(EXAMPLE); await expect(page.locator('.msgbar')).toContainText('Imported');
+  await page.evaluate(() => localStorage.setItem('natal-orrery.recent', JSON.stringify(['synastry#Black Moon', 'positions', 'aspects', 'synastry#Soul, Karaka']))); await page.reload();
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // no smooth scroll that runs on into the next press
+  const moved = [];
+  for (const q of ['chart', 'timing', 'together']) {
+    await place(page, q); const chips = () => page.locator('.qlist .pinrow [data-pin]').evaluateAll(l => l.map(e => e.dataset.pin)), order = await chips(); expect(order.length, q).toBeGreaterThan(1);
+    // the page is not scrolled past the head: its foot pushes the list up, and a longer panel then lets it down again
+    const press = async (sel, id) => {
+      const e = page.locator(sel); await page.evaluate(() => window.scrollTo(0, Math.min(scrollY, document.querySelector('.places .grid').getBoundingClientRect().top + scrollY))); await e.scrollIntoViewIfNeeded(); const y = (await e.boundingBox()).y; await e.click(); await expect(e).toHaveAttribute('aria-current', /.+/);
+      if (/^(reading:chart|timing:w?periods|positions)#/.test(id)) return; // a box further down a longer panel: the page scrolls to it
+      const by = Math.round((await e.boundingBox()).y - y); if (Math.abs(by) > 4) moved.push(`${q} ${id}: ${by}px`); expect(await chips(), id).toEqual(order);
+    };
+    for (const id of await page.evaluate(q => window.T.quarterRows(q).map(r => r.id), q)) {
+      const sel = `.qrow[data-row="${id}"]`; if (!await page.locator(sel).isVisible()) await page.locator('details.qgroup', { has: page.locator(sel) }).locator('summary').click(); await press(sel, id);
+    }
+    for (const id of await page.evaluate(([q, order]) => { const own = window.T.quarterRows(q).map(r => r.id); return order.filter(id => own.includes(id)); }, [q, order])) { await page.locator(`.qlist .pinrow [data-pin="${id}"]`).click(); expect(await chips(), id).toEqual(order); }
+  }
+  expect(moved).toEqual([]);
+});
+
+test('in a narrow window every chart style is inside the wheel card', async ({ page }) => {
+  await openChart(page); for (const width of isPhone(page) ? [page.viewportSize().width] : [820, 1000, 1100, 1200, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await page.evaluate(() => { const r = document.querySelector('.wheelwrap').getBoundingClientRect().right, s = document.querySelector('.wtools .seg.sm'); return [...s.querySelectorAll('button')].filter(b => b.getBoundingClientRect().right > Math.min(r, s.getBoundingClientRect().right) + 1).map(b => b.textContent); }), `${width}`).toEqual([]);
+  }
+});
+
 test('the wheel can be put away to give a panel the width, stays away over a reload, and Find brings it back', async ({ page }, ti) => {
   await openChart(page, { controls: false }); await place(page, 'chart');
   if (isPhone(page)) { await expect(page.locator('[data-wheelaway]')).toHaveCount(0); return; } // a phone folds the wheel to a line already
@@ -420,4 +449,16 @@ test('a press on a dated row leaves its list in place, and a redacted muhurta ha
   await page.evaluate(() => { window.T.S.redact = true; window.T.render(); });
   await expect(page.locator('.pane [data-tmset^=muSel]').first()).toBeVisible();
   await expect(page.locator('.pane [data-when]')).toHaveCount(0);
+});
+
+test('no label is cut at the side of the tridents and the Tripataki diagram, on any day of a year', async ({ page }) => {
+  await openInside(page); await page.locator('#impfile').setInputFiles(EXAMPLE); await expect(page.locator('.msgbar')).toContainText('Imported');
+  expect(await page.evaluate(() => {
+    const T = window.T, cut = new Set(), t0 = +T.S.date; let n = 0;
+    for (const id of ['jyotish:trident', 'jyotish:tripataki']) for (let i = 0; i < 12; i++) {
+      T.S.date = new Date(t0 + i * (id.endsWith('trident') ? 31 : 366) * 864e5); T.clearCache(); T.pinOpen(id); T.render();
+      for (const v of document.querySelectorAll('.pane svg.jytri, .pane svg.jytrip')) { const b = v.getBoundingClientRect(); for (const t of v.querySelectorAll('text')) { const r = t.getBoundingClientRect(); n++; if (r.left < b.left - 1 || r.right > b.right + 1) cut.add(`${id}: ${t.textContent}`); } }
+    }
+    return [n > 500, ...cut];
+  })).toEqual([true]);
 });
