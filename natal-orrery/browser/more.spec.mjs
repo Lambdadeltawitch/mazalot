@@ -70,6 +70,25 @@ test('the lords of the light are two parts of life and a helper, and After death
   expect(doors).toContain('tied four places'); expect(doors.split('<h4>The two doors')[0].match(/<strong>\d(st|nd|rd|th)<\/strong>/g)).toHaveLength(4);
 });
 
+// Places, directions and moments worked out with Swiss Ephemeris (Moshier) for the made-up chart ANN, born by night, and for the same day at noon.
+test('the Western panels give the values worked out for one made-up chart', async ({ page }) => {
+  await openInside(page); const look = async (time, extra) => { await load(page, { ...ANN, time }); return page.evaluate(extra => { T.S.redact = !!extra; T.clearCache(); const el = document.createElement('div'), rows = h => { el.innerHTML = h; return Object.fromEntries([...el.querySelectorAll('tr')].map(r => [...r.children].map(c => { c.querySelectorAll('br').forEach(b => b.replaceWith(' ')); return c.textContent.replace(/\s+/g, ' ').trim(); })).filter(c => c.length > 1).map(c => [c[0], c.slice(1)])); }, o = {}; for (const k of ['wxdeg', 'wxhelio', 'wxlocal', 'wxtrip', 'wxdoors', 'wxport']) { T.V5.wxPort = 'moon'; const h = T.WX_PANE[k](); o[k] = rows(h); o[k + 'Text'] = (el.innerHTML = h, el.textContent); } T.S.redact = false; T.clearCache(); return o; }, extra); };
+  const S = ['Ari', 'Tau', 'Gem', 'Can', 'Leo', 'Vir', 'Lib', 'Sco', 'Sag', 'Cap', 'Aqu', 'Pis'], lon = t => { const [, d, m, s] = t.match(/(\d+)°(\d+)′? ?(\w{3})/); return S.indexOf(s) * 30 + +d + m / 60; }, find = (o, k) => o[Object.keys(o).find(x => x.startsWith(k))];
+  const a = await look('05:07'), noon = await look('12:00'), none = await look(null), pub = await look('05:07', true);
+  for (const [k, l] of [['Mercury', 135.653], ['Venus', 314.240], ['Earth', 99.726], ['Mars', 82.817], ['Saturn', 297.178], ['Pluto', 228.076]]) expect(Math.abs(lon(a.wxhelio[k][0]) - l), 'from the Sun: ' + k).toBeLessThan(0.04);
+  for (const [k, az, face] of [['Sun', 129.36, 'southeast'], ['Moon', 309.65, 'northwest'], ['Pluto', 83.33, 'east'], ['Mars', 281.69, 'west-northwest'], ['Jupiter', 335.61, 'north-northwest']]) { expect(Math.abs(parseFloat(a.wxlocal[k][1]) - az), 'direction: ' + k).toBeLessThan(0.11); expect(a.wxlocal[k][0]).toBe(face); }
+  expect(a.wxlocal.Sun[2]).toBe('10° below it'); expect(a.wxlocal.Jupiter[2]).toBe('32° above the horizon');
+  for (const [k, tw, own, sab] of [['Sun', 26.647, 'Mars', 'Capricorn 10'], ['Moon', 189.217, 'Saturn', 'Cancer 9'], ['Jupiter', 264.168, 'Jupiter', 'Leo 13'], ['Saturn', 217.497, 'Venus', 'Capricorn 26']]) { const r = find(a.wxdeg, k + ' '); expect(Math.abs(lon(r[0]) - tw), 'twelfth-part: ' + k).toBeLessThan(0.1); expect(r[1]).toBe(own); expect(r[2]).toBe(sab); }
+  expect(Object.values(a.wxtrip).map(r => r[0]).slice(-3)).toEqual(['Mars', 'Venus', 'Moon']); expect(Object.values(noon.wxtrip).map(r => r[0]).slice(-3)).toEqual(['Venus', 'Moon', 'Mars']);
+  expect(Object.keys(a.wxdoors).filter(k => /^\d/.test(k))).toEqual(['2nd Capricorn', '4th Pisces', '7th Gemini', '8th Cancer']); expect(a.wxdoors.Cancer[0]).toContain('coming down'); expect(a.wxdoors.Cancer[1]).toBe('8th'); expect(a.wxdoors.Cancer[2]).toContain('Moon'); expect(a.wxdoors.Capricorn[0]).toContain('going up'); expect(a.wxdoors.Capricorn[1]).toBe('2nd'); expect(a.wxdoors.Capricorn[2]).toContain('Saturn');
+  expect(Math.abs(lon(find(a.wxport, 'Ascendant')[0]) - 19.846)).toBeLessThan(0.35); expect(a.wxportText).toMatch(/1991, \d+:\d\d/);
+  expect(find(pub.wxport, 'Ascendant')).toBeUndefined(); expect(find(pub.wxport, 'Midheaven')).toBeUndefined(); expect(pub.wxportText).not.toMatch(/\d:\d\d/);
+  expect(find(none.wxdeg, 'Moon')).toBeUndefined(); expect(none.wxdegText).toMatch(/Saturn owns the most degrees here, 4 of them/);
+  // every tied planet is named, over a run of days
+  const ties = await page.evaluate(() => { const bad = [], el = document.createElement('div'); let tied = 0; for (let i = 0; i < 40; i++) { const p = { ...T.CUR, id: 't' + i, date: new Date(Date.UTC(1970, 0, 1 + i * 397)).toISOString().slice(0, 10), time: '05:07' }; T.CHARTS.splice(0, Infinity, p); T.loadChart(p); el.innerHTML = T.WX_PANE.wxdeg(); const n = {}; el.querySelectorAll('tr').forEach(r => { const c = r.children[2]; if (c && c.tagName === 'TD') n[c.textContent] = (n[c.textContent] || 0) + 1; }); const m = Math.max(...Object.values(n)), who = Object.keys(n).filter(k => n[k] === m), say = [...el.querySelectorAll('p')].find(x => /most degrees/.test(x.textContent)).textContent; if (who.length > 1) tied++; for (const k of who) if (!say.includes(`${k} has those of`)) bad.push(p.date + ': ' + k); } return { bad, tied }; });
+  expect(ties.bad).toEqual([]); expect(ties.tied).toBeGreaterThan(3);
+});
+
 test.describe('in the four places', () => {
   test.use({ navMode: 'places' });
   test('every newer panel has its row in Chart or Timing, fits the screen with the wheel shown and hidden, and keeps its buttons on one line', async ({ page }) => {

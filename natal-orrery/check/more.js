@@ -12,5 +12,7 @@ check('the first degree of a sign belongs to its lord, and the eighth again', XC
   const at = d => XC.balbillus({ ...P, saturn: (201 + d) % 360 }, 'sun', false, Y).find(x => x.g === 'saturn'), len = d => (at(d).to - at(d).from) * Y;
   check('as Delphic Oracle has it: Saturn loses 30 days for each degree from 21° Libra, and in his fall keeps about half', near(len(0) - len(1), 30, 1e-6) && near(len(0) - len(100), 3000, 1e-6) && Math.abs(len(180) / len(0) - 0.5) < 0.01);
   check('sub-periods fill their period and begin with its own lord', C.every(x => x.sub[0].g === x.g && near(x.sub[6].to, x.to))); }
+{ const WC = new Function(fs.readFileSync(path.join(__dirname, '../src/western/west-core.js'), 'utf8') + ';return WC')(), o = { tri: 'dorothean', bounds: Object.keys(WC.BOUNDS)[0] };
+  check('the triplicity lords and the lords of the signs are those of the Western tab', [...Array(12).keys()].every(s => [true, false].every(day => { const w = WC.lordsAt(s * 30 + 1, day, o); return XC.tripLords(s, day)[0] === w.triplicity && XC.tripLords(s, day)[2] === w.partner && XC.monoLord(s * 30) === w.domicile; }))); }
 check('triplicity lords change places by night', eq(XC.tripLords(0, true), ['sun', 'jupiter', 'saturn']) && eq(XC.tripLords(0, false), ['jupiter', 'sun', 'saturn']) && eq(XC.tripLords(3, false), ['mars', 'venus', 'moon']));
 process.exit(failed ? 1 : 0);
