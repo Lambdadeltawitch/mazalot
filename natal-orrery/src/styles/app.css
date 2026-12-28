@@ -412,6 +412,10 @@ header.top .findbar{margin:0; width:260px}
 .places .grid > *{min-width:0}
 .qlist{padding:8px 10px}
 .qlist .sysbar{padding:0 0 6px}
+/* the list is as narrow as a phone on every screen: the switches go under their system's name */
+.qlist .sysrow{grid-template-columns:minmax(0,1fr); gap:4px}
+.qlist .sysbar .chip[data-sysopen]{white-space:normal; max-width:100%; padding-inline:8px; text-align:left}
+.qlist #syspanel{margin-top:6px}
 .qlist .pinrow{flex-wrap:wrap; overflow:visible}
 .qlist .pinrow .chip{white-space:normal; text-align:left}
 .qlist ul{list-style:none; margin:0; padding:0}
