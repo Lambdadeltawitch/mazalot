@@ -423,7 +423,7 @@ svg .shklit,svg text.shklit{animation:none;fill:var(--gold)!important;font-weigh
 .pane .linkbtn{min-height:24px}
 /* the three buttons over the wheel. An open panel can make the column taller than the screen, so then it scrolls with the page */
 .ctlbar .chip{text-align:left} .ctlbar b{font-weight:600; color:var(--gold)} .wheelwrap.ctlon{position:static}
-@media (min-width:981px){ .brand{flex:1 1 0; min-width:0} } /* a long birth line wraps, so the buttons beside it keep to the same row */
+@media (min-width:981px){ .brand{flex:1 1 340px; min-width:0} } /* a long birth line wraps, so the buttons beside it keep to the same row while there is room for both */
 /* wider than a phone, the whole drawing fits on the first screen; below 420px it would be too small to read. 280px is what stands above it with a flag line and closed panels (278 at 1440 wide). At 1440x900 this leaves 620px, the least at which the mansion rings show names (@container above) */
 @media (min-width:641px){ .wscroll{max-width:max(420px,calc(100vh - 280px)); margin-inline:auto} .c3dwrap{max-width:max(360px,calc(100vh - 380px)); margin-inline:auto} } /* the 3D views have rows of buttons of their own above the drawing */
 @media (max-width:640px){ .ctlbar{gap:6px} .ctlbar .chip{padding-inline:9px} #ctlpanel .lab{font-size:12px} }
@@ -467,10 +467,12 @@ header.top .findbar{margin:0; width:260px}
 .listfold, .wheelline{justify-self:start; min-height:44px}
 .wheelline{margin:8px}
 @media (min-width:1000px){
-  .listfold{display:none}
-  .qmain{grid-template-columns:minmax(0,236px) minmax(0,1fr)}
-  .qlist{position:sticky; top:8px; align-self:start; max-height:calc(100vh - 16px); overflow:auto}
-  .places .grid{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+  /* the list stands at the left, so that the wheel and the panel that explains it are side by side */
+  .places .grid{grid-template-columns:minmax(0,236px) minmax(0,1.1fr) minmax(0,1fr)}
+  .places .grid.folded{grid-template-columns:46px minmax(0,1.1fr) minmax(0,1fr)}
+  .qside, .places .grid > .qlist{position:sticky; top:8px; align-self:start; max-height:calc(100vh - 16px); overflow:auto}
+  .qside .listfold{margin:8px 10px 0; min-height:32px}
+  .qside.folded .listfold{display:block; margin:0; width:100%; min-height:44px; padding:0; border:0}
 }
 @media (max-width:999px){ .qlist{display:none} .qlist.open{display:block} }
 @media (max-width:700px){ .qrow{min-height:44px} }
@@ -4152,6 +4154,10 @@ const setPart = (key, part) => { if (SPLIT[key]) { PARTS = { ...PARTS, [key]: pa
 const wants = (key, name) => !partOf(key) || partOf(key) === name;
 const vedicOffBox = name => box(name, '<p class="muted">This belongs to Vedic astrology, which is off. Turn it on under Showing, at the top of the list.</p>');
 let QUARTER = keyOr(store.get('quarter', 'chart'), PLACE_LISTS, 'chart'), LAST = savedObject('quarterLast'), FOLDS = savedObject('quarterFolds');
+const WQ = window.matchMedia ? window.matchMedia('(min-width: 1000px)') : { matches: true }, WIDE = () => WQ.matches;
+if (WQ.addEventListener) WQ.addEventListener('change', () => { if (CUR && inPlaces()) render(); });
+let LIST_FOLDED = store.get('listFolded', false) === true;
+const listFolded = () => WIDE() && LIST_FOLDED && QUARTER !== 'library';
 let ROW = '', LIST_OPEN = false, WHEEL_OPEN = false, FIND_OPEN = false, SHOW_HIDDEN = false, WHEEL_BEFORE = store.get('wheelBefore', null);
 const listedAs = here => here && here.startsWith('dasha:') ? 'jyotish:dashas' : here || S.tab;
 const rowIs = (r, here) => r.id === here || r.base === here;
@@ -4209,6 +4215,7 @@ function listColumn(index) {
   try { body = sysBar() + pinRow(index, false) + quarterList(index); } catch (e) { console.error(e); body = `<p class="mono small">${esc(e.message)}</p>`; }
   const name = QUARTERS.find(x => x[0] === QUARTER)[1];
   if (QUARTER === 'library') return `<div id="qlist" class="card qlist open">${body}</div>`; // only its two buttons: nothing to fold away
+  if (WIDE()) return `<div class="card qside${LIST_FOLDED ? ' folded' : ''}"><button type="button" class="chip fold listfold" data-listfold aria-expanded="${!LIST_FOLDED}" aria-controls="qlist"${LIST_FOLDED ? ` aria-label="Tools in ${name}" title="Show the tools in ${name}"` : ''}>${LIST_FOLDED ? '<span aria-hidden="true">▸</span>' : `<span aria-hidden="true">◂</span> Tools in ${name}`}</button><div id="qlist" class="qlist"${LIST_FOLDED ? ' hidden' : ''}>${body}</div></div>`;
   return `<button type="button" class="chip fold listfold" data-listfold aria-expanded="${LIST_OPEN}" aria-controls="qlist">Tools in ${name} <span aria-hidden="true">${LIST_OPEN ? '▴' : '▾'}</span></button><div id="qlist" class="card qlist${LIST_OPEN ? ' open' : ''}">${body}</div>`;
 }
 function panelHead(index) {
@@ -4238,14 +4245,14 @@ function openFromList(id) {
   const head = document.querySelector('.panelhead h2');
   if (head && !head.offsetParent) return;
   const fold = document.querySelector('.listfold');
-  if (head && fold && getComputedStyle(fold).display !== 'none') { head.focus({ preventScroll: true }); head.scrollIntoView({ block: 'start' }); }
+  if (head && fold && !WIDE()) { head.focus({ preventScroll: true }); head.scrollIntoView({ block: 'start' }); }
 }
 document.addEventListener('click', ev => {
   const t = ev.target.closest && ev.target.closest('[data-quarter],[data-row],[data-listfold],[data-wheelfold],[data-findfold],[data-showhidden],[data-about],[data-nav],.qgroup > summary'); if (!t) return;
   const d = t.dataset;
   if (d.quarter) { goQuarter(d.quarter); REFOCUS = `[data-quarter="${d.quarter}"]`; render(); window.scrollTo(0, 0); }
   else if (d.row) openFromList(d.row);
-  else if ('listfold' in d) { LIST_OPEN = !LIST_OPEN; REFOCUS = KEEP = '[data-listfold]'; render(); }
+  else if ('listfold' in d) { if (WIDE()) { LIST_FOLDED = !LIST_FOLDED; store.set('listFolded', LIST_FOLDED); } else LIST_OPEN = !LIST_OPEN; REFOCUS = KEEP = '[data-listfold]'; render(); }
   else if ('wheelfold' in d) { WHEEL_OPEN = !WHEEL_OPEN; REFOCUS = KEEP = '[data-wheelfold]'; render(); }
   else if ('findfold' in d) { FIND_OPEN = !FIND_OPEN; REFOCUS = FIND_OPEN ? '#findq' : '[data-findfold]'; render(); }
   else if ('showhidden' in d) { SHOW_HIDDEN = !SHOW_HIDDEN; REFOCUS = KEEP = '[data-showhidden]'; render(); }
@@ -10147,8 +10154,8 @@ function chartRender(app) {
   app.classList.toggle('places', places);
   app.innerHTML = `<header class="top">${headerHTML(places)}</header>${S.pasteOpen ? pasteHTML() : ''}${S.notesOpen && !S.redact ? notesEditorHTML() : ''}
   ${tu() ? '<div class="note tunote" role="note"><b>Birth time unknown.</b> This chart uses 12:00 local time. The rising sign, houses, Midheaven, the Moon\'s exact degree and nakshatra pada, and the fast divisional charts are unreliable without it, so the angles and houses are hidden and those charts are switched off. Press Edit to add the time.</div>' : ''}${MOB() && (!places || FIND_OPEN) ? findBar() : ''}${flagBanner()}
-  <div class="grid"><div class="card wheelwrap${CTL_OPEN ? ' ctlon' : ''}">${places && MOB() && QUARTER !== 'chart' ? wheelLine() : ''}${wheelFolded() ? '' : `${controls}${chartView(L)}<div class="caption">${S.view === 'diamond' && lagS != null ? 'North Indian diamond · whole sign from ' + SIGNS[lagS] + (S.layer === 'sidereal' || LAYERS[S.layer].n ? '' : ' (tropical signs)') + ' · ' : ''}${['south', 'east'].includes(S.view) ? (S.view === 'south' ? 'South' : 'East') + ' Indian chart · fixed signs' + (lagS == null ? '' : ', lagna in ' + SIGNS[lagS]) + (S.layer === 'sidereal' || LAYERS[S.layer].n ? '' : ' (tropical signs)') + ' · ' : ''}<span id="layercap">${esc(['diamond', 'south', 'east'].includes(S.view) && lagS != null ? captionNoLagna(L.caption) : L.caption)}</span> · <span class="muted">${esc(layerDesc(S.layer))}</span> <span class="lensbadge ${S.shakta ? 'shk' : 'cls'}" title="Deity names on this page follow the ${esc(lensName())}; the Shakta switch under Overlays (Advanced) changes the lens">${esc(lensName())}</span></div><div class="legend">${[["Conjunction", "conjunction"], ["Square", "square · opposition"], ["Trine", "trine"], ["Sextile", "sextile"]].map(([k, t]) => `<span><span style="color:${ASP_COLOR[k]}">━</span> ${t}</span>`).join("")}${L.outer ? `<span><span style="color:var(--${S.layer === 'synastry' ? 'violet' : 'blue'})">●</span> outer ring: ${S.layer === 'draconic' ? 'natal' : ['return', 'lunar'].includes(S.layer) ? 'natal' : S.layer === 'synastry' && L.partner ? esc(L.partner.rec.name || 'partner') : LAYERS[S.layer].label.toLowerCase()}</span>` : ''}</div>`}</div>
-  ${places ? `<div class="qmain">${listColumn(index)}<div class="card panel">${panelHead(index)}<div class="pane">${pane}</div></div></div></div>` : `<div class="card">${MOB() ? '' : findBar()}${sysBar()}<div class="tabs" role="tablist">${tabs.map(([k, v]) => `<button role="tab" data-tab="${k}" aria-selected="${S.tab === k}" class="${S.tab === k ? 'on' : ''}">${v}</button>`).join('')}</div><div class="pane">${pane}</div></div></div>`}
+  <div class="grid${places && WIDE() ? ` wide${listFolded() ? ' folded' : ''}` : ''}">${places && WIDE() ? listColumn(index) : ''}<div class="card wheelwrap${CTL_OPEN ? ' ctlon' : ''}">${places && MOB() && QUARTER !== 'chart' ? wheelLine() : ''}${wheelFolded() ? '' : `${controls}${chartView(L)}<div class="caption">${S.view === 'diamond' && lagS != null ? 'North Indian diamond · whole sign from ' + SIGNS[lagS] + (S.layer === 'sidereal' || LAYERS[S.layer].n ? '' : ' (tropical signs)') + ' · ' : ''}${['south', 'east'].includes(S.view) ? (S.view === 'south' ? 'South' : 'East') + ' Indian chart · fixed signs' + (lagS == null ? '' : ', lagna in ' + SIGNS[lagS]) + (S.layer === 'sidereal' || LAYERS[S.layer].n ? '' : ' (tropical signs)') + ' · ' : ''}<span id="layercap">${esc(['diamond', 'south', 'east'].includes(S.view) && lagS != null ? captionNoLagna(L.caption) : L.caption)}</span> · <span class="muted">${esc(layerDesc(S.layer))}</span> <span class="lensbadge ${S.shakta ? 'shk' : 'cls'}" title="Deity names on this page follow the ${esc(lensName())}; the Shakta switch under Overlays (Advanced) changes the lens">${esc(lensName())}</span></div><div class="legend">${[["Conjunction", "conjunction"], ["Square", "square · opposition"], ["Trine", "trine"], ["Sextile", "sextile"]].map(([k, t]) => `<span><span style="color:${ASP_COLOR[k]}">━</span> ${t}</span>`).join("")}${L.outer ? `<span><span style="color:var(--${S.layer === 'synastry' ? 'violet' : 'blue'})">●</span> outer ring: ${S.layer === 'draconic' ? 'natal' : ['return', 'lunar'].includes(S.layer) ? 'natal' : S.layer === 'synastry' && L.partner ? esc(L.partner.rec.name || 'partner') : LAYERS[S.layer].label.toLowerCase()}</span>` : ''}</div>`}</div>
+  ${places ? `<div class="qmain">${WIDE() ? '' : listColumn(index)}<div class="card panel">${panelHead(index)}<div class="pane">${pane}</div></div></div></div>` : `<div class="card">${MOB() ? '' : findBar()}${sysBar()}<div class="tabs" role="tablist">${tabs.map(([k, v]) => `<button role="tab" data-tab="${k}" aria-selected="${S.tab === k}" class="${S.tab === k ? 'on' : ''}">${v}</button>`).join('')}</div><div class="pane">${pane}</div></div></div>`}
   ${chartFooter()}${places && MOB() ? quarterNav() : ''}`;
 }
 function persist() { store.set('layer', S.layer); store.set('tab', S.tab); store.set('threads', S.threads); store.set('all', S.all); store.set('lots', S_RAW.lots); store.set('apsides', S_RAW.apsides); store.set('astWheel', S_RAW.astWheel); store.set('decans', S_RAW.decans); store.set('profRing', S_RAW.profRing); store.set('antiscia', S_RAW.antiscia); store.set('alfonsine', S_RAW.alfonsine); store.set('alfSub', S.alfSub); lensSave(); dsPersist(); store.set('vargaAll', S.vargaAll); store.set('partnerId', S.partnerId); store.set('synSid', S.synSid); store.set('helio3d', S.helio3d); store.set('inner3d', S.inner3d); store.set('speed3d', S.speed3d); store.set('redact', S.redact); store.set('place', S.place); store.set('view', S.view); store.set('zoom', S.zoom); store.set('rsub', S.rsub); store.set('jsub', S.jsub); store.set('ysub', S.ysub); store.set('yNodes', S.yNodes); store.set('yLilith', S.yLilith); store.set('yOuter', S.yOuter); store.set('yAst', S.yAst); store.set('coLords', S.coLords); store.set('sbcMotion', S.sbcMotion); }
