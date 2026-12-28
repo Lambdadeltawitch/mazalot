@@ -60,6 +60,19 @@ test('in the list of a place, no switch of a system covers its name or its line'
   expect(covered).toEqual([]);
 });
 
+test('on a computer the list stands left of the wheel, which touches the panel, and folds to a strip that is remembered', async ({ page }, ti) => {
+  test.skip(ti.project.name !== 'desktop', 'one column on the smaller screens'); await openChart(page, { controls: false }); await place(page, 'chart');
+  const x = () => page.evaluate(() => Object.fromEntries([['list', '.qside'], ['wheel', '.wheelwrap'], ['panel', '.panel']].map(([k, s]) => { const r = document.querySelector(s).getBoundingClientRect(); return [k, [Math.round(r.left), Math.round(r.right), Math.round(r.top)]]; })));
+  const open = await x(); expect(open.list[1]).toBeLessThan(open.wheel[0]); expect(open.wheel[1]).toBeLessThan(open.panel[0]); expect(open.panel[0] - open.wheel[1]).toBeLessThan(20); expect(new Set([open.list[2], open.wheel[2], open.panel[2]]).size).toBe(1);
+  const fold = page.locator('[data-listfold]'); await expect(fold).toHaveAttribute('aria-expanded', 'true'); await fold.click();
+  await expect(fold).toBeFocused(); await expect(fold).toHaveAttribute('aria-expanded', 'false'); await expect(fold).toHaveAccessibleName('Tools in Chart'); await expect(page.locator('#qlist')).toBeHidden();
+  const shut = await x(); expect(shut.list[1] - shut.list[0]).toBeLessThan(50); expect(shut.wheel[1] - shut.wheel[0]).toBeGreaterThan(open.wheel[1] - open.wheel[0]);
+  await page.reload(); await expect(page.locator('#qlist')).toBeHidden(); await fold.click(); await expect(page.locator('#qlist')).toBeVisible();
+  // below 1000 px it is the button over the panel again; and the head keeps its shape in a window between the two
+  await page.setViewportSize({ width: 900, height: 900 }); await expect(page.locator('.qside')).toHaveCount(0); await expect(page.locator('.qmain > [data-listfold]')).toBeVisible();
+  for (const width of [1000, 1100, 1200, 1300]) { await page.setViewportSize({ width, height: 900 }); expect((await page.locator('header.top').boundingBox()).height, `${width}`).toBeLessThan(170); }
+});
+
 test('a place keeps the tool left in it, over a reload too', async ({ page }) => {
   await openChart(page, { controls: false });
   await place(page, 'chart'); await openList(page); await page.locator('[data-row=positions]').click();
