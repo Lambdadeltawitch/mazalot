@@ -736,6 +736,32 @@ test('the Tree of Life starts with the common names, and the Hebrew ones reach e
   await press('treeNames:common'); expect(await names()).toEqual(common[0]);
 });
 
+test('the paths of the Tree of Life are lit by aspects at first, and by signs in either layout of the letters', async ({ page }) => {
+  await openChart(page); await page.locator('.tabs [data-tab=yours]').click(); await page.locator('[data-ysub=qliph]').click();
+  const press = v => page.locator(`[data-tmset="${v}"]`).click(), pane = page.locator('.pane'), road = page.locator('#treeroad');
+  for (const v of ['treeLight:aspect', 'treeLayout:golden']) await expect(page.locator(`[data-tmset="${v}"]`)).toHaveAttribute('aria-pressed', 'true');
+  await expect(pane.locator('text.treeletter')).toHaveCount(0);
+  for (const id of ['outer', 'lilith']) { const b = pane.locator(`[data-ytog=${id}]`); if (await b.getAttribute('aria-pressed') !== 'true') await b.click(); }
+  await page.locator('#treepaths summary').click(); await page.locator('#treeletters').click();
+  // [letter, path, lit by] of each row, and the sign every planet of the tree stands in, from the table of spheres
+  const rows = () => page.locator('#treepaths tbody tr').evaluateAll(l => l.map(e => [0, 1, 4].map(i => e.cells[i].textContent)));
+  const spots = await pane.locator('table').first().locator('tbody tr').evaluateAll(l => l.map(e => [e.cells[2].textContent, e.cells[3].textContent]));
+  const signs = { Heh: 'Aries', Vav: 'Taurus', Zayin: 'Gemini', Cheth: 'Cancer', Teth: 'Leo', Yod: 'Virgo', Lamed: 'Libra', Nun: 'Scorpio', Samekh: 'Sagittarius', Ayin: 'Capricorn', Tzaddi: 'Aquarius', Qoph: 'Pisces' };
+  const some = { golden: { Daleth: 'Chokmah – Binah', Samekh: 'Tiphareth – Yesod', Tav: 'Yesod – Malkuth' }, lurianic: { Shin: 'Chokmah – Binah', Samekh: 'Chokmah – Tiphareth', Teth: 'Tiphareth – Hod', Zayin: 'Chokmah – Geburah', Tav: 'Yesod – Malkuth' } };
+  for (const layout of ['golden', 'lurianic']) {
+    await press('treeLayout:' + layout); await press('treeLight:sign'); const got = await rows();
+    expect(new Set(got.map(x => x[0])).size, layout).toBe(22); expect(new Set(got.map(x => x[1])).size, layout).toBe(22);
+    for (const [l, path] of Object.entries(some[layout])) expect(got.find(x => x[0].endsWith(' ' + l))[1], `${layout} ${l}`).toBe(path);
+    for (const [ch, , by] of got) { const sg = signs[ch.split(' ')[1]], held = sg ? spots.filter(x => x[1].includes(sg.slice(0, 3))).length : 0; expect(!!by, `${layout} ${ch}: ${by}`).toBe(held > 0); }
+    await expect(road).toContainText(`${got.filter(x => x[2]).length} of the 22 paths`);
+    // both counts a path that either of the two lights
+    await press('treeLight:aspect'); const asp = await rows(); await press('treeLight:both'); const both = await rows();
+    both.forEach((x, i) => expect(!!x[2], `${layout} ${x[0]}`).toBe(!!(asp[i][2] || got[i][2])));
+    await expect(pane.locator('text.treeletter')).toHaveCount(22); expect(await faults(page), layout).toEqual([]);
+  }
+  await page.reload(); await expect(page.locator('[data-tmset="treeLayout:lurianic"]')).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('the ayanamsa and the house system are named wherever the page states them', async ({ page }) => {
   await openChart(page); await page.locator('.tabs [data-tab=positions]').click(); await page.locator('[data-frame="ay:raman"]').click(); await page.locator('[data-frame="houses:koch"]').click();
   await expect(page.locator('[data-frame="houses:koch"]')).toBeFocused(); await page.locator('#footmethod summary').click();
