@@ -85,12 +85,12 @@ function findGo(e) {
     pinOpen(goPin(steps)); persist();
     KEEP = '.tabs'; REFOCUS = `[data-tab="${firstValue}"]`; render();
   } else if (first === 'layer') {
-    WHEEL_OPEN = true;
+    wheelShow();
     render(); ctlOpen('layer');
     const b = document.querySelector(`[data-layer="${firstValue}"]`), s = document.querySelector('#layersel,#varsel');
     if (b) b.click(); else if (s) { s.value = firstValue; s.dispatchEvent(new Event('change', { bubbles: true })); }
   } else {
-    WHEEL_OPEN = true; render(); if (!document.querySelector(firstValue)) ctlOpen('display');
+    wheelShow(); render(); if (!document.querySelector(firstValue)) ctlOpen('display');
     let el = document.querySelector(firstValue);
     if (!el && !S.ovOpen) { S.ovOpen = true; render(); el = document.querySelector(firstValue); }
     if (el) findMark(el, 'center').focus({ preventScroll: true });

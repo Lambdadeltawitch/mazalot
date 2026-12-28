@@ -114,7 +114,7 @@ function pinOpen(id) {
 document.addEventListener('click', ev => {
   const t = ev.target.closest && ev.target.closest('[data-pinset],[data-pin]'); if (!t) return;
   const set = t.dataset.pinset, id = set || t.dataset.pin;
-  if (set) { PINS = PINS.includes(id) ? PINS.filter(x => x !== id) : PINS.concat(id); store.set('pins', PINS); } else { pinOpen(id); persist(); }
+  if (set) { PINS = PINS.includes(id) ? PINS.filter(x => x !== id) : PINS.concat(id); store.set('pins', PINS); } else { if (id.startsWith('layer:')) wheelShow(); pinOpen(id); persist(); }
   REFOCUS = KEEP = `[data-${set ? 'pinset' : 'pin'}="${CSS.escape(id)}"]`; render();
   const a = document.activeElement; if (a && a.closest('.pinrow')) a.scrollIntoView({ block: 'nearest', inline: 'nearest' }); // the row scrolls sideways, and a render starts it at its left end
   if (!set && id.startsWith('layer:') && MOB()) document.querySelector('.wheelwrap').scrollIntoView({ block: 'start' }); // on a phone the wheel is above the row

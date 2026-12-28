@@ -50,14 +50,16 @@ test('every row of every place opens its panel, named at its head, with no layou
   expect(bad).toEqual([]);
 });
 
-test('in the list of a place, no switch of a system covers its name or its line', async ({ page }) => {
-  await openChart(page, { controls: false }); await place(page, 'chart'); await openList(page); await page.locator('.qlist [data-sysopen]').click();
-  const rows = page.locator('.qlist .sysrow'); await expect(rows).toHaveCount(4);
+test('in the menu, no switch of a system covers its name or its line, and the menu stays open while levels are chosen', async ({ page }) => {
+  await openChart(page, { controls: false }); await place(page, 'chart'); await expect(page.locator('.qlist [data-sysopen]')).toHaveCount(0); await page.locator('#menubtn').click(); await page.locator('#menu [data-sysopen]').click(); await expect(page.locator('#menu [data-sysopen]')).toBeFocused();
+  const rows = page.locator('#menu .sysrow'); await expect(rows).toHaveCount(4);
   const covered = await rows.evaluateAll(l => l.filter(r => {
     const g = document.createRange(); g.selectNodeContents(r.querySelector('.syslab')); const t = g.getBoundingClientRect(), s = r.querySelector('.seg').getBoundingClientRect();
     return Math.min(t.right, s.right) - Math.max(t.left, s.left) > 1 && Math.min(t.bottom, s.bottom) - Math.max(t.top, s.top) > 1;
   }).map(r => r.textContent));
-  expect(covered).toEqual([]);
+  expect(covered).toEqual([]); expect(await faults(page)).toEqual([]);
+  for (const b of ['[data-sys="world:off"]', '[data-sys="yours:adv"]', '[data-adv="0"]', '[data-adv="1"]']) { await page.locator('#menu ' + b).click(); await expect(page.locator('#menu ' + b)).toBeFocused(); await expect(page.locator('#menu ' + b)).toHaveAttribute('aria-pressed', 'true'); }
+  await page.keyboard.press('Escape'); await expect(page.locator('#menu')).toBeHidden(); await expect(page.locator('#menubtn')).toBeFocused();
 });
 
 test('on a computer the list stands left of the wheel, which touches the panel, and folds to a strip that is remembered', async ({ page }, ti) => {
@@ -71,6 +73,42 @@ test('on a computer the list stands left of the wheel, which touches the panel, 
   // below 1000 px it is the button over the panel again; and the head keeps its shape in a window between the two
   await page.setViewportSize({ width: 900, height: 900 }); await expect(page.locator('.qside')).toHaveCount(0); await expect(page.locator('.qmain > [data-listfold]')).toBeVisible();
   for (const width of [1000, 1100, 1200, 1300]) { await page.setViewportSize({ width, height: 900 }); expect((await page.locator('header.top').boundingBox()).height, `${width}`).toBeLessThan(170); }
+});
+
+test('the wheel can be put away to give a panel the width, stays away over a reload, and Find brings it back', async ({ page }, ti) => {
+  await openChart(page, { controls: false }); await place(page, 'chart');
+  if (isPhone(page)) { await expect(page.locator('[data-wheelaway]')).toHaveCount(0); return; } // a phone folds the wheel to a line already
+  const b = page.locator('[data-wheelaway]'), wide = async () => (await page.locator('.panel').boundingBox()).width, w0 = await wide();
+  await b.click(); await expect(b).toBeFocused(); await expect(b).toHaveText('Show the wheel'); await expect(page.locator('.wheelwrap')).toHaveCount(0);
+  if (ti.project.name === 'desktop') expect(await wide()).toBeGreaterThan(w0 * 1.6);
+  for (const q of ['timing', 'together', 'library', 'chart']) { await place(page, q); expect(await faults(page), q).toEqual([]); }
+  await page.reload(); await expect(page.locator('.wheelwrap')).toHaveCount(0); await expect(b).toHaveText('Show the wheel');
+  await page.locator('#findq').fill('draconic'); await page.locator('.findopt', { hasText: 'Draconic' }).first().click(); await expect(page.locator('.wheelwrap svg[role=img]')).toBeVisible();
+});
+
+test('one heading of a list is open at a time, and opening a tool opens the heading that holds it', async ({ page }) => {
+  await openChart(page, { controls: false }); await place(page, 'chart'); await openList(page);
+  const open = () => page.locator('.qgroup[open]').evaluateAll(l => l.map(x => x.dataset.qgroup));
+  expect(await open()).toEqual(['Basics']);
+  const vedic = page.locator('.qgroup', { has: page.locator('summary b', { hasText: /^Vedic$/ }) }), y = (await vedic.locator('summary').boundingBox()).y;
+  await vedic.locator('summary').click(); await expect.poll(open).toEqual(['Vedic']);
+  const top = page.viewportSize().height; expect((await vedic.locator('summary').boundingBox()).y).toBeLessThanOrEqual(Math.max(y + 2, top));
+  await expect(page.locator('.qgroup.holds')).toHaveAttribute('data-qgroup', 'Basics');
+  await vedic.locator('summary').click(); await expect.poll(open).toEqual([]);
+  await vedic.locator('summary').click(); await vedic.locator('.qrow').first().click(); await openList(page); expect(await open()).toEqual(['Vedic']);
+});
+
+test('a flag line that was read marks Timing and its row, and comes back for another flag', async ({ page }) => {
+  await openInside(page); await page.locator('#impfile').setInputFiles(EXAMPLE); await place(page, 'chart');
+  const line = page.locator('.flagbar:not(.big)'), mark = page.locator('[data-quarter=timing] .flagmark').first();
+  // the first date from today on with a flag, so the test does not rest on the day it runs
+  await page.evaluate(() => { const T = window.T; for (let i = 0; i < 400 && !T.currentFlags().length; i++) { T.S.date = new Date(+T.S.date + 30 * 864e5); T.clearCache(); } T.render(); });
+  await expect(line).toBeVisible(); await expect(mark).toHaveCount(0);
+  await page.locator('[data-flagok]').click(); await expect(line).toHaveCount(0); await expect(mark).toBeVisible();
+  await place(page, 'timing'); await openList(page); await expect(page.locator('[data-row="yours:flags"] .flagmark')).toHaveCount(1); expect(await faults(page)).toEqual([]);
+  const was = await page.evaluate(() => window.T.flagKey());
+  await page.evaluate(was => { const T = window.T; for (let i = 0; i < 900 && (T.flagKey() === was || !T.flagKey()); i++) { T.S.date = new Date(+T.S.date + 30 * 864e5); T.clearCache(); } T.render(); }, was);
+  await expect(line).toBeVisible(); await expect(mark).toHaveCount(0);
 });
 
 test('a place keeps the tool left in it, over a reload too', async ({ page }) => {

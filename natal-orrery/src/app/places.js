@@ -45,12 +45,19 @@ let PARTS = savedObject('parts');
 const partOf = key => !inPlaces() || !SPLIT[key] ? '' : SPLIT[key].includes(PARTS[key]) ? PARTS[key] : SPLIT[key][0];
 const setPart = (key, part) => { if (SPLIT[key]) { PARTS = { ...PARTS, [key]: part }; store.set('parts', PARTS); } };
 const wants = (key, name) => !partOf(key) || partOf(key) === name;
-const vedicOffBox = name => box(name, '<p class="muted">This belongs to Vedic astrology, which is off. Turn it on under Showing, at the top of the list.</p>');
-let QUARTER = keyOr(store.get('quarter', 'chart'), PLACE_LISTS, 'chart'), LAST = savedObject('quarterLast'), FOLDS = savedObject('quarterFolds');
+const vedicOffBox = name => box(name, '<p class="muted">This belongs to Vedic astrology, which is off. Turn it on under Showing, in the ⋯ menu.</p>');
+let QUARTER = keyOr(store.get('quarter', 'chart'), PLACE_LISTS, 'chart'), LAST = savedObject('quarterLast');
+// one heading of a list is open at a time: the one last pressed ('' for none), else the one that holds the open tool. Opening a tool starts over
+let GROUP = null, GROUP_FOR = '';
 // from 1000 px on, the list is a column of its own at the left of the wheel; it can be folded to a strip, and that is remembered
 const WQ = window.matchMedia ? window.matchMedia('(min-width: 1000px)') : { matches: true }, WIDE = () => WQ.matches;
 if (WQ.addEventListener) WQ.addEventListener('change', () => { if (CUR && inPlaces()) render(); });
 let LIST_FOLDED = store.get('listFolded', false) === true;
+// on a computer or a tablet the wheel can be put away, so that a panel gets the whole width; that is remembered too
+let WHEEL_AWAY = store.get('wheelAway', false) === true;
+const wheelAway = () => inPlaces() && !MOB() && WHEEL_AWAY;
+function wheelShow() { WHEEL_OPEN = true; if (WHEEL_AWAY) { WHEEL_AWAY = false; store.set('wheelAway', false); } }
+const wheelBtn = () => MOB() ? '' : `<button type="button" class="chip wheelaway" data-wheelaway title="${WHEEL_AWAY ? `${esc(LAYERS[S.layer].label)}, ${fdate(S.date)}` : 'Give this panel the whole width'}">${WHEEL_AWAY ? 'Show the wheel' : 'Hide the wheel'}</button>`;
 const listFolded = () => WIDE() && LIST_FOLDED && QUARTER !== 'library';
 let ROW = '', LIST_OPEN = false, WHEEL_OPEN = false, FIND_OPEN = false, SHOW_HIDDEN = false, WHEEL_BEFORE = store.get('wheelBefore', null);
 // the pin id of what is open, with the panels that no list holds standing for the row that leads to them
@@ -85,12 +92,12 @@ function goQuarter(q) {
   const last = typeof LAST[q] === 'string' && quarterHolds(q, LAST[q]) ? LAST[q] : QUARTER_START[q];
   S.msg = ''; pinOpen(last); store.set('quarter', q); wheelForPlace(was); persist();
 }
-const quarterNav = () => `<nav class="quarters" aria-label="Places">${QUARTERS.map(([k, v]) => `<button type="button" data-quarter="${k}"${QUARTER === k ? ' aria-current="page" class="on"' : ''}>${v}</button>`).join('')}</nav>`;
+const quarterNav = () => `<nav class="quarters" aria-label="Places">${QUARTERS.map(([k, v]) => `<button type="button" data-quarter="${k}"${QUARTER === k ? ' aria-current="page" class="on"' : ''}>${v}${k === 'timing' && CUR && flagSeen() ? flagMark() : ''}</button>`).join('')}</nav>`;
 // the row that is marked as open: the one last pressed if it still fits, else the first that leads to the open panel
 const openRow = here => { const rows = quarterRows(QUARTER).filter(r => rowIs(r, here)); return (rows.find(r => r.id === ROW) || rows[0] || {}).id; };
 const rowName = (r, e) => r.id === 'jyotish:dashas' ? `${r.name} (${dashaList().length})` : r.name || e.label;
 function quarterList(index) {
-  const open = openRow(listedAs(pinHere())), byId = new Map(index.map(e => [e.id, e])); let hidden = 0;
+  const open = openRow(listedAs(pinHere())), flag = flagSeen() ? flagMark() : '', byId = new Map(index.map(e => [e.id, e])); let hidden = 0;
   const heads = PLACE_LISTS[QUARTER].map(([head, labels]) => {
     let n = 0, holds = false;
     const body = labels.map(([label, rows]) => {
@@ -98,22 +105,23 @@ function quarterList(index) {
         const e = byId.get(r.id); if (!e) return '';
         const off = findTurnsOn(e); if (off && !SHOW_HIDDEN) { hidden++; return ''; }
         const on = r.id === open, sys = e.sys && SYSTEMS[e.sys[0]].label; n++; holds = holds || on;
-        return `<li><button type="button" class="qrow" data-row="${esc(r.id)}"${on ? ' aria-current="page"' : ''}>${esc(rowName(r, e))}${sys && QUARTER !== 'chart' && !head.startsWith(sys) ? ` <span class="libtag">${sys}</span>` : ''}${off ? `<span class="libtag">${off}</span>` : ''}</button></li>`;
+        return `<li><button type="button" class="qrow" data-row="${esc(r.id)}"${on ? ' aria-current="page"' : ''}>${esc(rowName(r, e))}${sys && QUARTER !== 'chart' && !head.startsWith(sys) ? ` <span class="libtag">${sys}</span>` : ''}${off ? `<span class="libtag">${off}</span>` : ''}${r.id === 'yours:flags' ? flag : ''}</button></li>`;
       }).join('');
       return li ? (label ? `<h4>${label}</h4>` : '') + `<ul>${li}</ul>` : '';
     }).join('');
     if (!n) return '';
-    const key = QUARTER + ':' + head, shown = holds || (typeof FOLDS[key] === 'boolean' ? FOLDS[key] : n <= 6);
-    return head ? `<details class="qgroup" data-qgroup="${esc(key)}"${shown ? ' open' : ''}><summary><b>${head}</b> <span class="muted">· ${n}</span></summary>${body}</details>` : body;
+    if (GROUP_FOR !== QUARTER + ' ' + open) { GROUP = null; GROUP_FOR = QUARTER + ' ' + open; }
+    const shown = GROUP === null ? holds : GROUP === head;
+    return head ? `<details class="qgroup${holds ? ' holds' : ''}" data-qgroup="${esc(head)}"${shown ? ' open' : ''}><summary><b>${head}</b> <span class="muted">· ${n}</span>${flag && body.includes('data-row="yours:flags"') ? flag : ''}</summary>${body}</details>` : body;
   }).join('');
   const lib = QUARTER === 'library' ? `<p><button type="button" class="chip" data-tab="guide">Start here</button> <button type="button" class="chip" data-about>About and credits</button></p>` : '';
   const more = hidden ? `<p class="small muted">${hidden} not shown. <button type="button" class="chip" data-showhidden aria-pressed="false">Show them</button></p>` : SHOW_HIDDEN ? '<p class="small muted"><button type="button" class="chip" data-showhidden aria-pressed="true">Hide the ones that are off</button></p>' : '';
   return heads + lib + more;
 }
-// the list column: what is shown, the pins, then the place's own list. Under 1000 px wide it folds into the button above it, else to a strip.
+// the list column: the pins, then the place's own list. Under 1000 px wide it folds into the button above it, else to a strip.
 function listColumn(index) {
   let body;
-  try { body = sysBar() + pinRow(index, false) + quarterList(index); } catch (e) { console.error(e); body = `<p class="mono small">${esc(e.message)}</p>`; }
+  try { body = pinRow(index, false) + quarterList(index); } catch (e) { console.error(e); body = `<p class="mono small">${esc(e.message)}</p>`; }
   const name = QUARTERS.find(x => x[0] === QUARTER)[1];
   if (QUARTER === 'library') return `<div id="qlist" class="card qlist open">${body}</div>`; // only its two buttons: nothing to fold away
   if (WIDE()) return `<div class="card qside${LIST_FOLDED ? ' folded' : ''}"><button type="button" class="chip fold listfold" data-listfold aria-expanded="${!LIST_FOLDED}" aria-controls="qlist"${LIST_FOLDED ? ` aria-label="Tools in ${name}" title="Show the tools in ${name}"` : ''}>${LIST_FOLDED ? '<span aria-hidden="true">▸</span>' : `<span aria-hidden="true">◂</span> Tools in ${name}`}</button><div id="qlist" class="qlist"${LIST_FOLDED ? ' hidden' : ''}>${body}</div></div>`;
@@ -126,7 +134,7 @@ function panelHead(index) {
   const [head] = PLACE_LISTS[QUARTER].find(([, L]) => L.some(([, rows]) => rows.map(rowParts).some(r => r.id === row)));
   const path = [QUARTERS.find(x => x[0] === QUARTER)[1], head].filter(Boolean).join(', ');
   const name = here.startsWith('dasha:') ? (index.find(x => x.id === here) || e).label : rowName(quarterRows(QUARTER).find(r => r.id === row), e);
-  return `<div class="panelhead"><p class="qpath">${path}</p><h2 tabindex="-1">${esc(name)}</h2>${pinStar(here, here.startsWith('dasha:') ? 'dasha' : 'panel')}</div>`;
+  return `<div class="panelhead"><p class="qpath">${path}</p><h2 tabindex="-1">${esc(name)}</h2><span class="headbtns">${wheelBtn()}${pinStar(here, here.startsWith('dasha:') ? 'dasha' : 'panel')}</span></div>`;
 }
 // on a phone, outside Chart, the wheel is one line until it is asked for
 const wheelLine = () => `<button type="button" class="chip fold wheelline" data-wheelfold aria-expanded="${WHEEL_OPEN}">Wheel: ${esc(LAYERS[S.layer].label)}, ${fdate(S.date)} · ${WHEEL_OPEN ? 'hide' : 'show'}</button>`;
@@ -136,7 +144,7 @@ function overviewTop() {
   const now = [];
   if (sysOn('vedic')) { const { md, ad } = currentDasha(S.date); if (md) now.push(`${md.lord} mahadasha${ad ? `, ${ad.lord} antardasha until ${fdate(ad.end)}` : ''}`); }
   if (sysOn('west') && !tu()) { const p = E.profection(BIRTH.date, S.date, NAT.asc.trop, SID_ASC); now.push(`${ORD(p.house)} house profection, ${p.lord} as time lord`); }
-  return box('Which astrology do you use?', `<p class="small">Turn on only what you use. Showing, at the top of the list, changes it later.</p>${sysPanel('overview')}`) +
+  return box('Which astrology do you use?', `<p class="small">Turn on only what you use. Showing, in the ⋯ menu, changes it later.</p>${sysPanel('overview')}`) +
     (now.length ? box('Running now', `<p>${now.join('. ')}.</p><p><button type="button" class="chip" data-quarter="timing">Open Timing</button></p>`) : '');
 }
 // a press on a row: the same way in as Find, and the focus stays on the row (on a narrow screen, goes to the panel)
@@ -153,17 +161,23 @@ function openFromList(id) {
   if (head && fold && !WIDE()) { head.focus({ preventScroll: true }); head.scrollIntoView({ block: 'start' }); }
 }
 document.addEventListener('click', ev => {
-  const t = ev.target.closest && ev.target.closest('[data-quarter],[data-row],[data-listfold],[data-wheelfold],[data-findfold],[data-showhidden],[data-about],[data-nav],.qgroup > summary'); if (!t) return;
+  const t = ev.target.closest && ev.target.closest('[data-quarter],[data-row],[data-listfold],[data-wheelfold],[data-wheelaway],[data-flagok],[data-findfold],[data-showhidden],[data-about],[data-nav],.qgroup > summary'); if (!t) return;
   const d = t.dataset;
   if (d.quarter) { goQuarter(d.quarter); REFOCUS = `[data-quarter="${d.quarter}"]`; render(); window.scrollTo(0, 0); }
   else if (d.row) openFromList(d.row);
   else if ('listfold' in d) { if (WIDE()) { LIST_FOLDED = !LIST_FOLDED; store.set('listFolded', LIST_FOLDED); } else LIST_OPEN = !LIST_OPEN; REFOCUS = KEEP = '[data-listfold]'; render(); }
   else if ('wheelfold' in d) { WHEEL_OPEN = !WHEEL_OPEN; REFOCUS = KEEP = '[data-wheelfold]'; render(); }
+  else if ('wheelaway' in d) { WHEEL_AWAY = !WHEEL_AWAY; store.set('wheelAway', WHEEL_AWAY); REFOCUS = KEEP = '[data-wheelaway]'; render(); }
+  else if ('flagok' in d) { flagSet(); REFOCUS = '.panelhead h2'; render(); }
   else if ('findfold' in d) { FIND_OPEN = !FIND_OPEN; REFOCUS = FIND_OPEN ? '#findq' : '[data-findfold]'; render(); }
   else if ('showhidden' in d) { SHOW_HIDDEN = !SHOW_HIDDEN; REFOCUS = KEEP = '[data-showhidden]'; render(); }
   else if ('about' in d) { const f = document.querySelector('footer'); f.tabIndex = -1; f.scrollIntoView({ block: 'start' }); f.focus({ preventScroll: true }); }
   else if (d.nav) { NAV = d.nav === 'tabs' ? 'tabs' : 'places'; store.set('nav', NAV); if (NAV === 'tabs') wheelBack(); REFOCUS = '#menubtn'; render(); }
-  // a fold opened or closed is remembered
-  else { const g = t.parentElement; FOLDS = { ...FOLDS, [g.dataset.qgroup]: !g.open }; store.set('quarterFolds', FOLDS); }
+  // a heading opened closes the one that was open, and stays under the pointer
+  else {
+    const g = t.parentElement, y = t.getBoundingClientRect().top, side = g.closest('.qside'); GROUP = g.open ? '' : g.dataset.qgroup;
+    for (const o of document.querySelectorAll('.qgroup[open]')) if (o !== g) o.open = false;
+    const by = t.getBoundingClientRect().top - y; if (by && side) side.scrollTop += by; else if (by) window.scrollBy(0, by);
+  }
 });
 const navSwitch = () => `<div class="seg themeseg" role="group" aria-label="Layout">${[['places', 'Four places'], ['tabs', 'Old tabs']].map(([v, l]) => `<button type="button" data-nav="${v}" aria-pressed="${NAV === v}" class="${NAV === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
