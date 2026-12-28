@@ -1,6 +1,6 @@
 // ---------- more Jyotish: kakshya, the weeks in which Saturn or Jupiter gives ----------
 const mjSet = (k, label, fn) => { JY_SUBS.push([k, label]); JY_EXTRA[k] = fn; };
-const mjLon = (id, t) => E.norm(id === 'node_true' ? E.trueNode(E.time(new Date(t))) - E.lahiri(E.time(new Date(t))) : mcLon(id, t) - E.lahiri(E.time(new Date(t))));
+const mjLon = (id, t) => E.norm(mcLon(id, t) - E.lahiri(E.time(new Date(t))));
 mjSet('kakshya', 'Kakshya', () => {
   if (tu()) return jyNeedTime('Kakshya');
   const g = V5.kakG === 'jupiter' ? 'jupiter' : 'saturn', tz = tzOf(), from = +listDate(), to = from + 400 * 864e5, bav = ashtakavarga().bav[g];

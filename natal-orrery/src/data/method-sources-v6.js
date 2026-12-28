@@ -38,7 +38,7 @@ Object.assign(METHOD_SRC, {
   wxconv: [['software convention', 'secondary progressions taken backward from birth, as in twentieth-century practice']],
   wxquot: [['modern author', 'Cyril Fagan and Donald Bradley on the quotidian angles'], ['this tool\'s interpretation', 'taking the angles of the progressed moment itself, tropical, at the birthplace']],
   wxkin: [['modern author', 'the kinetic lunar return of twentieth-century return work'], ['software convention', 'contacts within half a degree']],
-  wxbalb: [['classical text', 'the least years of the planets, as in Vettius Valens, Anthology'], ['modern author', 'modern descriptions of the method ascribed to Balbillus'], ['this tool\'s interpretation', 'the first planet and the order, borrowed from the decennials']],
+  wxbalb: [['classical text', 'the least years of the planets, as in Vettius Valens, Anthology'], ['modern author', 'Robert Schmidt\'s reconstruction of the method of Balbillus, as the program Delphic Oracle applies it (Zoidiasoft, Delphic Oracle 4 online help, "Balbillus Method" and "129 Year System")'], ['this tool\'s interpretation', 'giving this method the order of the 129 years, and sharing each period by the least years']],
   wxhuber: [['modern author', 'Bruno and Louise Huber, Life Clock (1980s)']],
   wxvenus: [['classical text', 'the Venus tablet of Ammisaduqa, and the goal-year texts, which use her eight-year round'], ['this tool\'s interpretation', 'reading the rounds as chapters of a life']],
   bmclock: [['software convention', 'the mean lunar apogee, carried to the ecliptic'], ['this tool\'s interpretation', 'treating its returns and oppositions as a calendar']],
