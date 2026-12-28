@@ -1,5 +1,5 @@
 // The newer panels (lunar arc to Zi Wei Dou Shu): each draws for every kind of chart, what they say agrees with the page's own sky, and nothing gives a birth away.
-import { test, expect, openInside } from './helpers.mjs';
+import { test, expect, openInside, faults, isPhone, EXAMPLE } from './helpers.mjs';
 const ANN = { id: 'a', name: 'Ann', date: '1991-01-01', time: '05:07', tz: 'Pacific/Auckland', place: 'Testville, Nowhere', lat: -36.9, lng: 174.8 };
 const ZEB = { id: 'b', name: 'Zebulon', date: '1988-03-03', time: '16:41', tz: 'Asia/Tokyo', place: 'Mockton', lat: 35, lng: 139 };
 const load = (page, rec) => page.evaluate(p => { T.CHARTS.splice(0, Infinity, p); T.loadChart(p); T.S.advanced = true; T.S.date = new Date(Date.UTC(2026, 11, 28, 17)); }, rec);
@@ -54,4 +54,19 @@ test('the lens names the devis in the newer Vedic panels, and the classical lens
   await openInside(page); await load(page, ANN);
   const got = await page.evaluate(() => { const all = () => ['badhaka', 'joined', 'loka'].map(k => T.JY_EXTRA[k]()).join(''); T.S.shakta = true; const a = all(); T.S.shakta = false; const b = all(); T.S.shakta = true; return [/Tara|Kali|Kamala/.test(a), /Tara|Kali|Kamala/.test(b)]; });
   expect(got).toEqual([true, false]);
+});
+
+test.describe('in the four places', () => {
+  test.use({ navMode: 'places' });
+  test('every newer panel has its row in Chart or Timing, fits the screen with the wheel shown and hidden, and keeps its buttons on one line', async ({ page }) => {
+    test.setTimeout(120000); await openInside(page); await page.locator('#impfile').setInputFiles(EXAMPLE); await expect(page.locator('.msgbar')).toContainText('Imported'); const bad = [], phone = isPhone(page);
+    const timing = ['wxarc', 'wxconv', 'wxquot', 'wxkin', 'wxbalb', 'wxhuber', 'wxvenus', 'kakshya', 'bmclock'], all = [...WX.map(k => 'western:' + k), ...JY.map(k => 'jyotish:' + k), ...WS.map(k => 'world:' + k), 'yours:bmclock'];
+    for (const id of all) for (const away of phone ? [false] : [false, true]) {
+      await page.evaluate(([id, away]) => { T.S.advanced = true; T.pinOpen(id); T.render(); const b = document.querySelector('[data-wheelaway]'); if (away && b) b.click(); }, [id, away]); await page.waitForTimeout(30);
+      const got = await page.evaluate(() => { const on = document.querySelector('[data-quarter][aria-current]'); return { place: on && on.dataset.quarter, tall: [...document.querySelectorAll('.pane td .chip')].filter(e => e.offsetHeight > 48).length, wide: [...document.querySelectorAll('.pane *')].filter(e => ['auto', 'scroll'].includes(getComputedStyle(e).overflowX) && e.scrollWidth > e.clientWidth + 1).length }; });
+      const want = timing.includes(id.split(':')[1]) ? 'timing' : 'chart'; if (got.place !== want) bad.push(`${id}: in ${got.place}`); if (got.tall) bad.push(`${id}: ${got.tall} tall buttons`); if (got.wide && page.viewportSize().width >= 390) bad.push(`${id}: a table runs off`);
+      bad.push(...(await faults(page)).map(f => `${id}${away ? ', wheel hidden' : ''}: ${f}`));
+    }
+    expect(bad).toEqual([]);
+  });
 });
