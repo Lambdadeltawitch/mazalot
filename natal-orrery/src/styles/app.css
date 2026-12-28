@@ -394,7 +394,7 @@ svg .shklit,svg text.shklit{animation:none;fill:var(--gold)!important;font-weigh
 .pane .linkbtn{min-height:24px}
 /* the three buttons over the wheel. An open panel can make the column taller than the screen, so then it scrolls with the page */
 .ctlbar .chip{text-align:left} .ctlbar b{font-weight:600; color:var(--gold)} .wheelwrap.ctlon{position:static}
-@media (min-width:981px){ .brand{flex:1 1 0; min-width:0} } /* a long birth line wraps, so the buttons beside it keep to the same row */
+@media (min-width:981px){ .brand{flex:1 1 340px; min-width:0} } /* a long birth line wraps, so the buttons beside it keep to the same row while there is room for both */
 /* wider than a phone, the whole drawing fits on the first screen; below 420px it would be too small to read. 280px is what stands above it with a flag line and closed panels (278 at 1440 wide). At 1440x900 this leaves 620px, the least at which the mansion rings show names (@container above) */
 @media (min-width:641px){ .wscroll{max-width:max(420px,calc(100vh - 280px)); margin-inline:auto} .c3dwrap{max-width:max(360px,calc(100vh - 380px)); margin-inline:auto} } /* the 3D views have rows of buttons of their own above the drawing */
 @media (max-width:640px){ .ctlbar{gap:6px} .ctlbar .chip{padding-inline:9px} #ctlpanel .lab{font-size:12px} }
@@ -438,10 +438,12 @@ header.top .findbar{margin:0; width:260px}
 .listfold, .wheelline{justify-self:start; min-height:44px}
 .wheelline{margin:8px}
 @media (min-width:1000px){
-  .listfold{display:none}
-  .qmain{grid-template-columns:minmax(0,236px) minmax(0,1fr)}
-  .qlist{position:sticky; top:8px; align-self:start; max-height:calc(100vh - 16px); overflow:auto}
-  .places .grid{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+  /* the list stands at the left, so that the wheel and the panel that explains it are side by side */
+  .places .grid{grid-template-columns:minmax(0,236px) minmax(0,1.1fr) minmax(0,1fr)}
+  .places .grid.folded{grid-template-columns:46px minmax(0,1.1fr) minmax(0,1fr)}
+  .qside, .places .grid > .qlist{position:sticky; top:8px; align-self:start; max-height:calc(100vh - 16px); overflow:auto}
+  .qside .listfold{margin:8px 10px 0; min-height:32px}
+  .qside.folded .listfold{display:block; margin:0; width:100%; min-height:44px; padding:0; border:0}
 }
 @media (max-width:999px){ .qlist{display:none} .qlist.open{display:block} }
 @media (max-width:700px){ .qrow{min-height:44px} }
