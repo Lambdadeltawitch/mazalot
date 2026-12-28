@@ -41,6 +41,12 @@ Object.assign(METHOD_SRC, {
   wxbalb: [['classical text', 'the least years of the planets, as in Vettius Valens, Anthology'], ['modern author', 'Robert Schmidt\'s reconstruction of the method of Balbillus, as the program Delphic Oracle applies it (Zoidiasoft, Delphic Oracle 4 online help, "Balbillus Method" and "129 Year System")'], ['this tool\'s interpretation', 'giving this method the order of the 129 years, and sharing each period by the least years']],
   wxhuber: [['modern author', 'Bruno and Louise Huber, Life Clock (1980s)']],
   wxvenus: [['classical text', 'the Venus tablet of Ammisaduqa, and the goal-year texts, which use her eight-year round'], ['this tool\'s interpretation', 'reading the rounds as chapters of a life']],
+  wxdeg: [['classical text', 'the twelfth-parts, in the Babylonian micro-zodiac and in Manilius, Astronomica II'], ['classical text', 'the monomoiria from the lord of the sign, in the Chaldean order, as in Vettius Valens and Paulus Alexandrinus; Paulus has a second way, by the lords of the element'], ['modern author', 'Marc Edmund Jones, The Sabian Symbols in Astrology (1953); Dane Rudhyar, An Astrological Mandala (1973)']],
+  wxhelio: [['software convention', 'heliocentric longitudes from Astronomy Engine']],
+  wxlocal: [['modern author', 'Michael Erlewine, Local Space (1970s)'], ['modern author', 'Steve Cozzi, Planets in Locality (1988)']],
+  wxport: [['modern author', 'Peter Orban and Ingrid Zinnel, persona charts (early 1990s)'], ['this tool\'s interpretation', 'using them for the Black Moon and the node']],
+  wxtrip: [['classical text', 'Dorotheus, Carmen Astrologicum I.22; Vettius Valens, Anthology II.1-2']],
+  wxdoors: [['classical text', 'the names and matters of the places, as in Vettius Valens and Paulus Alexandrinus'], ['classical text', 'Porphyry, On the Cave of the Nymphs'], ['this tool\'s interpretation', 'reading the two doors from a birth chart']],
   bmclock: [['software convention', 'the mean lunar apogee, carried to the ecliptic'], ['this tool\'s interpretation', 'treating its returns and oppositions as a calendar']],
   kakshya: [['classical text', 'Phaladipika, the chapters on Ashtakavarga: the eight parts of a sign and their order']]
 });

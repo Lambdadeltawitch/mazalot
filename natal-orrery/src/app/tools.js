@@ -12,11 +12,12 @@ const TOOL_ROWS = [
   ['Chart', 'Western', [
     ['western:wxdign'], ['western:wxcond'], ['western:wxpoint'], ['pro:lots'], ['pro:mid'], ['pro:dial'], ['pro:harm'], ['pro:ast'],
     ['positions#Before birth', 'Before birth', 'Gives the last new or full moon and the last eclipses before the birth.', 'syzygy prenatal eclipse saros'],
+    ['western:wxdeg'], ['western:wxport'], ['western:wxhelio'], ['western:wxtrip'], ['western:wxdoors'],
     ['western:wxstar'], ['pro:parans'],
     ['alfonsine:hits', 'Alfonsine star hits', 'Shows which fixed stars stand beside the planets, from the star list of King Alfonso.'],
     ['alfonsine:parans', 'Birth-day star parans', 'Shows which stars crossed the horizon or stood overhead on the day of birth.', 'alfonsine zenith culminating'],
     ['alfonsine:stars', 'Alfonsine star catalogue', 'Lists the fixed stars, with the nature each was given.', 'catalog'],
-    ['alfonsine:consts', 'The 48 constellations', 'Lists the old constellations and the stars in each.'], ['pro:acg']]],
+    ['alfonsine:consts', 'The 48 constellations', 'Lists the old constellations and the stars in each.'], ['pro:acg'], ['western:wxlocal']]],
   ['Chart', 'Vedic', [
     ['jyotish:panchanga'], ['jyotish:adhana'], ['jyotish:yogas'], ['jyotish:doshas'], ['jyotish:shadbala'], ['jyotish:ashtaka'], ['jyotish:sudarsana'], ['jyotish:natures'], ['jyotish:argala'], ['jyotish:arudha'],
     ['jyotish:points'], ['jyotish:sahams'], ['jyotish:release'], ['jyotish:hold'], ['jyotish:sbc'], ['jyotish:kota'], ['jyotish:trident'], ['jyotish:directions'], ['jyotish:chakra'], ['jyotish:vpair'], ['jyotish:cooc'], ['jyotish:ayanamsa'], ['jyotish:tally']]],

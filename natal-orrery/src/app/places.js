@@ -5,8 +5,8 @@ const QUARTERS = [['chart', 'Chart'], ['timing', 'Timing'], ['together', 'Togeth
 const PLACE_LISTS = {
   chart: [
     ['Basics', [['', ['summary=Overview', 'inspect', 'positions', 'aspects', 'reading:chart', 'reading:chart#AI reading', 'threads']]]],
-    ['Western', [['Strength and condition', ['western:wxdign', 'western:wxcond']], ['Points and patterns', ['western:wxpoint', 'pro:lots', 'pro:mid', 'pro:dial', 'pro:harm', 'pro:ast', 'positions#Before birth']],
-      ['Stars', ['western:wxstar', 'pro:parans', 'alfonsine:hits', 'alfonsine:parans', 'alfonsine:stars', 'alfonsine:consts']], ['Places', ['pro:acg']]]],
+    ['Western', [['Strength and condition', ['western:wxdign', 'western:wxcond']], ['Points and patterns', ['western:wxpoint', 'pro:lots', 'pro:mid', 'pro:dial', 'pro:harm', 'pro:ast', 'western:wxdeg', 'western:wxport', 'western:wxhelio', 'western:wxtrip', 'western:wxdoors', 'positions#Before birth']],
+      ['Stars', ['western:wxstar', 'pro:parans', 'alfonsine:hits', 'alfonsine:parans', 'alfonsine:stars', 'alfonsine:consts']], ['Places', ['pro:acg', 'western:wxlocal']]]],
     ['Vedic', [['Birth day', ['jyotish:panchanga', 'jyotish:adhana']], ['Strength and patterns', ['jyotish:yogas', 'jyotish:doshas', 'jyotish:shadbala', 'jyotish:ashtaka', 'jyotish:sudarsana', 'jyotish:natures', 'jyotish:argala', 'jyotish:arudha']],
       ['Points', ['jyotish:points', 'jyotish:sahams', 'jyotish:release', 'jyotish:hold']], ['Wheels and grids', ['jyotish:sbc', 'jyotish:kota', 'jyotish:trident', 'jyotish:directions', 'jyotish:chakra']], ['Vargas and systems', ['jyotish:vpair', 'jyotish:cooc', 'jyotish:ayanamsa', 'jyotish:tally']]]],
     ['World', [['Birth in other calendars', ['world:hebrew', 'world:bazi', 'world:tibet', 'world:maya', 'world:persia', 'world:babylon']], ['Stars and Moon stations', ['world:manazil', 'world:xiu', 'world:egdecans', 'world:mulapin']]]],
