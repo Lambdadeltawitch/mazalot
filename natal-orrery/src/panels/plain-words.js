@@ -57,6 +57,12 @@ const PLAIN = {
   wxbalb: 'Divides life among the seven planets, and shortens the share of those far from where they are strongest.',
   wxhuber: 'Follows one point round the houses, six years to each, and says what it touches.',
   wxvenus: 'Lists the eight-year rounds in which Venus comes back to her birth place.',
+  wxdeg: 'Reads the exact degree of each planet in three ways.',
+  wxhelio: 'Shows the planets as they stood round the Sun at birth.',
+  wxlocal: 'Tells which way to face to find each planet from the birthplace.',
+  wxport: 'Casts a chart for one planet or point, from the first time the Sun reached its place.',
+  wxtrip: 'Names the planets that rule the earlier and the later part of life, and the one that helps in both.',
+  wxdoors: 'Shows what stands in the places the Greeks gave to death and what follows it.',
   bmclock: 'Gives the dates on which the Black Moon returns to her birth place or stands across from it.',
   kakshya: 'Shows in which weeks Saturn or Jupiter gives what the chart promises.',
   hebrew: 'The birth date in the Hebrew calendar, with the letters and readings tied to it.', babylon: 'The chart as a scribe of Babylon might have written it.', persia: 'The birth day in the Zoroastrian calendar, and the planets the Persian astrologers would have watched.'
