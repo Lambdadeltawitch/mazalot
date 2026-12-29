@@ -68,8 +68,8 @@ const PLAIN = {
   kakshya: 'Shows in which weeks Saturn or Jupiter gives what the chart promises.',
   badhaka: 'Names the house the tradition says stands in the way of this rising sign, and its lord.',
   pushkara: 'Finds the planets that stand in a nourishing part of their sign.',
-  joined: 'Reads three planets by the company they keep, with no houses.',
-  loka: 'Gives what two old textbooks say of where a soul came from and goes next.',
+  joined: 'Lists who joins Jupiter, Venus and Saturn, with no houses.',
+  loka: 'Gives what two old textbooks say of where a soul goes next, and one of them of where it came from.',
   hebrew: 'The birth date in the Hebrew calendar, with the letters and readings tied to it.', babylon: 'The chart as a scribe of Babylon might have written it.', persia: 'The birth day in the Zoroastrian calendar, and the planets the Persian astrologers would have watched.'
 };
 // goes under the title of the panel's first box

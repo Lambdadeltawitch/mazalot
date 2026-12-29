@@ -106,7 +106,7 @@ test('the Vedic panels give the values worked out for one made-up chart', async 
   const fed = o => o.pushkara.rows.filter(r => /nourishing/.test(r[2])).map(r => r[0].split(' ')[0] + (/ninth/.test(r[2]) ? ' ninth' : '') + (/degree/.test(r[2]) ? ' degree' : '')); expect(fed(a)).toEqual(['Neptune ninth degree', 'Pluto ninth']); expect(fed(b)).toEqual(['Moon ninth', 'Neptune ninth degree', 'Pluto ninth']); expect(fed(none).join()).not.toContain('Moon'); expect(none.pushkara.all).toContain('she is left out');
   expect(a.joined.all).toMatch(/Jupiter for the self, or life itself, in Cancer/); expect(a.joined.rows.filter(r => /^South Node/.test(r[0])).map(r => r[1])).toEqual(['in the same sign', 'opposite', 'opposite']); expect(a.joined.rows.filter(r => /Saturn/.test(r[0])).map(r => r[1])).toEqual(['opposite', 'in the same sign']);
   // the lights are in the drekkanas of Mars and Venus; the Moon, Mars and Jupiter hold the 6th, 7th and 8th at 05:07, the Moon and Jupiter at 09:00
-  expect(from(a, 'Came from')).toMatch(/^Pitriloka/); expect(from(b, 'Came from')).toMatch(/^Tiryagloka/); for (const o of [a, b]) expect(from(o, 'Goes to')).toMatch(/^Devaloka/); expect(a.loka.all).toMatch(/Moon.*Mars.*Jupiter.* in the 6th, 7th or 8th/);
+  expect(from(a, 'Came from')).toMatch(/^Pitriloka/); expect(from(b, 'Came from')).toMatch(/^Tiryagloka/); for (const o of [a, b]) expect(from(o, 'Goes to')).toMatch(/^Devaloka/); expect(a.loka.rows.find(r => r[0] === 'Goes to')[2]).toMatch(/Moon.*Mars.*Jupiter.* in the 6th, 7th or 8th/);
   expect(a.loka.all).toMatch(/The lord of the 12th is Mars.*, in Taurus/); expect(a.loka.all).toContain('No planet is tied to the 12th'); expect(b.loka.all).toMatch(/The lord of the 12th is Jupiter.*, in Cancer\. It points upward, toward the higher worlds, because it is exalted/);
   const at = o => Object.fromEntries(o.loka.rows.filter(r => /12th/.test(r[1]) && r.length === 3 && !/^(Came|Goes)/.test(r[0])).map(r => [r[0].split(' ')[0], r[2]])); expect(at(b)).toMatchObject({ Sun: expect.stringMatching(/^Kailasa/), Mercury: expect.stringMatching(/^Vaikuntha/), Ketu: expect.stringMatching(/^Naraka/) }); expect(Object.keys(at(b))).toHaveLength(3);
   expect(a.loka.all).toContain('is exalted in the 8th'); expect(b.loka.all).toContain('is exalted in the 7th'); expect(c.loka.all).not.toContain('gives that as release'); expect(leo.loka.all).toContain('Ketu is in the 12th, with Jupiter beside him'); for (const o of [a, b, c]) expect(o.loka.all).not.toContain('a mark of moksha');
@@ -122,6 +122,8 @@ test('a node alone in the 6th to 8th is not called nobody, and a sign changed on
   const made = { ...ANN, tz: 'UTC', lat: 40, lng: 10 };
   expect(await read({ ...made, date: '1950-01-01', time: '00:00' }, 'loka')).toContain('none of the seven planets in the 6th, 7th or 8th');
   expect(await read({ ...made, date: '1950-08-19', time: null }, 'joined')).toMatch(/Mercury.* changed sign on the birth day/);
+  expect(await read({ ...made, date: '1950-01-22', time: '11:31' }, 'loka')).toContain('the only one of the seven planets there');
+  expect(await read({ ...made, date: '1950-01-01', time: null }, 'pushkara')).toMatch(/Mercury.* moved into or out of a nourishing part/);
 });
 
 test.describe('in the four places', () => {
