@@ -66,7 +66,7 @@ const PLAIN = {
   bmclock: 'Gives the dates on which the Black Moon returns to her birth place or stands across from it.',
   bhrigu: 'Finds the halfway point of Rahu and the Moon, and what will pass over it.',
   kakshya: 'Shows in which weeks Saturn or Jupiter gives what the chart promises.',
-  badhaka: 'Names the house and planet that stand in this chart\'s way.',
+  badhaka: 'Names the house the tradition says stands in the way of this rising sign, and its lord.',
   pushkara: 'Finds the planets that stand in a nourishing part of their sign.',
   joined: 'Reads three planets by the company they keep, with no houses.',
   loka: 'Gives what two old textbooks say of where a soul came from and goes next.',
