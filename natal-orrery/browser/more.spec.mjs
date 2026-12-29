@@ -117,6 +117,13 @@ test('the Vedic panels give the values worked out for one made-up chart', async 
   for (const x of [early, late]) expect(Math.abs((lon(x.bhrigu.kv['Bhrigu Bindu']) - lon(noon.bhrigu.kv['Bhrigu Bindu']) + 540) % 360 - 180)).toBeLessThan(3.9); expect(none.bhrigu.kv.House).toBeUndefined(); expect(none.bhrigu.kv['Within 6° at birth']).not.toMatch(/(^|, )Moon/);
 });
 
+test('a node alone in the 6th to 8th is not called nobody, and a sign changed on an untimed birth day is named', async ({ page }) => {
+  await openInside(page); const read = async (rec, k) => { await load(page, rec); return page.evaluate(k => { const el = document.createElement('div'); el.innerHTML = T.JY_EXTRA[k](); el.querySelectorAll('details').forEach(d => d.remove()); return el.textContent; }, k); };
+  const made = { ...ANN, tz: 'UTC', lat: 40, lng: 10 };
+  expect(await read({ ...made, date: '1950-01-01', time: '00:00' }, 'loka')).toContain('none of the seven planets in the 6th, 7th or 8th');
+  expect(await read({ ...made, date: '1950-08-19', time: null }, 'joined')).toMatch(/Mercury.* changed sign on the birth day/);
+});
+
 test.describe('in the four places', () => {
   test.use({ navMode: 'places' });
   test('every newer panel has its row in Chart or Timing, fits the screen with the wheel shown and hidden, and keeps its buttons on one line', async ({ page }) => {
