@@ -1,9 +1,9 @@
-// The newer panels (lunar arc and the others): each draws for every kind of chart, what they say agrees with the page's own sky, and nothing gives a birth away.
+// The newer panels (lunar arc to Zi Wei Dou Shu): each draws for every kind of chart, what they say agrees with the page's own sky, and nothing gives a birth away.
 import { test, expect, openInside, faults, isPhone, EXAMPLE } from './helpers.mjs';
 const ANN = { id: 'a', name: 'Ann', date: '1991-01-01', time: '05:07', tz: 'Pacific/Auckland', place: 'Testville, Nowhere', lat: -36.9, lng: 174.8 };
 const ZEB = { id: 'b', name: 'Zebulon', date: '1988-03-03', time: '16:41', tz: 'Asia/Tokyo', place: 'Mockton', lat: 35, lng: 139 };
 const load = (page, rec) => page.evaluate(p => { T.CHARTS.splice(0, Infinity, p); T.loadChart(p); T.S.advanced = true; T.S.date = new Date(Date.UTC(2026, 11, 28, 17)); }, rec);
-const WX = ['wxarc', 'wxconv', 'wxquot', 'wxkin', 'wxbalb', 'wxhuber', 'wxvenus', 'wxdeg', 'wxhelio', 'wxlocal', 'wxport', 'wxtrip', 'wxdoors'], JY = ['bhrigu', 'kakshya', 'badhaka', 'pushkara', 'joined', 'loka'], WS = [];
+const WX = ['wxarc', 'wxconv', 'wxquot', 'wxkin', 'wxbalb', 'wxhuber', 'wxvenus', 'wxdeg', 'wxhelio', 'wxlocal', 'wxport', 'wxtrip', 'wxdoors'], JY = ['bhrigu', 'kakshya', 'badhaka', 'pushkara', 'joined', 'loka'], WS = ['scrolls', 'solomon', 'goetia', 'ziqpu', 'mandaean', 'ziwei'];
 
 test('the newer panels draw, with and without a birth time, near the poles, on the equator, before the birth and in public mode', async ({ page }) => {
   test.setTimeout(180000); await openInside(page); const bad = [];
@@ -25,8 +25,8 @@ test('the newer panels draw, with and without a birth time, near the poles, on t
 test('without a birth time the panels built on the angles ask for it, and the others name no angle and no house', async ({ page }) => {
   await openInside(page); await load(page, { ...ANN, time: null });
   const got = await page.evaluate(([WX, JY, WS]) => Object.fromEntries([...WX.map(k => [k, T.WX_PANE[k]]), ...JY.map(k => [k, T.JY_EXTRA[k]]), ...WS.map(k => [k, T.WS_PANE[k]])].map(([k, f]) => [k, f().replace(/<p class="lead">.*?<\/p>/s, '').split('<details')[0].replace(/<[^>]+>/g, ' ')])), [WX, JY, WS]);
-  for (const k of ['wxquot', 'wxbalb', 'wxhuber', 'wxlocal', 'wxtrip', 'wxdoors', 'kakshya', 'badhaka', 'loka']) expect(got[k], k).toContain('needs the birth time');
-  for (const k of ['wxarc', 'wxconv', 'wxdeg', 'wxport', 'pushkara']) expect(got[k], k).not.toMatch(/Ascendant|Midheaven|\d(st|nd|rd|th) house/);
+  for (const k of ['wxquot', 'wxbalb', 'wxhuber', 'wxlocal', 'wxtrip', 'wxdoors', 'kakshya', 'badhaka', 'loka', 'ziqpu', 'mandaean', 'ziwei']) expect(got[k], k).toContain('needs the birth time');
+  for (const k of ['wxarc', 'wxconv', 'wxdeg', 'wxport', 'solomon', 'goetia', 'pushkara']) expect(got[k], k).not.toMatch(/Ascendant|Midheaven|\d(st|nd|rd|th) house/);
 });
 
 test('every date they give is right: the arc, the turning angles, the Moon\'s meeting, the Bhrigu Bindu and the Black Moon', async ({ page }) => {
@@ -88,6 +88,27 @@ test('the Western panels give the values worked out for one made-up chart', asyn
   // every tied planet is named, over a run of days
   const ties = await page.evaluate(() => { const bad = [], el = document.createElement('div'); let tied = 0; for (let i = 0; i < 40; i++) { const p = { ...T.CUR, id: 't' + i, date: new Date(Date.UTC(1970, 0, 1 + i * 397)).toISOString().slice(0, 10), time: '05:07' }; T.CHARTS.splice(0, Infinity, p); T.loadChart(p); el.innerHTML = T.WX_PANE.wxdeg(); const n = {}; el.querySelectorAll('tr').forEach(r => { const c = r.children[2]; if (c && c.tagName === 'TD') n[c.textContent] = (n[c.textContent] || 0) + 1; }); const m = Math.max(...Object.values(n)), who = Object.keys(n).filter(k => n[k] === m), say = [...el.querySelectorAll('p')].find(x => /most degrees/.test(x.textContent)).textContent; if (who.length > 1) tied++; for (const k of who) if (!say.includes(`${k} has those of`)) bad.push(p.date + ': ' + k); } return { bad, tied }; });
   expect(ties.bad).toEqual([]); expect(ties.tied).toBeGreaterThan(3);
+});
+
+// The places, sunrises and star times are from Swiss Ephemeris (Moshier) for the made-up chart ANN, and the counts are done by hand from them.
+test('the World panels give the values worked out for one made-up chart, and say what an unknown birth time leaves open', async ({ page }) => {
+  await openInside(page); const look = async rec => { await load(page, rec); return page.evaluate(() => { const el = document.createElement('div'), o = {}, txt = e => e.textContent.replace(/\s+/g, ' ').trim(); for (const k of ['scrolls', 'solomon', 'goetia', 'ziqpu', 'mandaean']) { el.innerHTML = T.WS_PANE[k](); el.querySelectorAll('details').forEach(d => d.remove()); el.querySelectorAll('br').forEach(b => b.replaceWith(' ')); o[k] = { all: txt(el), rows: [...el.querySelectorAll('tr')].map(r => [...r.children].map(txt)) }; } return o; }); };
+  const a = await look(ANN), none = await look({ ...ANN, time: null }), row = (o, k, q) => o[k].rows.find(r => r[0].startsWith(q));
+  // rising 25.69° Sagittarius by the tropics, 1.96° by Lahiri; 15 Tevet, a month that opens in Aquarius
+  expect(row(a, 'scrolls', 'Tropical').slice(1)).toEqual(['Sagittarius', '7 of 9 in the house of light 1 of 9 in the pit of darkness', 'the 8th part, 71% risen']); expect(row(a, 'scrolls', 'Sidereal').slice(1)).toEqual(['Sagittarius', '0 of 9 in the house of light 8 of 9 in the pit of darkness', 'the 1st part, 59% risen']);
+  expect(a.scrolls.all).toMatch(/Born on 15 Tevet 5751\. By the scroll the Moon is in Leo on that day\. By the sky \(tropical\) she was in Cancer/);
+  // the Sun in the 28th ten degrees, the Moon in the 10th; born by night
+  expect(row(a, 'solomon', 'Sun')[1]).toBe('Harpax'); expect(row(a, 'solomon', 'Moon')[1]).toBe('Metathiax'); expect(row(a, 'goetia', 'Sun')[1]).toMatch(/^Haures 64, duke/); expect(row(a, 'goetia', 'Sun')[2]).toMatch(/^Berith 28, duke/); expect(row(a, 'goetia', 'Moon')[1]).toMatch(/^Bifrons 46, earl/);
+  expect(a.ziqpu.all).toContain('Closest to its highest point: the chest of the Lion (Regulus), 18 minutes after'); expect(a.ziqpu.rows.slice(1).map(r => r[1])).toContain('Izar'); expect(row(a, 'ziqpu', 'ŠU.PA')[2]).toBe('3 h 49 min to go'); expect(row(a, 'ziqpu', 'the tail of the Lion')[2]).toBe('1 h 23 min to go');
+  // before dawn, so the day is still Monday 31 December, the 10th of Sartana, in its 23rd hour
+  for (const w of ['10 Sartana', 'Sin (Moon)', 'the 23rd from dawn, of Kiwan (Saturn)', 'Silmia (Gemini)']) expect(a.mandaean.all).toContain(w); expect(a.mandaean.all).toMatch(/Number ?3/);
+  for (const k of ['scrolls', 'solomon', 'goetia']) { expect(none[k].all).toContain('Without a birth time'); expect(a[k].all).not.toContain('Without a birth time'); } expect(none.scrolls.all).toContain('Born after sunset, it would be 16 Tevet 5751'); expect(none.solomon.all).toMatch(/Moon.* moved from one ten degrees into the next/); expect(a.solomon.all).toContain('Not a health reading');
+});
+
+test('Zi Wei: the ten-year periods wait for the choice, which Da Yun shares, and man and woman run opposite ways', async ({ page }) => {
+  await openInside(page); await load(page, ZEB);
+  const got = await page.evaluate(() => { const ages = () => [...T.WS_PANE.ziwei().matchAll(/<td>(\d+) to \d+<\/td>/g)].map(m => +m[1]), set = g => localStorage.setItem('natal-orrery.bzsex', JSON.stringify({ [T.CUR.id]: { g } })); const none = ages(); set('woman'); const w = ages(); set('man'); const m = ages(); return { none, w, m }; });
+  expect(got.none).toEqual([]); expect(got.w).toHaveLength(12); expect(got.m[0]).toBe(got.w[0]); expect(got.m[1]).toBe(got.w[11]); expect(got.m[11]).toBe(got.w[1]);
 });
 
 test('the lens names the devis in the newer Vedic panels, and the classical lens does not', async ({ page }) => {

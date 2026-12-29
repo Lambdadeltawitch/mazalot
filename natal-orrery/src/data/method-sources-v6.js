@@ -53,5 +53,11 @@ Object.assign(METHOD_SRC, {
   badhaka: [['classical text', 'Prasna Marga, the houses of obstruction']],
   pushkara: [['classical text', 'Jataka Parijata 1.58, which names the pushkara degrees'], ['modern author', 'C. S. Patel, Navamsa in Astrology, the ninths; modern lists, which differ on the degrees']],
   joined: [['modern author', 'R. G. Rao, Bhrigu Nandi Nadi']],
-  loka: [['classical text', 'Varahamihira, Brihat Jataka 25.14-15'], ['classical text', 'Mantreswara, Phaladipika 14.22-23'], ['classical text', 'Brihat Parashara Hora Shastra 33.65-67, Ketu in the 12th']]
+  loka: [['classical text', 'Varahamihira, Brihat Jataka 25.14-15'], ['classical text', 'Mantreswara, Phaladipika 14.22-23'], ['classical text', 'Brihat Parashara Hora Shastra 33.65-67, Ketu in the 12th']],
+  scrolls: [['classical text', '4Q186 (4QZodiacal Physiognomy) and 4Q318 (4QZodiology and Brontology)'], ['modern author', 'Mladen Popović, Reading the Human Body (2007)'], ['this tool\'s interpretation', 'rebuilding the months of 4Q318 that are lost']],
+  solomon: [['classical text', 'The Testament of Solomon, translated by F. C. Conybeare (Jewish Quarterly Review, 1898)'], ['this tool\'s interpretation', 'setting the thirty-six beside a birth chart']],
+  goetia: [['classical text', 'The Lesser Key of Solomon, Goetia, edited by S. L. MacGregor Mathers and Aleister Crowley (1904)'], ['modern author', 'Aleister Crowley, 777 (1909): the spirits by decan, by day and by night']],
+  ziqpu: [['classical text', 'MUL.APIN I and the later ziqpu lists'], ['modern author', 'H. Hunger and D. Pingree, Astral Sciences in Mesopotamia (1999), the stars meant'], ['modern author', 'G. Breger, Ziqpu-stars and Cuneiform Knowledge (2022), which gathers the lists']],
+  mandaean: [['modern author', 'E. S. Drower, The Mandaeans of Iraq and Iran (1937)'], ['classical text', 'Asfar Malwasha, The Book of the Zodiac, translated by E. S. Drower (1949)']],
+  ziwei: [['classical text', 'Ziwei Doushu Quanshu, the rules for placing the stars'], ['software convention', 'the open library iztro (MIT), against which the placement was checked']]
 });

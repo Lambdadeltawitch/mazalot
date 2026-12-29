@@ -70,6 +70,12 @@ const PLAIN = {
   pushkara: 'Finds the planets that stand in a nourishing part of their sign.',
   joined: 'Lists who joins Jupiter, Venus and Saturn, with no houses.',
   loka: 'Gives what two old textbooks say of where a soul goes next, and one of them of where it came from.',
+  scrolls: 'Reads two texts from the Dead Sea caves: the parts of light, and the Moon\'s sign by the day.',
+  solomon: 'Names the demon of the ten degrees in which each planet stands, from the Testament of Solomon.',
+  goetia: 'Names the spirits of the Goetia that hold the ten degrees in which each planet stands.',
+  ziqpu: 'Shows which star of the Babylonian list was nearest its highest point at birth.',
+  mandaean: 'Finds the birth sign as the Mandaeans count it, by month and hour.',
+  ziwei: 'Places the Purple Star and its court in twelve palaces of life, by the lunar birthday.',
   hebrew: 'The birth date in the Hebrew calendar, with the letters and readings tied to it.', babylon: 'The chart as a scribe of Babylon might have written it.', persia: 'The birth day in the Zoroastrian calendar, and the planets the Persian astrologers would have watched.'
 };
 // goes under the title of the panel's first box
