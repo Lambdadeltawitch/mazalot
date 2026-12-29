@@ -6,26 +6,27 @@ const LAYERS = {
   D2: { label: 'D2', group: 'Divisional', n: 2, desc: 'Hora: the chart of wealth and sustenance. It uses only two signs, Leo (the Sun\'s half, the Devas) and Cancer (the Moon\'s half, the Pitris).' },
   D3: { label: 'D3', group: 'Divisional', n: 3, desc: 'Drekkana: the chart of courage, effort and siblings. Each sign falls in thirds: the sign itself, then its 5th and 9th.' },
   D4: { label: 'D4', group: 'Divisional', n: 4, desc: 'Chaturthamsha: the chart of home, property and fortune.' },
-  D5: { label: 'D5', group: 'Divisional', n: 5, desc: 'Panchamsha: the chart of fame, power and authority (Parashara\'s planetary order).' },
-  D6: { label: 'D6', group: 'Divisional', n: 6, desc: 'Shashthamsha: the chart of health and struggle.' },
+  D5: { label: 'D5', group: 'Divisional', n: 5, from: 'later', desc: 'Panchamsha: the chart of fame, power and authority (Parashara\'s planetary order).' },
+  D6: { label: 'D6', group: 'Divisional', n: 6, from: 'later', desc: 'Shashthamsha: the chart of health and struggle.' },
   D7: { label: 'D7', group: 'Divisional', n: 7, desc: 'Saptamsha: the chart of children and creation.' },
-  D8: { label: 'D8', group: 'Divisional', n: 8, desc: 'Ashtamsha: the chart of sudden events and longevity.' },
+  D8: { label: 'D8', group: 'Divisional', n: 8, from: 'later', desc: 'Ashtamsha: the chart of sudden events and longevity.' },
   D9: { label: 'D9', group: 'Divisional', n: 9, desc: 'Navamsa: the chart of the soul, dharma and commitments.' },
   D10: { label: 'D10', group: 'Divisional', n: 10, desc: 'Dasamsa: the chart of vocation and public work.' },
-  D11: { label: 'D11', group: 'Divisional', n: 11, desc: 'Rudramsha: the chart of destruction and survival, counted cyclically from Aries (other methods differ).' },
+  D11: { label: 'D11', group: 'Divisional', n: 11, from: 'later', desc: 'Rudramsha: the chart of destruction and survival, counted cyclically from Aries (other methods differ).' },
   D12: { label: 'D12', group: 'Divisional', n: 12, desc: 'Dvadashamsha: the chart of the parents and lineage. Each 2°30′ has a deity: Ganesha, the Ashvini Kumaras, Yama, Ahi (the Serpent).' },
   D16: { label: 'D16', group: 'Divisional', n: 16, desc: 'Shodashamsha: the chart of comforts and happiness.' },
   D20: { label: 'D20', group: 'Divisional', n: 20, desc: 'Vimshamsha: the chart of worship and spiritual practice. Each 1°30′ has a goddess (Brihat Parashara Hora Shastra).' },
   D24: { label: 'D24', group: 'Divisional', n: 24, desc: 'Siddhamsha: the chart of learning, mantra and spiritual attainment. Each 1°15′ has a deity (BPHS). The rising sign changes every few minutes of birth time.' },
   D27: { label: 'D27', group: 'Divisional', n: 27, desc: 'Bhamsha (nakshatramsha): the chart of innate strengths and weaknesses. Counted from Aries, Cancer, Libra or Capricorn by element.' },
   D30: { label: 'D30', group: 'Divisional', n: 30, desc: 'Trimshamsha: the chart of trials, hidden enemies and illness. Five unequal portions per sign, read Shakta-wise as parts of the Devi\'s body: Agni her eyes, Vayu her ears, Indra her waist, Kubera her nose, Varuna her shins.', descClassical: 'Trimshamsha: the chart of trials, hidden enemies and illness. Five unequal portions per sign, ruled by Agni, Vayu, Indra, Kubera and Varuna.' },
+  D32: { label: 'D32', group: 'Divisional', n: 32, from: 'own', desc: 'The left-hand worship chart: hidden, tantric and left-hand practice, beside the orthodox worship of D20. Each 0°56′15″ has one of the eight Matrikas. Movable signs start at Cancer, fixed at Pisces, dual at Scorpio; even signs are counted backwards. The rising sign changes every few minutes of birth time.' },
   D40: { label: 'D40', group: 'Divisional', n: 40, desc: 'Khavedamsha: the chart of what flows through the mother\'s line. The rising sign changes every few minutes of birth time.' },
   D45: { label: 'D45', group: 'Divisional', n: 45, desc: 'Akshavedamsha: the chart of character and the father\'s line. Its rising sign changes within seconds of birth time; the planets are steadier.' },
   D60: { label: 'D60', group: 'Divisional', n: 60, desc: 'Shashtiamsha: the chart of past karma. Each 30′ has a named deity (BPHS; translations differ on which are benefic). The rising sign changes about every two minutes of birth time, so only the planets are reliable.' },
-  D81: { label: 'D81', group: 'Divisional', n: 81, desc: 'Navanavamsha: the D9 of the D9, the soul of the soul. The rising sign changes within a minute or two; the planets hold.' },
-  D108: { label: 'D108', group: 'Divisional', n: 108, desc: 'Ashtottaramsha: the epilogue chart, read in later and Nadi lineages for where the soul ends up (counted cyclically from Aries). The rising sign changes about every minute; the planets hold.' },
-  D144: { label: 'D144', group: 'Divisional', n: 144, desc: 'Dvadasha-dvadashamsha: the D12 of the D12, the deep lineage. The rising sign changes within a minute; the planets hold.' },
-  D150: { label: 'D150', group: 'Divisional', n: 150, desc: 'Nadi amsha: 150 equal parts of 0°12′ counted cyclically from Aries. Ultra-sensitive to exact seconds of birth time.' },
+  D81: { label: 'D81', group: 'Divisional', n: 81, from: 'later', desc: 'Navanavamsha: the D9 of the D9, the soul of the soul. The rising sign changes within a minute or two; the planets hold.' },
+  D108: { label: 'D108', group: 'Divisional', n: 108, from: 'later', desc: 'Ashtottaramsha: the epilogue chart, read in later and Nadi lineages for where the soul ends up (counted cyclically from Aries). The rising sign changes about every minute; the planets hold.' },
+  D144: { label: 'D144', group: 'Divisional', n: 144, from: 'later', desc: 'Dvadasha-dvadashamsha: the D12 of the D12, the deep lineage. The rising sign changes within a minute; the planets hold.' },
+  D150: { label: 'D150', group: 'Divisional', n: 150, from: 'later', desc: 'Nadi amsha: 150 equal parts of 0°12′ counted cyclically from Aries. Ultra-sensitive to exact seconds of birth time.' },
   transits: { label: 'Transits', group: 'Timing', desc: 'The sky at the chosen moment and place (outer ring) against the natal chart (inner ring, natal Placidus houses).' },
   progressed: { label: 'Progressions', group: 'Timing', desc: 'Secondary progressions, one day after birth for each year of life; angles by solar arc. Outer ring: progressed; inner: natal.' },
   solararc: { label: 'Solar arc', group: 'Timing', desc: 'Solar arc directions: every natal point and angle advanced by the progressed Sun\'s arc (about 1° per year). Outer ring: directed; inner: natal.' },
@@ -35,6 +36,14 @@ const LAYERS = {
   composite: { label: 'Composite', group: 'Relationship', desc: 'Midpoint composite chart: shortest-arc midpoints of every planet, node, Black Moon, and angle between the active chart and the partner chart.' },
   davison: { label: 'Davison', group: 'Relationship', desc: 'A real chart for two people: the sky over the place midway between the two birthplaces, at the moment midway between the two births.' }
 };
+// Where a divisional chart comes from. The sixteen of Brihat Parashara Hora Shastra carry no caution; the rest say so wherever the chart is described.
+const VARGA_FROM = {
+  later: ['Divisional: other sources', 'Caution: this is not one of the sixteen divisional charts of Brihat Parashara Hora Shastra. It comes from other or later teaching, and schools differ on how it is cast and read.'],
+  own: ['Divisional: made for this page', 'Caution: this chart was made for this page. It is not one of the original divisional charts, and no classical text or tradition holds it.']
+};
+const vargaCaution = k => ((VARGA_FROM[(LAYERS[k] || {}).from] || [])[1]) || '';
+const cautionHTML = k => vargaCaution(k) ? `<p class="note small vargacaution" role="note">${vargaCaution(k)}</p>` : '';
+const vargaGroups = opt => [[undefined, 'Divisional']].concat(Object.entries(VARGA_FROM).map(([f, v]) => [f, v[0]])).map(([f, name]) => `<optgroup label="${name}">${Object.keys(LAYERS).filter(k => LAYERS[k].group === 'Divisional' && LAYERS[k].from === f).map(opt).join('')}</optgroup>`).join('');
 // The partner a relationship layer shows: the saved pick when it is still another chart,
 // else the first other chart. Read-only, so the AI scrub withholds the same person.
 function partnerPick() {

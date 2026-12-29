@@ -146,7 +146,7 @@ function timingExtras(L) {
 }
 function chartReading(L) {
   const name = L.name, own = L.lunar ? 'lunar' : name, els = elementsFor(L), note = noteOf(own);
-  let h = box(esc(layerLabel(L)), `<p class="lead">${esc(LAYERS[L.lunar ? 'lunar' : name].desc)}</p>${note ? noteHTML(note) : NO_NOTES}${['transits', 'progressed', 'solararc', 'return'].includes(name) ? `<p class="mono tiny">${esc(L.caption)}</p>` : ''}`) + sealedHTML(own);
+  let h = box(esc(layerLabel(L)), `<p class="lead">${esc(LAYERS[L.lunar ? 'lunar' : name].desc)}</p>${cautionHTML(name)}${note ? noteHTML(note) : NO_NOTES}${['transits', 'progressed', 'solararc', 'return'].includes(name) ? `<p class="mono tiny">${esc(L.caption)}</p>` : ''}`) + sealedHTML(own);
   // the generated text speaks of a year; a lunar return is about a month. Your own notes above stay as written.
   const span = t => L.lunar ? t.replace(/The year's frame/g, 'The month\'s frame').replace(/\b([Tt])he year\b(?! rose)/g, '$1he month') : t;
   h += span(timingExtras(L));
@@ -161,7 +161,7 @@ function synthesisReading() {
   let h = '';
   const baseIds = ['asc', 'sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'node_true', 'snode_true', 'lilith_mean', 'lilith_true', 'uranus', 'neptune', 'pluto'];
   const ids = (S.apsides ? baseIds.concat(APO_IDS) : baseIds).filter(id => NAT[id]);
-  const vList = S.vargaAll ? [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 16, 20, 24, 27, 30, 40, 45, 60, 81, 108, 144, 150] : [9, 10, 12, 20, 24, 30, 60, 108, 150];
+  const vList = S.vargaAll ? [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 16, 20, 24, 27, 30, 32, 40, 45, 60, 81, 108, 144, 150] : [9, 10, 12, 20, 24, 30, 60, 108, 150];
   const sg = s => SIGNS[s].slice(0, 3), sidLag = Math.floor(SID_ASC / 30);
   const vs = (id, k) => {
     const v = E.varga(NAT[id].sid, k), l = E.varga(SID_ASC, k).sign, d1 = Math.floor(NAT[id].sid / 30);
@@ -173,8 +173,8 @@ function synthesisReading() {
     const n = NAT[id], ss = Math.floor(n.sid / 30);
     return tr([`${glyphHTML(id)} ${esc(nm(id))}`, `${sg(Math.floor(n.trop / 30))} ${n.placH || ''}`, `${sg(ss)} ${(ss - sidLag + 12) % 12 + 1}`, `${sg(Math.floor(E.norm(n.drac) / 30))}`].concat(vList.map(k => vs(id, k))));
   });
-  const toggleBtn = `<button type="button" class="chip ${S.vargaAll ? 'on' : ''}" data-act="toggle-vargaall">${S.vargaAll ? 'Showing all 23 vargas (D2–D150)' : 'Expand all 23 vargas (D2–D150)'}</button>`;
-  h += box('Each point through every chart', `<p class="small muted">Sign and whole-sign house across systems; <span class="gold">★</span> marks vargottama (same sign as sidereal D1). ${toggleBtn}</p>` + table(['Point', 'Tropical', 'Sidereal', 'Draconic'].concat(vList.map(k => 'D' + k)), rows));
+  const toggleBtn = `<button type="button" class="chip ${S.vargaAll ? 'on' : ''}" data-act="toggle-vargaall">${S.vargaAll ? 'Showing all 24 vargas (D2–D150)' : 'Expand all 24 vargas (D2–D150)'}</button>`;
+  h += box('Each point through every chart', `<p class="small muted">Sign and whole-sign house across systems; <span class="gold">★</span> marks vargottama (same sign as sidereal D1). ${toggleBtn}</p>` + `<p class="small vargacaution">Not among the sixteen of Brihat Parashara Hora Shastra: ${vList.filter(k => LAYERS['D' + k].from === 'later').map(k => 'D' + k).join(', ')}, from other or later teaching${vList.includes(32) ? ', and D32, which was made for this page and has no tradition behind it' : ''}.</p>` + table(['Point', 'Tropical', 'Sidereal', 'Draconic'].concat(vList.map(k => 'D' + k)), rows));
   return h;
 }
 function readingPane(L) {
