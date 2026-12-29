@@ -15,4 +15,7 @@ check('the first degree of a sign belongs to its lord, and the eighth again', XC
 { const WC = new Function(fs.readFileSync(path.join(__dirname, '../src/western/west-core.js'), 'utf8') + ';return WC')(), o = { tri: 'dorothean', bounds: Object.keys(WC.BOUNDS)[0] };
   check('the triplicity lords and the lords of the signs are those of the Western tab', [...Array(12).keys()].every(s => [true, false].every(day => { const w = WC.lordsAt(s * 30 + 1, day, o); return XC.tripLords(s, day)[0] === w.triplicity && XC.tripLords(s, day)[2] === w.partner && XC.monoLord(s * 30) === w.domicile; }))); }
 check('triplicity lords change places by night', eq(XC.tripLords(0, true), ['sun', 'jupiter', 'saturn']) && eq(XC.tripLords(0, false), ['jupiter', 'sun', 'saturn']) && eq(XC.tripLords(3, false), ['mars', 'venus', 'moon']));
+check('Bhrigu Bindu: forward from Rahu to the Moon, over the start of the zodiac too', near(XC.bhrigu(10, 50), 30) && near(XC.bhrigu(350, 30), 10) && near(XC.bhrigu(50, 10), 210));
+check('badhaka: Aries the 11th, Taurus the 9th, Gemini the 7th', eq([0, 1, 2].map(l => XC.badhaka(l)), [{ house: 11, sign: 10 }, { house: 9, sign: 9 }, { house: 7, sign: 8 }]));
+{ const n = s => [...Array(9)].map((_, i) => XC.pushkara(s * 30 + (i + .5) * 10 / 3).ninth ? i + 1 : 0).filter(Boolean); check('pushkara ninths by element', eq([0, 1, 2, 3, 4].map(n), [[7, 9], [3, 5], [6, 8], [1, 3], [7, 9]])); check('pushkara degrees by element', [20.5, 43.5, 83.5, 96.5].every(l => XC.pushkara(l).degree) && !XC.pushkara(21.5).degree); }
 process.exit(failed ? 1 : 0);

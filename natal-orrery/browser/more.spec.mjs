@@ -3,7 +3,7 @@ import { test, expect, openInside, faults, isPhone, EXAMPLE } from './helpers.mj
 const ANN = { id: 'a', name: 'Ann', date: '1991-01-01', time: '05:07', tz: 'Pacific/Auckland', place: 'Testville, Nowhere', lat: -36.9, lng: 174.8 };
 const ZEB = { id: 'b', name: 'Zebulon', date: '1988-03-03', time: '16:41', tz: 'Asia/Tokyo', place: 'Mockton', lat: 35, lng: 139 };
 const load = (page, rec) => page.evaluate(p => { T.CHARTS.splice(0, Infinity, p); T.loadChart(p); T.S.advanced = true; T.S.date = new Date(Date.UTC(2026, 11, 28, 17)); }, rec);
-const WX = ['wxarc', 'wxconv', 'wxquot', 'wxkin', 'wxbalb', 'wxhuber', 'wxvenus', 'wxdeg', 'wxhelio', 'wxlocal', 'wxport', 'wxtrip', 'wxdoors'], JY = ['kakshya'], WS = [];
+const WX = ['wxarc', 'wxconv', 'wxquot', 'wxkin', 'wxbalb', 'wxhuber', 'wxvenus', 'wxdeg', 'wxhelio', 'wxlocal', 'wxport', 'wxtrip', 'wxdoors'], JY = ['bhrigu', 'kakshya', 'badhaka', 'pushkara', 'joined', 'loka'], WS = [];
 
 test('the newer panels draw, with and without a birth time, near the poles, on the equator, before the birth and in public mode', async ({ page }) => {
   test.setTimeout(180000); await openInside(page); const bad = [];
@@ -15,7 +15,7 @@ test('the newer panels draw, with and without a birth time, near the poles, on t
       all(''); const now = T.S.date;
       for (const id of T.mpIds()) { T.V5.wxPort = id; look('wxport ' + id, T.WX_PANE.wxport); } T.V5.wxPort = 'moon'; T.V5.wxBalb = 'full'; look('wxbalb full', T.WX_PANE.wxbalb); T.V5.wxBalb = 'cut'; T.V5.kakG = 'jupiter'; look('kakshya jupiter', T.JY_EXTRA.kakshya); T.V5.kakG = 'saturn';
       T.S.date = new Date(Date.UTC(1950, 1, 1)); all(' before birth'); T.S.date = now;
-      T.S.redact = true; T.clearCache(); WX.forEach(k => { const x = T.WX_PANE[k](); if (/Testville|Mockton|174\.8/.test(x)) out.push(k + ': the birthplace in public mode'); }); if (T.CUR.time != null && !/hidden in public mode/.test(T.WX_PANE.wxlocal())) out.push('wxlocal shows in public mode'); T.S.redact = false; T.clearCache();
+      T.S.redact = true; T.clearCache(); WX.forEach(k => { const x = T.WX_PANE[k](); if (/Testville|Mockton|174\.8/.test(x)) out.push(k + ': the birthplace in public mode'); }); if (T.CUR.time != null && !/hidden in public mode/.test(T.WX_PANE.wxlocal())) out.push('wxlocal shows in public mode'); if (!/hidden in public mode/.test(T.JY_EXTRA.loka())) out.push('loka shows in public mode'); T.S.redact = false; T.clearCache();
       return out;
     }, [WX, JY, WS])).map(x => `${who} ${x}`));
   }
@@ -25,11 +25,11 @@ test('the newer panels draw, with and without a birth time, near the poles, on t
 test('without a birth time the panels built on the angles ask for it, and the others name no angle and no house', async ({ page }) => {
   await openInside(page); await load(page, { ...ANN, time: null });
   const got = await page.evaluate(([WX, JY, WS]) => Object.fromEntries([...WX.map(k => [k, T.WX_PANE[k]]), ...JY.map(k => [k, T.JY_EXTRA[k]]), ...WS.map(k => [k, T.WS_PANE[k]])].map(([k, f]) => [k, f().replace(/<p class="lead">.*?<\/p>/s, '').split('<details')[0].replace(/<[^>]+>/g, ' ')])), [WX, JY, WS]);
-  for (const k of ['wxquot', 'wxbalb', 'wxhuber', 'wxlocal', 'wxtrip', 'wxdoors', 'kakshya']) expect(got[k], k).toContain('needs the birth time');
-  for (const k of ['wxarc', 'wxconv', 'wxdeg', 'wxport']) expect(got[k], k).not.toMatch(/Ascendant|Midheaven|\d(st|nd|rd|th) house/);
+  for (const k of ['wxquot', 'wxbalb', 'wxhuber', 'wxlocal', 'wxtrip', 'wxdoors', 'kakshya', 'badhaka', 'loka']) expect(got[k], k).toContain('needs the birth time');
+  for (const k of ['wxarc', 'wxconv', 'wxdeg', 'wxport', 'pushkara']) expect(got[k], k).not.toMatch(/Ascendant|Midheaven|\d(st|nd|rd|th) house/);
 });
 
-test('every date they give is right: the arc, the turning angles, the Moon\'s meeting and the Black Moon', async ({ page }) => {
+test('every date they give is right: the arc, the turning angles, the Moon\'s meeting, the Bhrigu Bindu and the Black Moon', async ({ page }) => {
   await openInside(page); await load(page, ANN);
   const got = await page.evaluate(() => {
     const E = T.E, N = T.NAT, Y = 864e5 * E.YEAR, b = +T.BIRTH.date, day = t => new Date(b + (t - b) / E.YEAR), when = html => [...html.matchAll(/data-when="(\d+)"[\s\S]*?<\/td><td>([\s\S]*?)<\/td>/g)].map(m => [+m[1], m[2].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()]), A = { '☌': 0, '□': 90, '△': 120, '☍': 180 }, id = n => Object.keys(N).find(k => N[k].name === n), worst = {}, n = {};
@@ -37,10 +37,11 @@ test('every date they give is right: the arc, the turning angles, the Moon\'s me
     for (const [t, x] of when(T.WX_PANE.wxarc())) { const m = x.match(/^(.*?) ([☌□△☍]) \w+ (.*)$/); if (!m) continue; note('arc', Math.abs(E.sep(N[id(m[1])].trop + moon(day(t)) - N.moon.trop, N[id(m[3])].trop) - A[m[2]])); }
     for (const [t, x] of when(T.WX_PANE.wxquot())) { const m = x.match(/^(.*?) ([☌☍]) \w+ (.*)$/), c = E.houseCusps(E.time(day(t)), T.BIRTH.lat, T.BIRTH.lng, 'placidus'); note('angles', Math.abs(E.sep(c[id(m[1]) === 'asc' ? 0 : 9], N[id(m[3])].trop) - A[m[2]])); }
     for (const [t] of when(T.WX_PANE.wxkin())) note('moon', E.sep(moon(new Date(t)), moon(day(t))));
+    const x = T.XC.bhrigu(N.node_true.sid, N.moon.sid), nm = { Jupiter: 1, Saturn: 1, Uranus: 1, Neptune: 1, Pluto: 1 }; for (const m of T.JY_EXTRA.bhrigu().matchAll(/data-when="(\d+)"[\s\S]*?<strong>(\w+)[^<]*<\/strong><\/td><td>(on it|opposite)/g)) if (nm[m[2]]) note('bindu', Math.abs(E.sep(E.bodyEcl(m[2], new Date(+m[1])).lon - E.lahiri(E.time(new Date(+m[1]))), x) - (m[3] === 'opposite' ? 180 : 0)));
     for (const [t, w] of when(T.bmClockPane())) note('lilith', Math.abs(E.sep(E.meanLilith(E.time(new Date(t))), N.lilith_mean.trop) - (/opposite/.test(w) ? 180 : 0)));
     return { worst, n };
   });
-  for (const k of ['arc', 'angles', 'moon', 'lilith']) { expect(got.n[k], k).toBeGreaterThan(1); expect(got.worst[k], k).toBeLessThan(k === 'angles' ? 0.05 : 0.001); }
+  for (const k of ['arc', 'angles', 'moon', 'bindu', 'lilith']) { expect(got.n[k], k).toBeGreaterThan(1); expect(got.worst[k], k).toBeLessThan(k === 'angles' ? 0.05 : 0.001); }
 });
 
 test('what the notes say of an uncertain birth time is so, and the arc table keeps to the aspects of its dates', async ({ page }) => {
@@ -87,6 +88,33 @@ test('the Western panels give the values worked out for one made-up chart', asyn
   // every tied planet is named, over a run of days
   const ties = await page.evaluate(() => { const bad = [], el = document.createElement('div'); let tied = 0; for (let i = 0; i < 40; i++) { const p = { ...T.CUR, id: 't' + i, date: new Date(Date.UTC(1970, 0, 1 + i * 397)).toISOString().slice(0, 10), time: '05:07' }; T.CHARTS.splice(0, Infinity, p); T.loadChart(p); el.innerHTML = T.WX_PANE.wxdeg(); const n = {}; el.querySelectorAll('tr').forEach(r => { const c = r.children[2]; if (c && c.tagName === 'TD') n[c.textContent] = (n[c.textContent] || 0) + 1; }); const m = Math.max(...Object.values(n)), who = Object.keys(n).filter(k => n[k] === m), say = [...el.querySelectorAll('p')].find(x => /most degrees/.test(x.textContent)).textContent; if (who.length > 1) tied++; for (const k of who) if (!say.includes(`${k} has those of`)) bad.push(p.date + ': ' + k); } return { bad, tied }; });
   expect(ties.bad).toEqual([]); expect(ties.tied).toBeGreaterThan(3);
+});
+
+test('the lens names the devis in the newer Vedic panels, and the classical lens does not', async ({ page }) => {
+  await openInside(page); await load(page, ANN);
+  const got = await page.evaluate(() => { const all = () => ['badhaka', 'joined', 'loka'].map(k => T.JY_EXTRA[k]()).join(''); T.S.shakta = true; const a = all(); T.S.shakta = false; const b = all(); T.S.shakta = true; return [/Tara|Kali|Kamala/.test(a), /Tara|Kali|Kamala/.test(b)]; });
+  expect(got).toEqual([true, false]);
+});
+
+// Places worked out with Swiss Ephemeris (Moshier, Lahiri) for the made-up chart ANN at three times of the same morning, and the verses followed by hand from them.
+test('the Vedic panels give the values worked out for one made-up chart', async ({ page }) => {
+  await openInside(page); const look = async (time, node = 'true') => { await load(page, { ...ANN, time }); return page.evaluate(node => { T.S.shakta = false; T.setNode(node); T.clearCache(); const el = document.createElement('div'), o = {}; for (const k of ['bhrigu', 'badhaka', 'pushkara', 'joined', 'loka']) { el.innerHTML = T.JY_EXTRA[k](); el.querySelectorAll('br').forEach(b => b.replaceWith(' ')); const txt = e => e.textContent.replace(/\s+/g, ' ').trim(); o[k] = { all: txt(el), kv: Object.fromEntries([...el.querySelectorAll('.kv > div')].map(d => [txt(d.children[0]), txt(d.children[1])])), rows: [...el.querySelectorAll('tr')].map(r => [...r.children].map(txt)) }; } T.setNode('true'); return o; }, node); };
+  const S = ['Ari', 'Tau', 'Gem', 'Can', 'Leo', 'Vir', 'Lib', 'Sco', 'Sag', 'Cap', 'Aqu', 'Pis'], lon = t => { const [, d, m, s] = t.match(/(\d+)°(\d+)′? ?(\w{3})/); return S.indexOf(s) * 30 + +d + m / 60; }, from = (o, q) => o.loka.rows.find(r => r[0] === q)[1];
+  const a = await look('05:07'), b = await look('09:00'), c = await look('04:00'), leo = await look('23:45'), mean = await look('05:07', 'mean'), none = await look(null);
+  expect(Math.abs(lon(a.bhrigu.kv['Bhrigu Bindu']) - 354.426)).toBeLessThan(0.03); expect(a.bhrigu.kv.House).toBe('4th'); expect(Math.abs(lon(b.bhrigu.kv['Bhrigu Bindu']) - 355.648)).toBeLessThan(0.03); expect(Math.abs(lon(mean.bhrigu.kv['Bhrigu Bindu']) - 354.974)).toBeLessThan(0.03); expect(mean.bhrigu.all).toContain('the mean node');
+  expect(a.badhaka.kv['The house']).toBe('7th, Gemini'); expect(a.badhaka.kv['Its lord']).toMatch(/Mercury.*Sagittarius, the 1st/); expect(a.badhaka.kv.Holds).toContain('Moon'); expect(b.badhaka.kv['The house']).toBe('11th, Scorpio'); expect(b.badhaka.kv.Holds).toBe('nobody');
+  const fed = o => o.pushkara.rows.filter(r => /nourishing/.test(r[2])).map(r => r[0].split(' ')[0] + (/ninth/.test(r[2]) ? ' ninth' : '') + (/degree/.test(r[2]) ? ' degree' : '')); expect(fed(a)).toEqual(['Neptune ninth degree', 'Pluto ninth']); expect(fed(b)).toEqual(['Moon ninth', 'Neptune ninth degree', 'Pluto ninth']); expect(fed(none).join()).not.toContain('Moon'); expect(none.pushkara.all).toContain('she is left out');
+  expect(a.joined.all).toMatch(/Jupiter for the self, or life itself, in Cancer/); expect(a.joined.rows.filter(r => /^South Node/.test(r[0])).map(r => r[1])).toEqual(['in the same sign', 'opposite', 'opposite']); expect(a.joined.rows.filter(r => /Saturn/.test(r[0])).map(r => r[1])).toEqual(['opposite', 'in the same sign']);
+  // the lights are in the drekkanas of Mars and Venus; the Moon, Mars and Jupiter hold the 6th, 7th and 8th at 05:07, the Moon and Jupiter at 09:00
+  expect(from(a, 'Came from')).toMatch(/^Pitriloka/); expect(from(b, 'Came from')).toMatch(/^Tiryagloka/); for (const o of [a, b]) expect(from(o, 'Goes to')).toMatch(/^Devaloka/); expect(a.loka.all).toMatch(/Moon.*Mars.*Jupiter.* in the 6th, 7th or 8th/);
+  expect(a.loka.all).toMatch(/The lord of the 12th is Mars.*, in Taurus/); expect(a.loka.all).toContain('No planet is tied to the 12th'); expect(b.loka.all).toMatch(/The lord of the 12th is Jupiter.*, in Cancer\. It points upward, because it is exalted/);
+  const at = o => Object.fromEntries(o.loka.rows.filter(r => /12th/.test(r[1]) && r.length === 3 && !/^(Came|Goes)/.test(r[0])).map(r => [r[0].split(' ')[0], r[2]])); expect(at(b)).toMatchObject({ Sun: 'Kailasa', Mercury: 'Vaikuntha', Ketu: 'Naraka' }); expect(Object.keys(at(b))).toHaveLength(3);
+  expect(a.loka.all).toContain('is exalted in the 8th'); expect(b.loka.all).toContain('is exalted in the 7th'); expect(c.loka.all).not.toContain('gives that as release'); expect(leo.loka.all).toContain('Ketu is in the 12th, with Jupiter beside him'); for (const o of [a, b, c]) expect(o.loka.all).not.toContain('a mark of moksha');
+  // without a birth time: the warning stands above the table, outside the closed note, and what it says of the dates is so
+  const warn = async (time, date = ANN.date) => { await load(page, { ...ANN, date, time }); return page.evaluate(() => ['bhrigu', 'pushkara', 'joined'].map(k => { const el = document.createElement('div'); el.innerHTML = T.JY_EXTRA[k](); el.querySelectorAll('details').forEach(d => d.remove()); return el.textContent.includes('Without a birth time'); })); };
+  expect(await warn(null)).toEqual([true, true, false]); expect(await warn(null, '1991-01-02')).toEqual([true, true, true]); expect(await warn('05:07')).toEqual([false, false, false]);
+  const early = await look('00:00'), late = await look('23:59'), noon = await look('12:00'), sat = x => x.bhrigu.rows.filter(r => r[1] === 'Saturn' && r[2] === 'on it').map(r => Date.parse(r[0].replace(/ Show.*/, '')) / 864e5), off = x => Math.min(...sat(x).flatMap(t => sat(noon).map(u => Math.abs(t - u)))); for (const x of [early, late]) { expect(off(x)).toBeGreaterThan(20); expect(off(x)).toBeLessThan(300); }
+  for (const x of [early, late]) expect(Math.abs((lon(x.bhrigu.kv['Bhrigu Bindu']) - lon(noon.bhrigu.kv['Bhrigu Bindu']) + 540) % 360 - 180)).toBeLessThan(3.9); expect(none.bhrigu.kv.House).toBeUndefined(); expect(none.bhrigu.kv['Within 6° at birth']).not.toMatch(/(^|, )Moon/);
 });
 
 test.describe('in the four places', () => {

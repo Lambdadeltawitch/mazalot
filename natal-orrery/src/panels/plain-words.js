@@ -64,7 +64,12 @@ const PLAIN = {
   wxtrip: 'Names the planets that rule the earlier and the later part of life, and the one that helps in both.',
   wxdoors: 'Shows what stands in the places the Greeks gave to death and what follows it.',
   bmclock: 'Gives the dates on which the Black Moon returns to her birth place or stands across from it.',
+  bhrigu: 'Finds the halfway point of Rahu and the Moon, and what will pass over it.',
   kakshya: 'Shows in which weeks Saturn or Jupiter gives what the chart promises.',
+  badhaka: 'Names the house and planet that stand in this chart\'s way.',
+  pushkara: 'Finds the planets that stand in a nourishing part of their sign.',
+  joined: 'Reads three planets by the company they keep, with no houses.',
+  loka: 'Gives what two old textbooks say of where a soul came from and goes next.',
   hebrew: 'The birth date in the Hebrew calendar, with the letters and readings tied to it.', babylon: 'The chart as a scribe of Babylon might have written it.', persia: 'The birth day in the Zoroastrian calendar, and the planets the Persian astrologers would have watched.'
 };
 // goes under the title of the panel's first box
