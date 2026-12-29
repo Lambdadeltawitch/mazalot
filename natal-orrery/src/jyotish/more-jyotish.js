@@ -27,9 +27,9 @@ mjSet('kakshya', 'Kakshya', () => {
 mjSet('badhaka', 'Badhaka', () => {
   if (tu()) return jyNeedTime('Badhaka');
   const lag = v5Lag(), B = XC.badhaka(lag), l = RULER[B.sign], occ = JY_PL.filter(id => v5Sgn(id) === B.sign), kind = ['moving', 'fixed', 'dual'][lag % 3];
-  let h = `<p class="lead">Every rising sign has one house that stands in its way, called the badhaka. The trouble it brings is the kind with no plain cause, and the tradition answers it with worship and not with effort.</p>`;
-  h += `<div class="kv"><div><b>The house</b><span>${ord(B.house)}, ${SIGNS[B.sign]}</span></div><div><b>Its lord</b><span>${grahaCell(l)}, in ${SIGNS[v5Sgn(l)]}, the ${ord(v5H(l))}</span></div><div><b>Holds</b><span>${occ.length ? mjNames(occ) : 'nobody'}</span></div></div>`;
-  h += GUESS_S('badhaka', `${SIGNS[lag]} is a ${kind} sign. For a moving rising sign the badhaka is the 11th house, for a fixed one the 9th, for a dual one the 7th.`);
+  let h = `<p class="lead">Every rising sign has one house that stands in its way, called the badhaka. The trouble it brings is the kind with no plain cause, and the tradition answers it with worship and not with effort. Every chart has one, fixed by the rising sign alone, so having it marks nothing out.</p>`;
+  h += `<div class="kv"><div><b>The house</b><span>${ord(B.house)}, ${SIGNS[B.sign]}</span></div><div><b>Its lord</b><span>${grahaCell(l)}, in ${SIGNS[v5Sgn(l)]}, the ${ord(v5H(l))} house</span></div><div><b>Planets in it</b><span>${occ.length ? mjNames(occ) : 'none'}</span></div></div>`;
+  h += GUESS_S('badhaka', `${SIGNS[lag]} is a ${kind} sign. For a moving rising sign the badhaka is the 11th house, for a fixed one the 9th, for a dual one the 7th. ¶The source¶Prasna Marga is a book on charts cast for a question; reading the badhaka from a birth chart is later practice.`);
   return box('Badhaka: what stands in the way', h);
 });
 mjSet('pushkara', 'Pushkara', () => {
