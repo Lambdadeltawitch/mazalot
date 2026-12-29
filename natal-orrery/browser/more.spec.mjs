@@ -173,11 +173,15 @@ test('Zi Wei keeps a set direction only while Da Yun does, and counts age by the
   await openInside(page); await load(page, ANN);
   const got = await page.evaluate(() => {
     const ages = g => { localStorage.setItem('natal-orrery.bzsex', JSON.stringify({ a: g })); T.clearCache(); return [...T.WS_PANE.ziwei().matchAll(/<td>(\d+ to \d+)/g)].map(m => m[1]).join(); };
+    const fwd = ages({ g: 'other', dir: 'fwd' }), back = ages({ g: 'other', dir: 'back' });
     const woman = ages({ g: 'woman', dir: '' }), kept = ages({ g: 'woman', dir: 'fwd' }), kept2 = ages({ g: 'woman', dir: 'back' });
     ages({ g: 'man', dir: '' }); T.S.date = new Date(Date.UTC(2031, 11, 28, 12)); T.clearCache();
     const now = T.WS_PANE.ziwei().match(/<td>(\d+) to (\d+) <span[^>]*>now</);
-    return { woman, kept, kept2, now: now && now.slice(1).map(Number) };
+    T.S.date = new Date(Date.UTC(2032, 2, 1, 12)); T.clearCache();
+    const later = T.WS_PANE.ziwei().match(/<td>(\d+) to (\d+) <span[^>]*>now</);
+    return { fwd, back, woman, later: later && later.slice(1).map(Number), kept, kept2, now: now && now.slice(1).map(Number) };
   });
+  expect(got.fwd).not.toBe(got.back); expect(got.later[0]).toBeLessThanOrEqual(43); expect(got.later[1]).toBeGreaterThanOrEqual(43);
   expect(got.woman).not.toBe(''); expect(got.kept).toBe(got.woman); expect(got.kept2).toBe(got.woman);
   // born 1 January 1991, still in the Chinese year 1990: aged 42 in December 2031
   expect(got.now[0]).toBeLessThanOrEqual(42); expect(got.now[1]).toBeGreaterThanOrEqual(42);
@@ -186,8 +190,10 @@ test('Zi Wei keeps a set direction only while Da Yun does, and counts age by the
 test('in public mode the World panels of Chart show, without minutes from the highest point or a word about latitude', async ({ page }) => {
   await openInside(page); await load(page, ANN);
   const got = await page.evaluate(WS => { T.S.redact = true; T.clearCache(); const all = Object.fromEntries(WS.map(k => [k, T.WS_PANE[k]()])); return all; }, WS);
-  for (const k of WS) expect(got[k], k).not.toMatch(/Testville|Nowhere|Pacific\/Auckland|174\.8|36\.9|hidden in public mode<\/p><\/div>$/);
-  expect(got.ziqpu).not.toMatch(/\d+ minutes|\d+ h \d+ min/);
+  for (const k of WS) expect(got[k], k).not.toMatch(/Testville|Nowhere|Pacific\/Auckland|174\.8|36\.9/);
+  for (const k of WS) expect(got[k].replace(/<[^>]+>/g, ' ').length, k).toBeGreaterThan(300);
+  expect(got.ziqpu).not.toMatch(/\d+ minutes|\d+ (h|min)\b/); expect(got.ziqpu).toContain('How far from it is hidden');
+  expect(await page.evaluate(() => { T.S.redact = false; T.clearCache(); return T.WS_PANE.ziqpu(); })).toMatch(/\d+ min/);
   await load(page, { ...ANN, lat: 74 });
-  expect(await page.evaluate(() => { T.S.redact = true; T.clearCache(); return T.WS_PANE.mandaean(); })).not.toContain('latitude');
+  expect(await page.evaluate(() => { T.S.redact = true; T.clearCache(); return T.WS_PANE.mandaean(); })).toContain('cannot be counted for this birth');
 });
