@@ -22,11 +22,11 @@ const TOOL_ROWS = [
     ['jyotish:panchanga'], ['jyotish:adhana'], ['jyotish:yogas'], ['jyotish:doshas'], ['jyotish:shadbala'], ['jyotish:ashtaka'], ['jyotish:sudarsana'], ['jyotish:natures'], ['jyotish:argala'], ['jyotish:arudha'], ['jyotish:joined'], ['jyotish:loka'],
     ['jyotish:points'], ['jyotish:sahams'], ['jyotish:release'], ['jyotish:hold'], ['jyotish:bhrigu'], ['jyotish:badhaka'], ['jyotish:pushkara'], ['jyotish:sbc'], ['jyotish:kota'], ['jyotish:trident'], ['jyotish:directions'], ['jyotish:chakra'], ['jyotish:vpair'], ['jyotish:cooc'], ['jyotish:ayanamsa'], ['jyotish:tally']]],
   ['Chart', 'World', [
-    ['world:hebrew'], ['world:bazi'], ['world:bazi#Da Yun', 'Da Yun: the luck pillars', 'Gives the ten-year chapters of a BaZi chart.', 'chinese four pillars'], ['world:tibet'], ['world:maya'], ['world:persia'],
+    ['world:hebrew'], ['world:bazi'], ['world:bazi#Da Yun', 'Da Yun: the luck pillars', 'Gives the ten-year chapters of a BaZi chart.', 'chinese four pillars'], ['world:ziwei'], ['world:tibet'], ['world:maya'], ['world:persia'],
     ['world:persia#The victor of the chart', 'The victor of the chart', 'Finds the planet with the most say in the chart, by the Persian count.', 'almuten figuris'],
     ['world:persia#The great conjunctions', 'The great conjunctions', 'Gives the meetings of Jupiter and Saturn around the birth.', 'persian'],
     ['world:babylon'], ['world:manazil'], ['world:xiu'], ['world:egdecans'], ['world:mulapin'], ['world:ziqpu'],
-    ['world:ziwei'], ['world:scrolls'], ['world:solomon'], ['world:goetia'], ['world:mandaean']]],
+    ['world:scrolls'], ['world:solomon'], ['world:goetia'], ['world:mandaean']]],
   ['Chart', 'Your layer', [['yours:gana'], ['yours:knots'], ['yours:ishta'], ['yours:qliph'], ['yours:chakras'], ['yours:gates']]],
   ['Timing', 'Now', [
     ['timing:now#The sky', 'The sky on the date', 'Gives the Moon, the day ruler and the planetary hour for the chosen date.', 'phase sunrise sunset now'],

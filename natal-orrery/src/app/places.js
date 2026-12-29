@@ -9,7 +9,7 @@ const PLACE_LISTS = {
       ['Stars', ['western:wxstar', 'pro:parans', 'alfonsine:hits', 'alfonsine:parans', 'alfonsine:stars', 'alfonsine:consts']], ['Places', ['pro:acg', 'western:wxlocal']]]],
     ['Vedic', [['Birth day', ['jyotish:panchanga', 'jyotish:adhana']], ['Strength and patterns', ['jyotish:yogas', 'jyotish:doshas', 'jyotish:shadbala', 'jyotish:ashtaka', 'jyotish:sudarsana', 'jyotish:natures', 'jyotish:argala', 'jyotish:arudha', 'jyotish:joined', 'jyotish:loka']],
       ['Points', ['jyotish:points', 'jyotish:sahams', 'jyotish:release', 'jyotish:hold', 'jyotish:bhrigu', 'jyotish:badhaka', 'jyotish:pushkara']], ['Wheels and grids', ['jyotish:sbc', 'jyotish:kota', 'jyotish:trident', 'jyotish:directions', 'jyotish:chakra']], ['Vargas and systems', ['jyotish:vpair', 'jyotish:cooc', 'jyotish:ayanamsa', 'jyotish:tally']]]],
-    ['World', [['Birth in other calendars', ['world:hebrew', 'world:bazi', 'world:tibet', 'world:maya', 'world:persia', 'world:babylon', 'world:ziwei', 'world:mandaean']], ['Stars and Moon stations', ['world:manazil', 'world:xiu', 'world:egdecans', 'world:mulapin', 'world:ziqpu']], ['Books and scrolls', ['world:scrolls', 'world:solomon', 'world:goetia']]]],
+    ['World', [['Birth in other calendars', ['world:hebrew', 'world:bazi', 'world:ziwei', 'world:tibet', 'world:maya', 'world:persia', 'world:babylon', 'world:mandaean']], ['Stars and Moon stations', ['world:manazil', 'world:xiu', 'world:egdecans', 'world:mulapin', 'world:ziqpu']], ['Books and scrolls', ['world:scrolls', 'world:solomon', 'world:goetia']]]],
     ['Your layer', [['', ['yours:gana', 'yours:knots', 'yours:ishta', 'yours:qliph', 'yours:chakras', 'yours:gates']]]]],
   timing: [
     ['', [['', ['timing:now=Now']]]],
