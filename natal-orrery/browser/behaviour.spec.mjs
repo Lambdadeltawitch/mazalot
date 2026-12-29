@@ -561,6 +561,15 @@ test('a browser that had the separate manazil ring on gets the named ring, in th
   }
 });
 
+for (const [sharp, kind] of [[2.25, 'rm'], [1, 'rn']]) test.describe(`a 1707x833 window at ${sharp} dots to a pixel`, () => {
+  test.use({ viewport: { width: 1707, height: 833 }, deviceScaleFactor: sharp, isMobile: false });
+  test(`the mansion rings show ${kind === 'rm' ? 'names' : 'numbers'}`, async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('natal-orrery.threads', '{"stars":true}')); await openChart(page, { controls: false });
+    const got = await page.evaluate(() => ({ w: document.querySelector('.wzoom').clientWidth, kinds: [...new Set([...document.querySelectorAll('.rlab > g')].filter(g => g.getClientRects().length).map(g => g.getAttribute('class')))] }));
+    expect(got.w).toBeGreaterThanOrEqual(540); expect(got.w).toBeLessThan(620); expect(got.kinds).toEqual([kind]);
+  });
+});
+
 test('the mansion rings show what fits: numbers on a small wheel, names on a larger one, and always the names in a saved picture', async ({ page }, info) => {
   const latin = info.project.name === 'Latin fonts only'; test.skip(latin && process.platform !== 'linux', 'only Linux browsers read latin-fonts.conf');
   await page.addInitScript(() => localStorage.setItem('natal-orrery.threads', '{"stars":true}')); await openChart(page);

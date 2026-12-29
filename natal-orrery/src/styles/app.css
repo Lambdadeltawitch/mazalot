@@ -337,6 +337,8 @@ svg.hl-on .pt:not(.hl){opacity:.22}svg.hl-on line.asp:not(.hl){opacity:.05}svg.h
 .rlab .rn,.rlab .rm{display:none}
 @container (max-width:1199px){.rlab .rl{display:none} .rlab .rm{display:inline}}
 @container (max-width:619px){.rlab .rm{display:none} .rlab .rn{display:inline}}
+/* a sharp screen keeps the names readable on a smaller wheel: a 4K screen at 225% is 1707x960, which leaves the wheel about 550px */
+@media (min-resolution:1.5dppx){ @container (min-width:540px) and (max-width:619px){.rlab .rm{display:inline} .rlab .rn{display:none}} }
 .wzoom.exporting .rlab .rl{display:inline}.wzoom.exporting .rlab :is(.rn,.rm){display:none}
 .mansnote{margin:0 0 8px}.mansnote p{margin:0 0 6px}
 .legend{margin:0 0 12px; padding:12px 14px}.legend th{text-align:left; white-space:nowrap; vertical-align:top; padding:4px 12px 4px 0; font-weight:600}.legend td{padding:4px 0; font-size:13px}
