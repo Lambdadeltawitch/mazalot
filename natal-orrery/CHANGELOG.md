@@ -11,6 +11,7 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 - New in Timing, for periods and returns: Balbillus, the Age point of the Hubers, The Moon meets herself (kinetic lunar returns), Rounds of Venus and the Black Moon clock.
 - New in Chart, under Western: Degree by degree (twelfth-parts, lords of the degrees, Sabian numbers), Portrait of a point, From the Sun, Lords of the light, After death: the Greek places, and Local space.
 - New in Chart, under Vedic: Bhrigu Bindu, Badhaka, Pushkara, Joined planets, and Where the soul goes, which gives what two old textbooks say and where they disagree.
+- New in Chart, under World: Zi Wei Dou Shu, the Mandaean birth sign, Stars overhead (ziqpu), the Dead Sea Scrolls, the Testament of Solomon and the Goetia by decan.
 - Each of them starts in Advanced, and says at its foot what its method rests on and what is this page's own reading.
 - Fixed: "Show on wheel" in a table stays on one line. On a phone it was squeezed into two or three.
 - The menu has a Settings section that opens the house system and ayanamsa, the node choice and the orbs, and the transit flag is one line with a count under the wheel (See transit flags, or See all on a phone, gives it in full). On a phone, Save and open stays at the foot of the birth form.
