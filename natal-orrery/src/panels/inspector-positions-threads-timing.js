@@ -221,7 +221,7 @@ function positions(L) {
   const rows = [];
   const pts = L.outer && L.name !== 'draconic' && L.name !== 'return' ? L.outer : L.inner;
   if (LAYERS[L.name].n) {
-    const n = LAYERS[L.name].n, hasDei = [3, 10, 12, 16, 20, 24, 30, 40, 45, 60].includes(n);
+    const n = LAYERS[L.name].n, hasDei = [3, 10, 12, 16, 20, 24, 30, 32, 40, 45, 60].includes(n);
     for (const p of L.inner) {
       const v = p.varga, h = ((v.sign - L.vlag + 12) % 12) + 1;
       const cells = [glyphHTML(p.id) + ' ' + esc(nm(p.id)), posShort(p.sid), SIGNS[v.sign], tu() ? '—' : h];
@@ -231,7 +231,7 @@ function positions(L) {
       rows.push(tr(cells, `class="click" tabindex="${rows.length ? '-1' : '0'}" aria-describedby="kb-hint" data-key="${p.key}" data-id="${p.id}"`));
     }
     const heads = ['Point', 'Natal sidereal', `${L.name} sign`, 'House'].concat(hasDei ? [lensHead('varga')] : [], [lensHead('graha')], ['To edge']);
-    return box(`${L.name} positions`, table(heads, rows) + '<p class="tiny">"To edge" is the distance to the nearest varga boundary: under about 0.1° can shift with another ayanamsa, and high division lagnas shift within seconds or minutes of birth time.</p>') + nodeBox(L) + frameBox();
+    return box(`${L.name} positions`, cautionHTML(L.name) + table(heads, rows) + '<p class="tiny">"To edge" is the distance to the nearest varga boundary: under about 0.1° can shift with another ayanamsa, and high division lagnas shift within seconds or minutes of birth time.</p>') + nodeBox(L) + frameBox();
   }
   for (const p of pts) {
     const nk = E.nak(p.sid);

@@ -5,6 +5,7 @@
   const NAK = ['Ashwini','Bharani','Krittika','Rohini','Mrigashira','Ardra','Punarvasu','Pushya','Ashlesha','Magha','Purva Phalguni','Uttara Phalguni','Hasta','Chitra','Swati','Vishakha','Anuradha','Jyeshtha','Mula','Purva Ashadha','Uttara Ashadha','Shravana','Dhanishta','Shatabhisha','Purva Bhadrapada','Uttara Bhadrapada','Revati'];
   const NAK_LORD = ['Ketu','Venus','Sun','Moon','Mars','Rahu','Jupiter','Saturn','Mercury'];
   const DASHA_YEARS = { Ketu: 7, Venus: 20, Sun: 6, Moon: 10, Mars: 7, Rahu: 18, Jupiter: 16, Saturn: 19, Mercury: 17 };
+  const D32_DEI = ['Brahmi', 'Maheshvari', 'Kaumari', 'Vaishnavi', 'Varahi', 'Indrani', 'Chamunda', 'Mahalakshmi'];
   const D20_ODD = ['Kali','Gauri','Jaya','Lakshmi','Vijaya','Vimala','Sati','Tara','Jvalamukhi','Shveta','Lalita','Bagalamukhi','Pratyangira','Shachi','Raudri','Bhavani','Varada','Jaya','Tripura','Sumukhi'];
   const D20_EVEN = ['Daya','Medha','Chinnamasta','Pishachini','Dhumavati','Matangi','Bala','Bhadra','Aruna','Anala','Pingala','Chuchuka','Ghora','Varahi','Vaishnavi','Sita','Bhuvaneshvari','Bhairavi','Mangala','Aparajita'];
   const D12_DEI = ['Ganesha','Ashvini Kumaras','Yama','Ahi (the Serpent)'];
@@ -296,6 +297,8 @@
     if (n === 8) { const p = Math.floor(d / 3.75); return { sign: ([0, 8, 4][s % 3] + p) % 12, part: p, edge: Math.min(d - p * 3.75, (p + 1) * 3.75 - d) }; }
     if (n === 11 || n === 81 || n === 108 || n === 150) { const w = 30 / n, p = Math.floor(d / w); return { sign: Math.floor(sid / w) % 12, part: p, edge: Math.min(d - p * w, (p + 1) * w - d) }; }
     if (n === 27) { const w = 30 / 27, p = Math.floor(d / w); return { sign: ([0, 3, 6, 9][s % 4] + p) % 12, part: p, edge: Math.min(d - p * w, (p + 1) * w - d) }; }
+    // D32 is this page's own: the 8th house again, two rounds on (32 = 24 + 8, as 20 = 12 + 8); it starts in the water signs in the order D20 uses for the fire signs, and even signs are counted backwards
+    if (n === 32) { const w = 30 / 32, p = Math.floor(d / w), odd = s % 2 === 0; return { sign: ([3, 11, 7][s % 3] + (odd ? p : 36 - p)) % 12, part: p, deity: D32_DEI[odd ? p % 8 : 7 - (p % 8)], edge: Math.min(d - p * w, (p + 1) * w - d) }; }
     if (n === 45) { const w = 30 / 45, p = Math.floor(d / w); return { sign: ([0, 4, 8][s % 3] + p) % 12, part: p, deity: D45_DEI[([0, 1, 2][s % 3] + p) % 3], edge: Math.min(d - p * w, (p + 1) * w - d) }; }
     if (n === 144) { const p1 = Math.floor(d / 2.5), l12 = ((s + p1) % 12) * 30 + (d - p1 * 2.5) * 12, s2 = Math.floor(l12 / 30), d2 = l12 % 30, p2 = Math.floor(d2 / 2.5); return { sign: (s2 + p2) % 12, part: p1 * 12 + p2, edge: Math.min(d2 - p2 * 2.5, (p2 + 1) * 2.5 - d2) / 12 }; }
     throw new Error('varga ' + n);
