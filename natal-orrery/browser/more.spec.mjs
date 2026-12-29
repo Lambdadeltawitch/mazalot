@@ -95,10 +95,10 @@ test('the World panels give the values worked out for one made-up chart, and say
   await openInside(page); const look = async rec => { await load(page, rec); return page.evaluate(() => { const el = document.createElement('div'), o = {}, txt = e => e.textContent.replace(/\s+/g, ' ').trim(); for (const k of ['scrolls', 'solomon', 'goetia', 'ziqpu', 'mandaean']) { el.innerHTML = T.WS_PANE[k](); el.querySelectorAll('details').forEach(d => d.remove()); el.querySelectorAll('br').forEach(b => b.replaceWith(' ')); o[k] = { all: txt(el), rows: [...el.querySelectorAll('tr')].map(r => [...r.children].map(txt)) }; } return o; }); };
   const a = await look(ANN), none = await look({ ...ANN, time: null }), row = (o, k, q) => o[k].rows.find(r => r[0].startsWith(q));
   // rising 25.69° Sagittarius by the tropics, 1.96° by Lahiri; 15 Tevet, a month that opens in Aquarius
-  expect(row(a, 'scrolls', 'Tropical').slice(1)).toEqual(['Sagittarius', '7 of 9 in the house of light 1 of 9 in the pit of darkness', 'the 8th part, 71% risen']); expect(row(a, 'scrolls', 'Sidereal').slice(1)).toEqual(['Sagittarius', '0 of 9 in the house of light 8 of 9 in the pit of darkness', 'the 1st part, 59% risen']);
+  expect(row(a, 'scrolls', 'Tropical').slice(1)).toEqual(['Sagittarius', '7 of 9 in the house of light 1 of 9 in the pit of darkness 1 of 9 on the horizon: the 8th part, 71% risen']); expect(row(a, 'scrolls', 'Sidereal').slice(1)).toEqual(['Sagittarius', '0 of 9 in the house of light 8 of 9 in the pit of darkness 1 of 9 on the horizon: the 1st part, 59% risen']);
   expect(a.scrolls.all).toMatch(/Born on 15 Tevet 5751\. By the scroll the Moon is in Leo on that day\. By the sky \(tropical\) she was in Cancer/);
   // the Sun in the 28th ten degrees, the Moon in the 10th; born by night
-  expect(row(a, 'solomon', 'Sun')[1]).toBe('Harpax'); expect(row(a, 'solomon', 'Moon')[1]).toBe('Metathiax'); expect(row(a, 'goetia', 'Sun')[1]).toMatch(/^Haures 64, duke/); expect(row(a, 'goetia', 'Sun')[2]).toMatch(/^Berith 28, duke/); expect(row(a, 'goetia', 'Moon')[1]).toMatch(/^Bifrons 46, earl/);
+  expect(row(a, 'solomon', 'Sun')[1]).toBe('Harpax'); expect(row(a, 'solomon', 'Moon')[1]).toBe('Metathiax'); expect(row(a, 'goetia', 'Sun')[1]).toMatch(/^Haures no\. 64, duke/); expect(row(a, 'goetia', 'Sun')[2]).toMatch(/^Berith no\. 28, duke/); expect(row(a, 'goetia', 'Moon')[1]).toMatch(/^Bifrons no\. 46, earl/);
   expect(a.ziqpu.all).toContain('Closest to its highest point: the chest of the Lion (Regulus), 18 minutes after'); expect(a.ziqpu.rows.slice(1).map(r => r[1])).toContain('Izar'); expect(row(a, 'ziqpu', 'ŠU.PA')[2]).toBe('3 h 49 min to go'); expect(row(a, 'ziqpu', 'the tail of the Lion')[2]).toBe('1 h 23 min to go');
   // before dawn, so the day is still Monday 31 December, the 10th of Sartana, in its 23rd hour
   for (const w of ['10 Sartana', 'Sin (Moon)', 'the 23rd from dawn, of Kiwan (Saturn)', 'Silmia (Gemini)']) expect(a.mandaean.all).toContain(w); expect(a.mandaean.all).toMatch(/Number ?3/);
@@ -107,7 +107,7 @@ test('the World panels give the values worked out for one made-up chart, and say
 
 test('Zi Wei: the ten-year periods wait for the choice, which Da Yun shares, and man and woman run opposite ways', async ({ page }) => {
   await openInside(page); await load(page, ZEB);
-  const got = await page.evaluate(() => { const ages = () => [...T.WS_PANE.ziwei().matchAll(/<td>(\d+) to \d+<\/td>/g)].map(m => +m[1]), set = g => localStorage.setItem('natal-orrery.bzsex', JSON.stringify({ [T.CUR.id]: { g } })); const none = ages(); set('woman'); const w = ages(); set('man'); const m = ages(); return { none, w, m }; });
+  const got = await page.evaluate(() => { const ages = () => [...T.WS_PANE.ziwei().matchAll(/<td>(\d+) to \d+(?: <span[^>]*>now<\/span>)?<\/td>/g)].map(m => +m[1]), set = g => localStorage.setItem('natal-orrery.bzsex', JSON.stringify({ [T.CUR.id]: { g } })); const none = ages(); set('woman'); const w = ages(); set('man'); const m = ages(); return { none, w, m }; });
   expect(got.none).toEqual([]); expect(got.w).toHaveLength(12); expect(got.m[0]).toBe(got.w[0]); expect(got.m[1]).toBe(got.w[11]); expect(got.m[11]).toBe(got.w[1]);
 });
 
@@ -167,4 +167,27 @@ test('what a reader must not miss stands outside the closed note', async ({ page
   const [deg, port] = await open(null, ['wxdeg', 'wxport']); expect(deg).toContain('Without a birth time'); expect(port).toContain('Without a birth time');
   const [deg2, port2, doors, sun] = await open('05:07', ['wxdeg', 'wxport', 'wxdoors', 'wxhelio']); expect(deg2 + port2).not.toContain('Without a birth time');
   expect(doors).toContain('None of this says when anyone dies'); expect(sun).toContain('Aspects within 3°'); expect(sun).not.toContain('Angles');
+});
+
+test('Zi Wei keeps a set direction only while Da Yun does, and counts age by the Chinese year', async ({ page }) => {
+  await openInside(page); await load(page, ANN);
+  const got = await page.evaluate(() => {
+    const ages = g => { localStorage.setItem('natal-orrery.bzsex', JSON.stringify({ a: g })); T.clearCache(); return [...T.WS_PANE.ziwei().matchAll(/<td>(\d+ to \d+)/g)].map(m => m[1]).join(); };
+    const woman = ages({ g: 'woman', dir: '' }), kept = ages({ g: 'woman', dir: 'fwd' }), kept2 = ages({ g: 'woman', dir: 'back' });
+    ages({ g: 'man', dir: '' }); T.S.date = new Date(Date.UTC(2031, 11, 28, 12)); T.clearCache();
+    const now = T.WS_PANE.ziwei().match(/<td>(\d+) to (\d+) <span[^>]*>now</);
+    return { woman, kept, kept2, now: now && now.slice(1).map(Number) };
+  });
+  expect(got.woman).not.toBe(''); expect(got.kept).toBe(got.woman); expect(got.kept2).toBe(got.woman);
+  // born 1 January 1991, still in the Chinese year 1990: aged 42 in December 2031
+  expect(got.now[0]).toBeLessThanOrEqual(42); expect(got.now[1]).toBeGreaterThanOrEqual(42);
+});
+
+test('in public mode the World panels of Chart show, without minutes from the highest point or a word about latitude', async ({ page }) => {
+  await openInside(page); await load(page, ANN);
+  const got = await page.evaluate(WS => { T.S.redact = true; T.clearCache(); const all = Object.fromEntries(WS.map(k => [k, T.WS_PANE[k]()])); return all; }, WS);
+  for (const k of WS) expect(got[k], k).not.toMatch(/Testville|Nowhere|Pacific\/Auckland|174\.8|36\.9|hidden in public mode<\/p><\/div>$/);
+  expect(got.ziqpu).not.toMatch(/\d+ minutes|\d+ h \d+ min/);
+  await load(page, { ...ANN, lat: 74 });
+  expect(await page.evaluate(() => { T.S.redact = true; T.clearCache(); return T.WS_PANE.mandaean(); })).not.toContain('latitude');
 });
