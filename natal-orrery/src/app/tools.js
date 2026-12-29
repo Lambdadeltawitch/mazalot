@@ -19,8 +19,8 @@ const TOOL_ROWS = [
     ['alfonsine:stars', 'Alfonsine star catalogue', 'Lists the fixed stars, with the nature each was given.', 'catalog'],
     ['alfonsine:consts', 'The 48 constellations', 'Lists the old constellations and the stars in each.'], ['pro:acg'], ['western:wxlocal']]],
   ['Chart', 'Vedic', [
-    ['jyotish:panchanga'], ['jyotish:adhana'], ['jyotish:yogas'], ['jyotish:doshas'], ['jyotish:shadbala'], ['jyotish:ashtaka'], ['jyotish:sudarsana'], ['jyotish:natures'], ['jyotish:argala'], ['jyotish:arudha'],
-    ['jyotish:points'], ['jyotish:sahams'], ['jyotish:release'], ['jyotish:hold'], ['jyotish:sbc'], ['jyotish:kota'], ['jyotish:trident'], ['jyotish:directions'], ['jyotish:chakra'], ['jyotish:vpair'], ['jyotish:cooc'], ['jyotish:ayanamsa'], ['jyotish:tally']]],
+    ['jyotish:panchanga'], ['jyotish:adhana'], ['jyotish:yogas'], ['jyotish:doshas'], ['jyotish:shadbala'], ['jyotish:ashtaka'], ['jyotish:sudarsana'], ['jyotish:natures'], ['jyotish:argala'], ['jyotish:arudha'], ['jyotish:joined'], ['jyotish:loka'],
+    ['jyotish:points'], ['jyotish:sahams'], ['jyotish:release'], ['jyotish:hold'], ['jyotish:bhrigu'], ['jyotish:badhaka'], ['jyotish:pushkara'], ['jyotish:sbc'], ['jyotish:kota'], ['jyotish:trident'], ['jyotish:directions'], ['jyotish:chakra'], ['jyotish:vpair'], ['jyotish:cooc'], ['jyotish:ayanamsa'], ['jyotish:tally']]],
   ['Chart', 'World', [
     ['world:hebrew'], ['world:bazi'], ['world:bazi#Da Yun', 'Da Yun: the luck pillars', 'Gives the ten-year chapters of a BaZi chart.', 'chinese four pillars'], ['world:tibet'], ['world:maya'], ['world:persia'],
     ['world:persia#The victor of the chart', 'The victor of the chart', 'Finds the planet with the most say in the chart, by the Persian count.', 'almuten figuris'],

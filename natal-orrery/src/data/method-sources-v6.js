@@ -48,5 +48,10 @@ Object.assign(METHOD_SRC, {
   wxtrip: [['classical text', 'Dorotheus, Carmen Astrologicum I.22; Vettius Valens, Anthology II.1-2']],
   wxdoors: [['classical text', 'the names and matters of the places, as in Vettius Valens and Paulus Alexandrinus'], ['classical text', 'Porphyry, On the Cave of the Nymphs'], ['this tool\'s interpretation', 'reading the two doors from a birth chart']],
   bmclock: [['software convention', 'the mean lunar apogee, carried to the ecliptic'], ['this tool\'s interpretation', 'treating its returns and oppositions as a calendar']],
-  kakshya: [['classical text', 'Phaladipika, the chapters on Ashtakavarga: the eight parts of a sign and their order']]
+  bhrigu: [['modern author', 'the point as taught in modern Jyotish, made known by C. S. Patel and credited to the Bhrigu school; no classical text was found for it']],
+  kakshya: [['classical text', 'Phaladipika, the chapters on Ashtakavarga: the eight parts of a sign and their order']],
+  badhaka: [['classical text', 'Prasna Marga, the houses of obstruction']],
+  pushkara: [['classical text', 'Jataka Parijata 1.58, which names the pushkara degrees'], ['modern author', 'C. S. Patel, Navamsa in Astrology, the ninths; modern lists, which differ on the degrees']],
+  joined: [['modern author', 'R. G. Rao, Bhrigu Nandi Nadi']],
+  loka: [['classical text', 'Varahamihira, Brihat Jataka 25.14-15'], ['classical text', 'Mantreswara, Phaladipika 14.22-23'], ['classical text', 'Brihat Parashara Hora Shastra 33.65-67, Ketu in the 12th']]
 });
