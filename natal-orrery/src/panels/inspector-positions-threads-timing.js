@@ -98,24 +98,25 @@ function inspectSel(sel, L) {
 // A composite has points of its own and no birth moment, so its cards read the layer's midpoints (L.inner) and never the active chart's birth data.
 // The Davison layer is read the same way. It does have a moment and a place of its own, midway between the two births, and those are not the active chart's either.
 const isComposite = L => ['composite', 'davison'].includes(L.name) && !!L.partner, jointWord = L => L.name === 'davison' ? 'Davison' : 'composite', jointCap = L => L.name === 'davison' ? 'Davison' : 'Composite', jointNoun = L => L.name === 'davison' ? 'Davison chart' : 'composite', jointDateWord = L => L.name === 'davison' ? 'Davison' : 'midpoint';
-const compositeNames = L => [chartName(CUR, 'Chart A'), chartName(L.partner.rec, 'Chart B')];
+// below this the people's places are too far apart for their mean to say much
+const AGREE_LOW = .5;
 function compositeOverview(L) {
   const at = id => L.inner.find(p => p.id === id), sg = (id, f) => { const p = at(id); return p ? SIGNS[Math.floor(p[f] / 30)] : 'none'; };
-  const [a, b] = compositeNames(L), asc = at('asc'), moon = at('moon'), near = (L.aspects || []).slice().sort((x, y) => x.orb - y.orb)[0];
+  const names = jointNames(L.joint), group = names.length > 2, loose = group ? L.inner.filter(p => p.agree < AGREE_LOW) : [], asc = at('asc'), moon = at('moon'), near = (L.aspects || []).slice().sort((x, y) => x.orb - y.orb)[0];
   const cell = (h, v) => `<div><b>${h}</b><span>${v}</span></div>`, signs = f => `☉ ${sg('sun', f)} · ☽ ${sg('moon', f)} · AC ${sg('asc', f)}`;
-  return box(`${jointCap(L)} chart`, `<div class="kv">${cell('Made from', `${esc(a)} + ${esc(b)}`)}${cell('Tropical', signs('trop'))}${cell('Sidereal', signs('sid'))}`
-    + cell('Chart lord', asc ? `${cap(RULER[Math.floor(asc.trop / 30)])} (tropical) · ${cap(RULER[Math.floor(asc.sid / 30)])} (Vedic)` : 'needs both birth times')
+  return box(`${jointCap(L)} chart`, `<div class="kv">${cell('Made from', names.map(esc).join(' + '))}${cell('Tropical', signs('trop'))}${cell('Sidereal', signs('sid'))}`
+    + cell('Chart lord', asc ? `${cap(RULER[Math.floor(asc.trop / 30)])} (tropical) · ${cap(RULER[Math.floor(asc.sid / 30)])} (Vedic)` : `needs ${group ? 'every birth time' : 'both birth times'}`)
     + (moon ? cell('Moon’s star', `${esc(E.nak(moon.sid).name)} · ${lensHead('nak')} ${esc(lensDeity('nak', E.nak(moon.sid).name))}`) : '')
     + (near ? cell('Closest aspect', `${esc(nm(near.a))} ${near.type} ${esc(nm(near.b))}, orb ${near.orbStr}`) : '')
     + cell('This layer', `${esc(LAYERS[L.name].group)} · ${esc(layerLabel(L))}`)
-    + `</div><p class="small">${L.name === 'davison' ? 'A Davison chart is the real sky of the moment midway between the two births, seen from the place midway between them. Nobody was born then, so no birth tithi or dasha is given.' : 'A composite is made of midpoints and has no birth moment, so it has no birth date, birth tithi or dasha.'} For those, open either person’s own chart.</p><p class="muted small">${esc(layerDesc(L.name))} Select a point, a house number or an aspect line on the wheel.</p>`);
+    + `</div><p class="small">${L.name === 'davison' ? group ? 'A Davison chart for a group is the real sky of the average moment of the births, seen from the average of the birthplaces. Nobody was born then, so no birth tithi or dasha is given.' : 'A Davison chart is the real sky of the moment midway between the two births, seen from the place midway between them. Nobody was born then, so no birth tithi or dasha is given.' : 'A composite is made of midpoints and has no birth moment, so it has no birth date, birth tithi or dasha.'} For those, open ${group ? 'each' : 'either'} person’s own chart.</p>${loose.length ? `<p class="small">Too spread out to average well: ${loose.map(p => esc(nm(p.id))).join(', ')}. In these the people stand far apart round the wheel, so the shared place says little. The Davison chart does not have this trouble.</p>` : ''}${group ? '<p class="small">This chart describes the group as one. It does not say how any two of the people get on: for that, pick a pair.</p>' : ''}<p class="muted small">${esc(layerDesc(L.name))} Select a point, a house number or an aspect line on the wheel.</p>`);
 }
 function compositeCard(p, L) {
-  const [a, b] = compositeNames(L), id = p.id, na = NAT[id], nb = L.partner.nat[id], [f, zod] = S.synSid ? ['sid', 'sidereal'] : ['trop', 'tropical'];
+  const names = jointNames(L.joint), id = p.id, na = NAT[id], nats = [NAT, ...L.joint.map(b => b.nat)], nb = L.partner.nat[id], group = names.length > 2, [f, zod] = S.synSid ? ['sid', 'sidereal'] : ['trop', 'tropical'];
   const cell = (h, v) => `<div><b>${h}</b><span>${v}</span></div>`;
   const asp = (L.aspects || []).filter(x => x.a === id || x.b === id).sort((x, y) => x.orb - y.orb).map(x => tr([`${x.glyph} ${x.type}`, esc(nm(x.a === id ? x.b : x.a)), x.orbStr]));
-  const wide = L.name === 'composite' && E.sep(na.trop, nb.trop) > 175 ? `<p class="small">The two places are nearly opposite, so the midpoint could as well stand on the other side of the wheel: a small change in either birth time can turn it over.</p>` : '';
-  return box(`<span class="g">${GLYPH[id] || ''}</span> ${esc(p.name)}`, `<div class="kv">${cell('Tropical', pos(p.trop))}${cell('Sidereal', sidLabel(p.sid))}${p.house ? cell(`${jointCap(L)} house`, p.house) : ''}${cell(`${esc(a)}, ${zod}`, pos(na[f]))}${cell(`${esc(b)}, ${zod}`, pos(nb[f]))}</div>${wide}`
+  const wide = group ? (L.name === 'composite' && p.agree != null ? `<p class="small">How closely their places agree: <b>${Math.round(p.agree * 100)}%</b>.${p.agree < AGREE_LOW ? ' They stand too far apart round the wheel for this average to say much.' : ''}</p>` : '') : L.name === 'composite' && E.sep(na.trop, nb.trop) > 175 ? `<p class="small">The two places are nearly opposite, so the midpoint could as well stand on the other side of the wheel: a small change in either birth time can turn it over.</p>` : '';
+  return box(`<span class="g">${GLYPH[id] || ''}</span> ${esc(p.name)}`, `<div class="kv">${cell('Tropical', pos(p.trop))}${cell('Sidereal', sidLabel(p.sid))}${p.house ? cell(`${jointCap(L)} house`, p.house) : ''}${names.map((n, i) => cell(`${esc(n)}, ${zod}`, nats[i][id] ? pos(nats[i][id][f]) : '—')).join('')}</div>${wide}`
     + (asp.length ? `<h4>In the ${jointNoun(L)}</h4>` + table(['Aspect', 'Point', 'Orb'], asp) : `<p class="muted small">No aspect within orb in the ${jointNoun(L)}.</p>`));
 }
 function overview(L) {
@@ -199,7 +200,7 @@ function pointCard(sel, L) {
 const TRUE_LILITH_NOTE = 'True Lilith is osculating: typically within 4′ of Swiss Ephemeris, up to 11′, limited by the Moon model.';
 function houseCard(n, L) {
   if (tu()) return box('Houses', '<p class="note" role="note">Houses are not shown because the birth time is unknown.</p>');
-  if (isComposite(L) && !L.cusps) return box('Houses', `<p class="note" role="note">This ${jointNoun(L)} has no houses, because one of the two charts has no birth time.</p>`);
+  if (isComposite(L) && !L.cusps) return box('Houses', `<p class="note" role="note">This ${jointNoun(L)} has no houses, because one of the ${L.joint.length > 1 ? '' : 'two '}charts has no birth time.</p>`);
   const hc = C.HOUSE_CUSPS[n - 1], note = isComposite(L) ? '' : noteHTML(noteOf("house" + n)) || NO_NOTES; // a house note belongs to the active chart
   const c = L.cusps ? L.cusps[n - 1] : NAT_CUSPS[n - 1], sgI = Math.floor(E.norm(c) / 30);
   const inH = (L.inner || []).filter(p => L.whole || !L.cusps ? Math.floor(E.norm(p.lon) / 30) === sgI : E.houseOf(p.lon, L.cusps) === n).map(p => nm(p.id));

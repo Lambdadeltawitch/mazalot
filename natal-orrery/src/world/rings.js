@@ -121,7 +121,7 @@ function cringGeom(L, STW) {
   return { r0, r1, H: r1 + 18 };
 }
 // the date the ring and its card are both drawn for: the birth's, or in a joint layer the Davison or midpoint date
-function cringDate(L) { return L && isComposite(L) ? new Date((BIRTH.date.getTime() + L.partner.date.getTime()) / 2) : BIRTH.date; }
+function cringDate(L) { return L && isComposite(L) ? jointDate(L.joint) : BIRTH.date; }
 function cringSVG(L, X, Y, G) {
   const fr = starsFrame(L), segs = cringSegs(S.cring, cringDate(L), L), on = S.sel && S.sel.kind === 'cr';
   let s = '<g>';

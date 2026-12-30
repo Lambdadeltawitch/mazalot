@@ -20,6 +20,13 @@ const THREAD_INFO = {
 const REL_LAYERS = ['synastry', 'composite', 'davison'];
 // the one place the partner is picked: the top of a Together panel in the four places, over the wheel or in the Synastry tab in the old layout
 const partnerSel = others => { const p = partnerPick(); return `<label>Partner <select id="partsel">${others.map(c => `<option value="${esc(c.id)}" ${p && c.id === p.id ? 'selected' : ''}>${esc(chartLabel(c))}</option>`).join('')}</select></label>`; };
+// a composite or Davison can hold more than two: who else is in it, and a list to add from
+const groupSel = others => {
+  if (!['composite', 'davison'].includes(S.layer)) return '';
+  const p = partnerPick(), inn = groupRecs(), left = others.filter(c => c !== p && !inn.includes(c));
+  if (!inn.length && !left.length) return '';
+  return `<span class="lg groupsel" role="group" aria-label="More people in this chart">${left.length && inn.length < GROUP_MAX - 2 ? `<label>Add a person <select id="groupadd"><option value="">Pick a chart…</option>${left.map(c => `<option value="${esc(c.id)}">${esc(chartLabel(c))}</option>`).join('')}</select></label>` : ''}${inn.map(c => `<button type="button" class="chip on" data-groupdel="${esc(c.id)}" aria-label="Take ${esc(chartLabel(c))} out of this chart">${esc(chartLabel(c))} ×</button>`).join('')}</span>`;
+};
 function chartRender(app) {
   if (!Object.prototype.hasOwnProperty.call(LAYERS, S.layer)) S.layer = 'tropical'; // a saved name this version does not have
   if (!sysOn('vedic', 'adv') && LAYERS[S.layer].group === 'Divisional') S.layer = 'tropical';
@@ -34,7 +41,7 @@ function chartRender(app) {
   const vargaSel = !sysOn('vedic', 'adv') ? '' : `<div class="lg"><label class="lab" for="varsel">Divisional</label><select id="varsel" class="${varga ? 'on' : ''}">${varga ? '' : '<option value="" selected>Pick a chart…</option>'}${vargaGroups(layerOpt)}</select></div>`;
   const relLayer = REL_LAYERS.includes(S.layer);
   // over the wheel, outside Together, the four places name the partner and lead to the picker
-  const relWho = () => !places ? partnerSel(others) : QUARTER === 'together' ? '' : `<span class="tiny">With <b>${esc(chartLabel(partnerPick()))}</b></span> <button type="button" class="chip" data-row="synastry#Exact Cross-Aspects" data-then="#partsel">Change partner</button>`;
+  const relWho = () => !places ? partnerSel(others) + groupSel(others) : QUARTER === 'together' ? '' : `<span class="tiny">With <b>${esc([partnerPick(), ...(S.layer === 'synastry' ? [] : groupRecs())].map(chartLabel).join(' + '))}</b></span> <button type="button" class="chip" data-row="synastry#Exact Cross-Aspects" data-then="#partsel">Change partner</button>`;
   const others = CHARTS.filter(c => CUR && c.id !== CUR.id);
   const tz = tzOf();
   const relCtl = relLayer ? (others.length ? `${relWho()}<button type="button" class="chip ${S.synSid ? 'on' : ''}" data-act="toggle-synsid">${S.synSid ? 'Sidereal ' + ayWord() : 'Tropical'}</button>` : `<button type="button" class="chip on" data-act="import">Import partner .orrery.json</button>`) : '';
@@ -50,7 +57,7 @@ function chartRender(app) {
     pane = S.tab === 'guide' ? guidePane(L) : S.tab === 'summary' ? summaryPane(L) : S.tab === 'inspect' ? cautionHTML(L.name) + inspector(L) : S.tab === 'positions' ? positions(L) : S.tab === 'aspects' ? aspectsPane(L) : S.tab === 'synastry' ? synastryPane(L) : S.tab === 'threads' ? threadsPane(L) : S.tab === 'alfonsine' ? alfonsinePane(L) : S.tab === 'timing' ? timingPane(L) : S.tab === 'western' ? westernPane(L) : S.tab === 'jyotish' ? jyotishPane(L) : S.tab === 'yours' ? yoursPane(L) : S.tab === 'pro' ? proPane(L) : S.tab === 'world' ? worldPane(L) : S.tab === 'library' ? libraryPane() : readingPane(L);
     pane = withPlainTab(pane, S.tab);
     if (S.tab === 'summary') pane = standsOutSafe() + (places ? overviewTop() : '') + pane;
-    if (places && QUARTER === 'together' && others.length && pinHere() !== 'reading:all') pane = `<div class="controls partnerrow">${partnerSel(others)}</div>` + pane;
+    if (places && QUARTER === 'together' && others.length && pinHere() !== 'reading:all') pane = `<div class="controls partnerrow">${partnerSel(others)}${groupSel(others)}</div>` + pane;
   } catch (e) { pane = box('Something went wrong', `<p class="mono small">${esc(e.message)}</p>`); console.error(e); }
   // the old tabs keep the row of pins above the panel; a fault in it must not take the panel down. (It also notes what was opened, from inside this render.)
   if (!places) try { pane = pinRow(index) + pane; } catch (e) { console.error(e); }
@@ -61,9 +68,9 @@ function chartRender(app) {
   ${places ? `<div class="qmain">${wheelAway() ? `<div class="card wheelstrip">${wheelLine()}</div>` : ''}${WIDE() ? '' : listColumn(index)}<div class="card panel">${panelHead(index)}<div class="pane">${pane}</div></div></div></div>` : `<div class="card">${MOB() ? '' : findBar()}${sysBar()}<div class="tabs" role="tablist">${tabs.map(([k, v]) => `<button role="tab" data-tab="${k}" aria-selected="${S.tab === k}" class="${S.tab === k ? 'on' : ''}">${v}</button>`).join('')}</div><div class="pane">${pane}</div></div></div>`}
   ${chartFooter()}${places && MOB() ? quarterNav() : ''}`;
 }
-function persist() { store.set('layer', S.layer); store.set('tab', S.tab); store.set('threads', S.threads); store.set('all', S.all); store.set('lots', S_RAW.lots); store.set('apsides', S_RAW.apsides); store.set('astWheel', S_RAW.astWheel); store.set('decans', S_RAW.decans); store.set('profRing', S_RAW.profRing); store.set('antiscia', S_RAW.antiscia); store.set('alfonsine', S_RAW.alfonsine); store.set('alfSub', S.alfSub); lensSave(); dsPersist(); store.set('vargaAll', S.vargaAll); store.set('partnerId', S.partnerId); store.set('synSid', S.synSid); store.set('helio3d', S.helio3d); store.set('inner3d', S.inner3d); store.set('speed3d', S.speed3d); store.set('redact', S.redact); store.set('place', S.place); store.set('view', S.view); store.set('zoom', S.zoom); store.set('rsub', S.rsub); store.set('jsub', S.jsub); store.set('ysub', S.ysub); store.set('yNodes', S.yNodes); store.set('yLilith', S.yLilith); store.set('yOuter', S.yOuter); store.set('yAst', S.yAst); store.set('coLords', S.coLords); store.set('sbcMotion', S.sbcMotion); }
+function persist() { store.set('group', S.group); store.set('layer', S.layer); store.set('tab', S.tab); store.set('threads', S.threads); store.set('all', S.all); store.set('lots', S_RAW.lots); store.set('apsides', S_RAW.apsides); store.set('astWheel', S_RAW.astWheel); store.set('decans', S_RAW.decans); store.set('profRing', S_RAW.profRing); store.set('antiscia', S_RAW.antiscia); store.set('alfonsine', S_RAW.alfonsine); store.set('alfSub', S.alfSub); lensSave(); dsPersist(); store.set('vargaAll', S.vargaAll); store.set('partnerId', S.partnerId); store.set('synSid', S.synSid); store.set('helio3d', S.helio3d); store.set('inner3d', S.inner3d); store.set('speed3d', S.speed3d); store.set('redact', S.redact); store.set('place', S.place); store.set('view', S.view); store.set('zoom', S.zoom); store.set('rsub', S.rsub); store.set('jsub', S.jsub); store.set('ysub', S.ysub); store.set('yNodes', S.yNodes); store.set('yLilith', S.yLilith); store.set('yOuter', S.yOuter); store.set('yAst', S.yAst); store.set('coLords', S.coLords); store.set('sbcMotion', S.sbcMotion); }
 document.addEventListener('click', ev => {
-  const t = ev.target.closest('[data-sbcmotion],[data-colords],[data-ytog],[data-ysub],[data-jsub],[data-view],[data-zoom],[data-station],[data-rsub],[data-alfsub],[data-alfzone],[data-layer],[data-tab],[data-thread],[data-ovtoggle],[data-layerstep],[data-tstep],[data-rectstep],[data-paranjump],[data-act],[data-key],[data-house],[data-asp],[data-natasp],[data-goto],[data-ring],[data-selback],[data-selclose],[data-dsky],#nowbtn,#allbtn,#lotsbtn,#astbtn,#decbtn,#profbtn,#antbtn,#apobtn,#alfbtn');
+  const t = ev.target.closest('[data-groupdel],[data-sbcmotion],[data-colords],[data-ytog],[data-ysub],[data-jsub],[data-view],[data-zoom],[data-station],[data-rsub],[data-alfsub],[data-alfzone],[data-layer],[data-tab],[data-thread],[data-ovtoggle],[data-layerstep],[data-tstep],[data-rectstep],[data-paranjump],[data-act],[data-key],[data-house],[data-asp],[data-natasp],[data-goto],[data-ring],[data-selback],[data-selclose],[data-dsky],#nowbtn,#allbtn,#lotsbtn,#astbtn,#decbtn,#profbtn,#antbtn,#apobtn,#alfbtn');
   if (!t) return;
   if (t.tagName === 'A') ev.preventDefault();
   if (t.dataset.act === 'import') {
@@ -114,6 +121,7 @@ document.addEventListener('click', ev => {
   else if (t.id === 'apobtn') { S.apsides = !S.apsides; CACHE = {}; REFOCUS ='#apobtn'; }
   else if (t.id === 'alfbtn') { S.alfonsine = !S.alfonsine; if (S.alfonsine) S.threads.stars = true; REFOCUS ='#alfbtn'; }
   else if (t.dataset.alfsub) { S.alfSub = t.dataset.alfsub; S.alfZone = ''; S.alfQ = ''; }
+  else if (t.dataset.groupdel) { S.group = groupRecs().map(c => c.id).filter(x => x !== t.dataset.groupdel); CACHE = {}; REFOCUS = KEEP = '#groupadd'; }
   else if (t.dataset.alfzone) { S.alfZone = t.dataset.alfzone; }
   else if (t.dataset.tstep) {
     const v = t.dataset.tstep;
@@ -208,5 +216,6 @@ document.addEventListener('change', ev => {
   else if (t.id === 'place') { S.place = t.value; CACHE = {}; if (S.place === 'here' && !S.here && navigator.geolocation) { navigator.geolocation.getCurrentPosition(g => { S.here = { name: 'My location', lat: g.coords.latitude, lng: g.coords.longitude, tz: Intl.DateTimeFormat().resolvedOptions().timeZone }; CACHE = {}; render(); }, () => { S.place = 'birth'; render(); }); } persist(); render(); }
   else if (t.id === 'sry') { const y = parseInt(t.value, 10); if (y >= +CUR.date.slice(0, 4) && y <= +CUR.date.slice(0, 4) + 100) { S.srYear = y; CACHE = {}; render(); } }
   else if (t.id === 'partsel') { S.partnerId = t.value; CACHE = {}; persist(); REFOCUS = KEEP = '#partsel'; render(); }
+  else if (t.id === 'groupadd') { if (t.value) { S.group = groupRecs().map(c => c.id).concat(t.value); CACHE = {}; persist(); REFOCUS = KEEP = document.querySelector('#groupadd option:nth-child(3)') && S.group.length < GROUP_MAX - 2 ? '#groupadd' : '[data-groupdel]'; render(); } }
   else if (t.id === 'tscrub' || t.id === 'rectrng' || t.id === 'paranrng') { render(); }
 });

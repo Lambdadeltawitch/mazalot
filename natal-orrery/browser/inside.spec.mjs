@@ -605,7 +605,7 @@ test('Transit dates: every date listed puts the mover on its angle, and passes a
 
 test('Davison: midway in time and place, the short way over the date line, the same from both sides, and nothing of either birth in its caption', async ({ page }) => {
   await openInside(page); const FIJI = { ...ANN, lat: -18, lng: 178 }, SAMOA = { ...ZEB, lat: -14, lng: -172 };
-  const read = people => load(page, people).then(() => page.evaluate(() => { T.S.layer = 'davison'; const PB = T.partnerBundle(), D = T.davisonOf(PB), L = T.layer(); return { t: +D.date, mid: (+T.BIRTH.date + +PB.date) / 2, lat: D.lat, lng: D.lng, sun: L.inner.find(p => p.id === 'sun').lon, asc: L.asc, cusps: L.cusps, cap: L.caption }; }));
+  const read = people => load(page, people).then(() => page.evaluate(() => { T.S.layer = 'davison'; const PB = T.partnerBundle(), D = T.davisonOf([PB]), L = T.layer(); return { t: +D.date, mid: (+T.BIRTH.date + +PB.date) / 2, lat: D.lat, lng: D.lng, sun: L.inner.find(p => p.id === 'sun').lon, asc: L.asc, cusps: L.cusps, cap: L.caption }; }));
   const a = await read([FIJI, SAMOA]), b = await read([SAMOA, FIJI]);
   expect(a.t).toBe(a.mid); expect(a.lat).toBeCloseTo(-16, 6); expect(Math.abs(a.lng)).toBeCloseTo(177, 6); expect(a.lng).toBeLessThan(0); expect(b.lng).toBeCloseTo(a.lng, 6); expect(b.sun).toBeCloseTo(a.sun, 6); expect(b.asc).toBeCloseTo(a.asc, 4); expect(a.cusps).toHaveLength(12);
   expect(a.cap).not.toMatch(/19\d\d|Testville|Mockton/);
