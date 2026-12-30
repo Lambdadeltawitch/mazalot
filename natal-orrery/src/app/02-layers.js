@@ -33,8 +33,8 @@ const LAYERS = {
   return: { label: 'Solar return', group: 'Timing', desc: 'The chart for the Sun\'s return to its natal degree in the chosen year, at the chosen place. Inner ring: the return with its own houses; outer ring: natal.' },
   lunar: { label: 'Lunar return', group: 'Timing', desc: 'The chart for the Moon\'s return to her natal degree, for the lunar month running on the chosen date, at the chosen place. Inner ring: the return with its own houses; outer ring: natal.' },
   synastry: { label: 'Synastry', group: 'Relationship', desc: 'Bi-wheel comparison: active chart (inner ring) against the chosen partner chart (outer ring), with arcsecond cross-aspects, house overlays, and Vedic karaka / gana locks.' },
-  composite: { label: 'Composite', group: 'Relationship', desc: 'Midpoint composite chart: shortest-arc midpoints of every planet, node, Black Moon, and angle between the active chart and the partner chart.' },
-  davison: { label: 'Davison', group: 'Relationship', desc: 'A real chart for two people: the sky over the place midway between the two birthplaces, at the moment midway between the two births.' }
+  composite: { label: 'Composite', group: 'Relationship', desc: 'Midpoint composite chart: shortest-arc midpoints of every planet, node, Black Moon, and angle between the active chart and the partner chart. With more than two people, each point is their mean direction round the wheel.' },
+  davison: { label: 'Davison', group: 'Relationship', desc: 'A real chart for two people or a group: the sky at the average moment of the births, over the average of the birthplaces.' }
 };
 // Where a divisional chart comes from. The sixteen of Brihat Parashara Hora Shastra carry no caution; the rest say so wherever the chart is described.
 const VARGA_FROM = {
@@ -56,10 +56,17 @@ function partnerRec() {
   if (p && p.id !== S.partnerId) S.partnerId = p.id;
   return p;
 }
-function partnerBundle() {
-  const rec = partnerRec(); if (!rec) return null;
+// The others a composite or Davison takes in besides the partner. Read-only, like partnerPick(), so the AI scrub withholds the same people.
+const GROUP_MAX = 8; // people in one chart, the active one counted
+function groupRecs() {
+  const p = partnerPick(); if (!p) return [];
+  return [...new Set(S.group)].map(id => CHARTS.find(c => c.id === id)).filter(c => c && c.id !== CUR.id && c.id !== p.id).slice(0, GROUP_MAX - 2);
+}
+const jointBundles = PB => [PB, ...groupRecs().map(bundleOf)];
+function partnerBundle() { const rec = partnerRec(); return rec ? bundleOf(rec) : null; }
+function bundleOf(rec) {
   const key = rec.id + '|' + rec.date + '|' + rec.time + '|' + rec.tz + '|' + rec.lat + '|' + rec.lng;
-  if (PARTNER_CACHE.key === key) return PARTNER_CACHE.val;
+  if (PARTNER_CACHE.has(key)) return PARTNER_CACHE.get(key);
   const dt = utcOf(rec), ch = E.chart(dt, rec.lat, rec.lng), ay = ch.ayanamsa, nodeT = ch.pts['North Node'].lon;
   const ascS = Math.floor(ch.pts.Ascendant.lon / 30), ascSid = Math.floor(ch.pts.Ascendant.sid / 30);
   const nat = {};
@@ -70,14 +77,24 @@ function partnerBundle() {
   for (const k in ch.pts) { const id = ENGINE_ID[k]; if (id) put(id, ch.pts[k].lon, ch.pts[k].retro); }
   put('snode_mean', E.norm(ch.pts['Other Node'].lon + 180), false);
   const val = { rec, date: dt, chart: ch, nat, cusps: ch.cusps.slice(), sidAsc: nat.asc.sid, tu: rec.time == null };
-  PARTNER_CACHE = { key, val };
+  if (PARTNER_CACHE.size > 24) PARTNER_CACHE.clear();
+  PARTNER_CACHE.set(key, val);
   return val;
 }
-// the moment and the place midway between two births, the shorter way round the globe
-function davisonOf(PB) {
-  const date = new Date((BIRTH.date.getTime() + PB.date.getTime()) / 2), lat = (BIRTH.lat + PB.rec.lat) / 2, lng = E.norm(BIRTH.lng + (E.norm(PB.rec.lng - BIRTH.lng + 180) - 180) / 2 + 180) - 180;
+// The mean direction of several places round the wheel, and how far they agree: 1 all in one place, 0 spread evenly so that no direction is their mean. For two it is the shortest-arc midpoint.
+function circleMean(list) {
+  const r = Math.PI / 180, x = list.reduce((s, a) => s + Math.cos(a * r), 0) / list.length, y = list.reduce((s, a) => s + Math.sin(a * r), 0) / list.length;
+  return { lon: list.length === 2 ? E.midpoint(list[0], list[1]) : E.norm(Math.atan2(y, x) / r), agree: Math.hypot(x, y) };
+}
+const meanOf = list => list.reduce((s, x) => s + x, 0) / list.length;
+const jointDate = PBs => new Date(meanOf([BIRTH.date, ...PBs.map(b => b.date)].map(d => d.getTime())));
+// the average moment and place of the births, the shorter way round the globe
+function davisonOf(PBs) {
+  const date = jointDate(PBs), lat = meanOf([BIRTH.lat, ...PBs.map(b => b.rec.lat)]), lng = E.norm(circleMean([BIRTH.lng, ...PBs.map(b => b.rec.lng)].map(E.norm)).lon + 180) - 180;
   return { date, lat, lng, chart: jyMemo('davison', [+date, lat, lng, S.houses, S.ay].join('|'), () => E.chart(date, lat, lng)) };
 }
+const jointNames = PBs => [chartName(CUR, 'Chart A'), ...PBs.map((b, i) => chartName(b.rec, 'Chart ' + 'BCDEFGH'[i]))];
+const noLagnaWhy = PBs => ` · no lagna: one of the ${PBs.length > 1 ? '' : 'two '}charts has no birth time`;
 function synastryCrossAspects(outerRing, innerRing, useSid) {
   const res = [];
   for (const pb of outerRing) {
@@ -136,11 +153,11 @@ function captionNoLagna(c) { return c.replace(/ · whole sign from \S+$/, ''); }
 // the whole-sign index of the layer's lagna, or null where it has none: the birth time is unknown, or a composite lacks a timed partner
 function lagnaSign(L) { return !tu() && L.asc != null ? Math.floor(E.norm(L.asc) / 30) : null; }
 // why the diamond cannot be drawn from this layer — [a short line for the diamond's own placeholder, the full sentence for the chart view's note and the aria-label]
-function noLagnaText(L) { return tu() ? ['No birth time, so no rising sign.', 'The diamond chart is drawn from the rising sign, which needs the birth time.'] : ['composite', 'davison'].includes(L.name) ? ['One chart has no birth time, so no rising sign.', 'The diamond chart is drawn from the rising sign; this ' + jointNoun(L) + ' has none, because one of the two charts has no birth time.'] : ['No rising sign in this chart.', 'The diamond chart is drawn from the rising sign, which this chart does not have.']; }
+function noLagnaText(L) { return tu() ? ['No birth time, so no rising sign.', 'The diamond chart is drawn from the rising sign, which needs the birth time.'] : ['composite', 'davison'].includes(L.name) ? ['One chart has no birth time, so no rising sign.', 'The diamond chart is drawn from the rising sign; this ' + jointNoun(L) + ' has none, because one of the charts has no birth time.'] : ['No rising sign in this chart.', 'The diamond chart is drawn from the rising sign, which this chart does not have.']; }
 const wholeCusps = asc => [...Array(12)].map((_, i) => ((Math.floor(E.norm(asc) / 30) + i) % 12) * 30);
 const natalJointFallback = (out, sid) => { out.inner = natalRing(sid ? 'sid' : 'trop'); out.asc = sid ? SID_ASC : NAT.asc.trop; out.cusps = sid ? wholeCusps(SID_ASC) : NAT_CUSPS; out.whole = sid || !!natalChart.wholeSign; };
 function layer() {
-  const L = S.layer, key = (CUR ? CUR.id : '') + '|' + L + '|' + S.rectSec + '|' + S.shakta + '|' + S.partnerId + '|' + S.synSid + '|' + S.all + '|' + S.lots + '|' + S.apsides + '|' + S.astWheel + '|' + dsKey() + '|' + S.redact + '|' + (S.date && S.date.getTime()) + '|' + S.place + '|' + S.srYear + '|' + (S.here ? S.here.lat : '');
+  const L = S.layer, key = (CUR ? CUR.id : '') + '|' + L + '|' + S.rectSec + '|' + S.shakta + '|' + S.partnerId + '|' + S.group.join(',') + '|' + S.synSid + '|' + S.all + '|' + S.lots + '|' + S.apsides + '|' + S.astWheel + '|' + dsKey() + '|' + S.redact + '|' + (S.date && S.date.getTime()) + '|' + S.place + '|' + S.srYear + '|' + (S.here ? S.here.lat : '');
   if (CACHE.key === key) return CACHE.val;
   const out = { name: L, inner: [], outer: null, cusps: null, whole: false, asc: null, sid: false, ay: natalChart.ayanamsa, aspects: [], caption: '' };
   if (L === 'tropical' || L === 'sidereal') {
@@ -201,7 +218,7 @@ function layer() {
     const PB = partnerBundle(), f = S.synSid ? 'sid' : 'trop';
     out.sid = !!S.synSid;
     if (PB) {
-      const both = !tu() && !PB.tu, D = davisonOf(PB), ch = D.chart;
+      const PBs = jointBundles(PB), both = !tu() && PBs.every(b => !b.tu), D = davisonOf(PBs), ch = D.chart;
       out.ay = ch.ayanamsa;
       out.inner = engineRing(ch, 'n:').filter(p => natalIds().includes(p.id) && !(!both && (['asc', 'mc'].includes(p.id) || LOTS_IDS.includes(p.id)))).map(p => ({ id: p.id, key: p.key, lon: f === 'sid' ? p.sid : p.lon, trop: p.lon, sid: p.sid, retro: p.retro, name: 'Davison ' + nm(p.id) }));
       if (both) {
@@ -209,8 +226,8 @@ function layer() {
         out.inner.forEach(p => { p.house = out.whole ? ((Math.floor(p.lon / 30) - Math.floor(out.asc / 30) + 12) % 12 + 1) : E.houseOf(p.lon, out.cusps); });
       } else { out.asc = null; out.cusps = null; out.whole = false; }
       out.aspects = internalAspects(out.inner).map(x => ({ a: x.aid, b: x.bid, type: x.type, glyph: x.glyph, orb: x.orb, orbStr: orbSec(x.orb) }));
-      out.partner = PB;
-      out.caption = `Davison (${S.synSid ? 'Sidereal ' + ayWord() : 'Tropical ' + houseWord()}) · ${chartName(CUR, 'Chart A')} + ${chartName(PB.rec, 'Chart B')}${both || tu() ? '' : ' · no lagna: one of the two charts has no birth time'}`;
+      out.partner = PB; out.joint = PBs;
+      out.caption = `Davison (${S.synSid ? 'Sidereal ' + ayWord() : 'Tropical ' + houseWord()}) · ${jointNames(PBs).join(' + ')}${both || tu() ? '' : noLagnaWhy(PBs)}`;
     } else {
       natalJointFallback(out, out.sid);
       out.caption = 'Davison · add or import a second chart to build it';
@@ -219,23 +236,22 @@ function layer() {
     const PB = partnerBundle(), f = S.synSid ? 'sid' : 'trop';
     out.sid = !!S.synSid;
     if (PB) {
-      const bothTime = !tu() && !PB.tu;
-      const ids = natalIds().filter(id => NAT[id] && PB.nat[id] && !(!bothTime && (['asc', 'mc'].includes(id) || LOTS_IDS.includes(id))));
-      const ayMid = (natalChart.ayanamsa + PB.chart.ayanamsa) / 2;
+      const PBs = jointBundles(PB), bothTime = !tu() && PBs.every(b => !b.tu), trops = id => [NAT[id].trop, ...PBs.map(b => b.nat[id].trop)];
+      const ids = natalIds().filter(id => NAT[id] && PBs.every(b => b.nat[id]) && !(!bothTime && (['asc', 'mc'].includes(id) || LOTS_IDS.includes(id))));
+      const ayMid = meanOf([natalChart.ayanamsa, ...PBs.map(b => b.chart.ayanamsa)]);
       out.ay = ayMid;
       let compHouse = null;
       if (bothTime) {
-        const mcM = E.midpoint(NAT.mc.trop, PB.nat.mc.trop), ascM = E.midpoint(NAT.asc.trop, PB.nat.asc.trop);
-        compHouse = E.compositePlacidus(mcM, ascM, (CUR.lat + PB.rec.lat) / 2, new Date((BIRTH.date.getTime() + PB.date.getTime()) / 2));
+        compHouse = E.compositePlacidus(circleMean(trops('mc')).lon, circleMean(trops('asc')).lon, meanOf([CUR.lat, ...PBs.map(b => b.rec.lat)]), jointDate(PBs));
       }
       out.inner = ids.map(id => {
-        let tropMid = E.midpoint(NAT[id].trop, PB.nat[id].trop);
+        const m = circleMean(trops(id)); let tropMid = m.lon;
         if (id === 'asc' && compHouse) tropMid = compHouse.asc;
         if (id === 'mc' && compHouse) tropMid = compHouse.mc;
-        if (id === 'snode_true') tropMid = E.norm(E.midpoint(NAT.node_true.trop, PB.nat.node_true.trop) + 180);
-        if (id === 'snode_mean') tropMid = E.norm(E.midpoint(NAT.node_mean.trop, PB.nat.node_mean.trop) + 180);
+        if (id === 'snode_true') tropMid = E.norm(circleMean(trops('node_true')).lon + 180);
+        if (id === 'snode_mean') tropMid = E.norm(circleMean(trops('node_mean')).lon + 180);
         const sidMid = E.norm(tropMid - ayMid);
-        return { id, key: 'n:' + id, lon: f === 'sid' ? sidMid : tropMid, trop: tropMid, sid: sidMid, name: 'Composite ' + nm(id) };
+        return { id, key: 'n:' + id, lon: f === 'sid' ? sidMid : tropMid, trop: tropMid, sid: sidMid, agree: m.agree, name: 'Composite ' + nm(id) };
       });
       if (bothTime && compHouse) {
         if (S.synSid) {
@@ -247,8 +263,8 @@ function layer() {
         out.inner.forEach(p => { p.house = out.whole ? ((Math.floor(p.lon / 30) - Math.floor(out.asc / 30) + 12) % 12 + 1) : E.houseOf(p.lon, out.cusps); });
       } else { out.asc = null; out.cusps = null; out.whole = false; }
       out.aspects = internalAspects(out.inner).map(x => ({ a: x.aid, b: x.bid, type: x.type, glyph: x.glyph, orb: x.orb, orbStr: orbSec(x.orb) }));
-      out.partner = PB;
-      out.caption = `Composite midpoint (${S.synSid ? 'Sidereal ' + ayWord() : 'Tropical'}) · ${chartName(CUR, 'Chart A')} + ${chartName(PB.rec, 'Chart B')}${bothTime || tu() ? '' : ' · no lagna: one of the two charts has no birth time'}`;
+      out.partner = PB; out.joint = PBs;
+      out.caption = `Composite midpoint (${S.synSid ? 'Sidereal ' + ayWord() : 'Tropical'}) · ${jointNames(PBs).join(' + ')}${bothTime || tu() ? '' : noLagnaWhy(PBs)}`;
     } else {
       natalJointFallback(out, out.sid);
       out.caption = 'Composite · add or import a second chart to build midpoints';

@@ -21,7 +21,7 @@ const S = {
   threads: Object.fromEntries(['lilith', 'serpent', 'mother', 'stars'].map(k => [k, threadsKept[k] === true])),
   node: store.get('node', 'true') === 'mean' ? 'mean' : 'true', all: store.get('all', false), lots: store.get('lots', false), apsides: store.get('apsides', false), astWheel: store.get('astWheel', false), decans: store.get('decans', false), profRing: store.get('profRing', false), cring: store.get('cring', ''), antiscia: store.get('antiscia', false), alfonsine: store.get('alfonsine', false), alfSub: store.get('alfSub', 'hits'), alfZone: '', alfQ: '',
   shakta: lensStored(), vargaAll: store.get('vargaAll', false), rectSec: 0,
-  partnerId: store.get('partnerId', ''), synSid: store.get('synSid', false),
+  partnerId: store.get('partnerId', ''), group: [].concat(store.get('group', []) || []).filter(x => typeof x === 'string'), synSid: store.get('synSid', false),
   redact: store.get('redact', false), pasteOpen: false, notesOpen: false,
   place: store.get('place', 'birth'), here: null,
   date: null, srYear: null, sel: null, back: null,
@@ -55,7 +55,7 @@ const THREADS = {
 };
 
 // ---------- the loaded chart: everything below derives from it ----------
-let BIRTH = null, RAW_BIRTH_UTC = null, PLACES = {}, NAT = {}, NAT_CUSPS = [], DRAC_CUSPS = [], SID_ASC = 0, natalChart = null, DASHA = [], YOGINI = [], FIRDARIA = [], PARANS = [], ORBIT_CACHE = {}, PARTNER_CACHE = { key: '', val: null }, NATAL_ASPECTS = [], DRAC_CROSS = [], BEHEN_NOW = [], STAR_HITS = [], ALF_NOW = [], ALF_CONST_NOW = [], ALF_HITS = [], CUR = null; // PARTNER_CACHE holds node places: setNode empties it
+let BIRTH = null, RAW_BIRTH_UTC = null, PLACES = {}, NAT = {}, NAT_CUSPS = [], DRAC_CUSPS = [], SID_ASC = 0, natalChart = null, DASHA = [], YOGINI = [], FIRDARIA = [], PARANS = [], ORBIT_CACHE = {}, PARTNER_CACHE = new Map(), NATAL_ASPECTS = [], DRAC_CROSS = [], BEHEN_NOW = [], STAR_HITS = [], ALF_NOW = [], ALF_CONST_NOW = [], ALF_HITS = [], CUR = null; // PARTNER_CACHE holds node places: setNode empties it
 let CHARTS = [];
 const SHAKTA_MAHAVIDYA = { sun: 'Matangi', moon: 'Bhuvaneshvari', mars: 'Bagalamukhi', mercury: 'Shodashi', jupiter: 'Tara', venus: 'Kamala', saturn: 'Kali', node_true: 'Chinnamasta', node_mean: 'Chinnamasta', snode_true: 'Dhumavati', snode_mean: 'Dhumavati', asc: 'Bhairavi' };
 const SHAKTA_NAK_DEITY = { Ashwini: 'Ashvini-Shakti', Bharani: 'Kalaratri', Krittika: 'Agnidevi (Svaha)', Rohini: 'Brahmani', Mrigashira: 'Chandraghanta', Ardra: 'Raudri', Punarvasu: 'Aditi', Pushya: 'Tara', Ashlesha: 'Kundalini (Naga-Shakti)', Magha: 'Matrikas', 'Purva Phalguni': 'Bhagamalini', 'Uttara Phalguni': 'Aparajita', Hasta: 'Savitri', Chitra: 'Srishtikartri', Swati: 'Vayavi', Vishakha: 'Indrani-Svaha', Anuradha: 'Aditi', Jyeshtha: 'Aindri & Jyeshtha Devi (Dhumavati)', Mula: 'Mahakali (Nirriti)', 'Purva Ashadha': 'Apah-Devi', 'Uttara Ashadha': 'Vishvamatri', Shravana: 'Sarasvati', Dhanishta: 'Vasundhara', Shatabhisha: 'Varuni', 'Purva Bhadrapada': 'Rudrani', 'Uttara Bhadrapada': 'Kundalini of the Deep', Revati: 'Annapurna' };

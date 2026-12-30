@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-Ovyi3LsW7cDrXkBQm/w0DVxyJJN9RSI2k6W9Zt9n89M=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-6F+IqHjtLyZVEDMRpMYrtdH0dvrJSZyr1YAj/+OEKQ8='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-Ovyi3LsW7cDrXkBQm/w0DVxyJJN9RSI2k6W9Zt9n89M=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-DY8lv7T8aRVzNeyu62JGKxUOmU6RSVR8kqyrecNIDDk='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -1894,7 +1894,7 @@ const S = {
   threads: Object.fromEntries(['lilith', 'serpent', 'mother', 'stars'].map(k => [k, threadsKept[k] === true])),
   node: store.get('node', 'true') === 'mean' ? 'mean' : 'true', all: store.get('all', false), lots: store.get('lots', false), apsides: store.get('apsides', false), astWheel: store.get('astWheel', false), decans: store.get('decans', false), profRing: store.get('profRing', false), cring: store.get('cring', ''), antiscia: store.get('antiscia', false), alfonsine: store.get('alfonsine', false), alfSub: store.get('alfSub', 'hits'), alfZone: '', alfQ: '',
   shakta: lensStored(), vargaAll: store.get('vargaAll', false), rectSec: 0,
-  partnerId: store.get('partnerId', ''), synSid: store.get('synSid', false),
+  partnerId: store.get('partnerId', ''), group: [].concat(store.get('group', []) || []).filter(x => typeof x === 'string'), synSid: store.get('synSid', false),
   redact: store.get('redact', false), pasteOpen: false, notesOpen: false,
   place: store.get('place', 'birth'), here: null,
   date: null, srYear: null, sel: null, back: null,
@@ -1925,7 +1925,7 @@ const THREADS = {
   stars: { label: 'Stars & mansions', glyph: '✶', ids: ['moon', 'mercury', 'venus', 'saturn', 'uranus', 'asc'] }
 };
 
-let BIRTH = null, RAW_BIRTH_UTC = null, PLACES = {}, NAT = {}, NAT_CUSPS = [], DRAC_CUSPS = [], SID_ASC = 0, natalChart = null, DASHA = [], YOGINI = [], FIRDARIA = [], PARANS = [], ORBIT_CACHE = {}, PARTNER_CACHE = { key: '', val: null }, NATAL_ASPECTS = [], DRAC_CROSS = [], BEHEN_NOW = [], STAR_HITS = [], ALF_NOW = [], ALF_CONST_NOW = [], ALF_HITS = [], CUR = null; // PARTNER_CACHE holds node places: setNode empties it
+let BIRTH = null, RAW_BIRTH_UTC = null, PLACES = {}, NAT = {}, NAT_CUSPS = [], DRAC_CUSPS = [], SID_ASC = 0, natalChart = null, DASHA = [], YOGINI = [], FIRDARIA = [], PARANS = [], ORBIT_CACHE = {}, PARTNER_CACHE = new Map(), NATAL_ASPECTS = [], DRAC_CROSS = [], BEHEN_NOW = [], STAR_HITS = [], ALF_NOW = [], ALF_CONST_NOW = [], ALF_HITS = [], CUR = null; // PARTNER_CACHE holds node places: setNode empties it
 let CHARTS = [];
 const SHAKTA_MAHAVIDYA = { sun: 'Matangi', moon: 'Bhuvaneshvari', mars: 'Bagalamukhi', mercury: 'Shodashi', jupiter: 'Tara', venus: 'Kamala', saturn: 'Kali', node_true: 'Chinnamasta', node_mean: 'Chinnamasta', snode_true: 'Dhumavati', snode_mean: 'Dhumavati', asc: 'Bhairavi' };
 const SHAKTA_NAK_DEITY = { Ashwini: 'Ashvini-Shakti', Bharani: 'Kalaratri', Krittika: 'Agnidevi (Svaha)', Rohini: 'Brahmani', Mrigashira: 'Chandraghanta', Ardra: 'Raudri', Punarvasu: 'Aditi', Pushya: 'Tara', Ashlesha: 'Kundalini (Naga-Shakti)', Magha: 'Matrikas', 'Purva Phalguni': 'Bhagamalini', 'Uttara Phalguni': 'Aparajita', Hasta: 'Savitri', Chitra: 'Srishtikartri', Swati: 'Vayavi', Vishakha: 'Indrani-Svaha', Anuradha: 'Aditi', Jyeshtha: 'Aindri & Jyeshtha Devi (Dhumavati)', Mula: 'Mahakali (Nirriti)', 'Purva Ashadha': 'Apah-Devi', 'Uttara Ashadha': 'Vishvamatri', Shravana: 'Sarasvati', Dhanishta: 'Vasundhara', Shatabhisha: 'Varuni', 'Purva Bhadrapada': 'Rudrani', 'Uttara Bhadrapada': 'Kundalini of the Deep', Revati: 'Annapurna' };
@@ -2382,8 +2382,8 @@ const LAYERS = {
   return: { label: 'Solar return', group: 'Timing', desc: 'The chart for the Sun\'s return to its natal degree in the chosen year, at the chosen place. Inner ring: the return with its own houses; outer ring: natal.' },
   lunar: { label: 'Lunar return', group: 'Timing', desc: 'The chart for the Moon\'s return to her natal degree, for the lunar month running on the chosen date, at the chosen place. Inner ring: the return with its own houses; outer ring: natal.' },
   synastry: { label: 'Synastry', group: 'Relationship', desc: 'Bi-wheel comparison: active chart (inner ring) against the chosen partner chart (outer ring), with arcsecond cross-aspects, house overlays, and Vedic karaka / gana locks.' },
-  composite: { label: 'Composite', group: 'Relationship', desc: 'Midpoint composite chart: shortest-arc midpoints of every planet, node, Black Moon, and angle between the active chart and the partner chart.' },
-  davison: { label: 'Davison', group: 'Relationship', desc: 'A real chart for two people: the sky over the place midway between the two birthplaces, at the moment midway between the two births.' }
+  composite: { label: 'Composite', group: 'Relationship', desc: 'Midpoint composite chart: shortest-arc midpoints of every planet, node, Black Moon, and angle between the active chart and the partner chart. With more than two people, each point is their mean direction round the wheel.' },
+  davison: { label: 'Davison', group: 'Relationship', desc: 'A real chart for two people or a group: the sky at the average moment of the births, over the average of the birthplaces.' }
 };
 const VARGA_FROM = {
   later: ['Divisional: other sources', 'Caution: this is not one of the sixteen divisional charts of Brihat Parashara Hora Shastra. It comes from other or later teaching, and schools differ on how it is cast and read.'],
@@ -2402,10 +2402,16 @@ function partnerRec() {
   if (p && p.id !== S.partnerId) S.partnerId = p.id;
   return p;
 }
-function partnerBundle() {
-  const rec = partnerRec(); if (!rec) return null;
+const GROUP_MAX = 8; // people in one chart, the active one counted
+function groupRecs() {
+  const p = partnerPick(); if (!p) return [];
+  return [...new Set(S.group)].map(id => CHARTS.find(c => c.id === id)).filter(c => c && c.id !== CUR.id && c.id !== p.id).slice(0, GROUP_MAX - 2);
+}
+const jointBundles = PB => [PB, ...groupRecs().map(bundleOf)];
+function partnerBundle() { const rec = partnerRec(); return rec ? bundleOf(rec) : null; }
+function bundleOf(rec) {
   const key = rec.id + '|' + rec.date + '|' + rec.time + '|' + rec.tz + '|' + rec.lat + '|' + rec.lng;
-  if (PARTNER_CACHE.key === key) return PARTNER_CACHE.val;
+  if (PARTNER_CACHE.has(key)) return PARTNER_CACHE.get(key);
   const dt = utcOf(rec), ch = E.chart(dt, rec.lat, rec.lng), ay = ch.ayanamsa, nodeT = ch.pts['North Node'].lon;
   const ascS = Math.floor(ch.pts.Ascendant.lon / 30), ascSid = Math.floor(ch.pts.Ascendant.sid / 30);
   const nat = {};
@@ -2416,13 +2422,22 @@ function partnerBundle() {
   for (const k in ch.pts) { const id = ENGINE_ID[k]; if (id) put(id, ch.pts[k].lon, ch.pts[k].retro); }
   put('snode_mean', E.norm(ch.pts['Other Node'].lon + 180), false);
   const val = { rec, date: dt, chart: ch, nat, cusps: ch.cusps.slice(), sidAsc: nat.asc.sid, tu: rec.time == null };
-  PARTNER_CACHE = { key, val };
+  if (PARTNER_CACHE.size > 24) PARTNER_CACHE.clear();
+  PARTNER_CACHE.set(key, val);
   return val;
 }
-function davisonOf(PB) {
-  const date = new Date((BIRTH.date.getTime() + PB.date.getTime()) / 2), lat = (BIRTH.lat + PB.rec.lat) / 2, lng = E.norm(BIRTH.lng + (E.norm(PB.rec.lng - BIRTH.lng + 180) - 180) / 2 + 180) - 180;
+function circleMean(list) {
+  const r = Math.PI / 180, x = list.reduce((s, a) => s + Math.cos(a * r), 0) / list.length, y = list.reduce((s, a) => s + Math.sin(a * r), 0) / list.length;
+  return { lon: list.length === 2 ? E.midpoint(list[0], list[1]) : E.norm(Math.atan2(y, x) / r), agree: Math.hypot(x, y) };
+}
+const meanOf = list => list.reduce((s, x) => s + x, 0) / list.length;
+const jointDate = PBs => new Date(meanOf([BIRTH.date, ...PBs.map(b => b.date)].map(d => d.getTime())));
+function davisonOf(PBs) {
+  const date = jointDate(PBs), lat = meanOf([BIRTH.lat, ...PBs.map(b => b.rec.lat)]), lng = E.norm(circleMean([BIRTH.lng, ...PBs.map(b => b.rec.lng)].map(E.norm)).lon + 180) - 180;
   return { date, lat, lng, chart: jyMemo('davison', [+date, lat, lng, S.houses, S.ay].join('|'), () => E.chart(date, lat, lng)) };
 }
+const jointNames = PBs => [chartName(CUR, 'Chart A'), ...PBs.map((b, i) => chartName(b.rec, 'Chart ' + 'BCDEFGH'[i]))];
+const noLagnaWhy = PBs => ` · no lagna: one of the ${PBs.length > 1 ? '' : 'two '}charts has no birth time`;
 function synastryCrossAspects(outerRing, innerRing, useSid) {
   const res = [];
   for (const pb of outerRing) {
@@ -2476,11 +2491,11 @@ function lunarReturnDate(d) {
 const layerLabel = L => LAYERS[L.lunar ? 'lunar' : L.name].label;
 function captionNoLagna(c) { return c.replace(/ · whole sign from \S+$/, ''); }
 function lagnaSign(L) { return !tu() && L.asc != null ? Math.floor(E.norm(L.asc) / 30) : null; }
-function noLagnaText(L) { return tu() ? ['No birth time, so no rising sign.', 'The diamond chart is drawn from the rising sign, which needs the birth time.'] : ['composite', 'davison'].includes(L.name) ? ['One chart has no birth time, so no rising sign.', 'The diamond chart is drawn from the rising sign; this ' + jointNoun(L) + ' has none, because one of the two charts has no birth time.'] : ['No rising sign in this chart.', 'The diamond chart is drawn from the rising sign, which this chart does not have.']; }
+function noLagnaText(L) { return tu() ? ['No birth time, so no rising sign.', 'The diamond chart is drawn from the rising sign, which needs the birth time.'] : ['composite', 'davison'].includes(L.name) ? ['One chart has no birth time, so no rising sign.', 'The diamond chart is drawn from the rising sign; this ' + jointNoun(L) + ' has none, because one of the charts has no birth time.'] : ['No rising sign in this chart.', 'The diamond chart is drawn from the rising sign, which this chart does not have.']; }
 const wholeCusps = asc => [...Array(12)].map((_, i) => ((Math.floor(E.norm(asc) / 30) + i) % 12) * 30);
 const natalJointFallback = (out, sid) => { out.inner = natalRing(sid ? 'sid' : 'trop'); out.asc = sid ? SID_ASC : NAT.asc.trop; out.cusps = sid ? wholeCusps(SID_ASC) : NAT_CUSPS; out.whole = sid || !!natalChart.wholeSign; };
 function layer() {
-  const L = S.layer, key = (CUR ? CUR.id : '') + '|' + L + '|' + S.rectSec + '|' + S.shakta + '|' + S.partnerId + '|' + S.synSid + '|' + S.all + '|' + S.lots + '|' + S.apsides + '|' + S.astWheel + '|' + dsKey() + '|' + S.redact + '|' + (S.date && S.date.getTime()) + '|' + S.place + '|' + S.srYear + '|' + (S.here ? S.here.lat : '');
+  const L = S.layer, key = (CUR ? CUR.id : '') + '|' + L + '|' + S.rectSec + '|' + S.shakta + '|' + S.partnerId + '|' + S.group.join(',') + '|' + S.synSid + '|' + S.all + '|' + S.lots + '|' + S.apsides + '|' + S.astWheel + '|' + dsKey() + '|' + S.redact + '|' + (S.date && S.date.getTime()) + '|' + S.place + '|' + S.srYear + '|' + (S.here ? S.here.lat : '');
   if (CACHE.key === key) return CACHE.val;
   const out = { name: L, inner: [], outer: null, cusps: null, whole: false, asc: null, sid: false, ay: natalChart.ayanamsa, aspects: [], caption: '' };
   if (L === 'tropical' || L === 'sidereal') {
@@ -2540,7 +2555,7 @@ function layer() {
     const PB = partnerBundle(), f = S.synSid ? 'sid' : 'trop';
     out.sid = !!S.synSid;
     if (PB) {
-      const both = !tu() && !PB.tu, D = davisonOf(PB), ch = D.chart;
+      const PBs = jointBundles(PB), both = !tu() && PBs.every(b => !b.tu), D = davisonOf(PBs), ch = D.chart;
       out.ay = ch.ayanamsa;
       out.inner = engineRing(ch, 'n:').filter(p => natalIds().includes(p.id) && !(!both && (['asc', 'mc'].includes(p.id) || LOTS_IDS.includes(p.id)))).map(p => ({ id: p.id, key: p.key, lon: f === 'sid' ? p.sid : p.lon, trop: p.lon, sid: p.sid, retro: p.retro, name: 'Davison ' + nm(p.id) }));
       if (both) {
@@ -2548,8 +2563,8 @@ function layer() {
         out.inner.forEach(p => { p.house = out.whole ? ((Math.floor(p.lon / 30) - Math.floor(out.asc / 30) + 12) % 12 + 1) : E.houseOf(p.lon, out.cusps); });
       } else { out.asc = null; out.cusps = null; out.whole = false; }
       out.aspects = internalAspects(out.inner).map(x => ({ a: x.aid, b: x.bid, type: x.type, glyph: x.glyph, orb: x.orb, orbStr: orbSec(x.orb) }));
-      out.partner = PB;
-      out.caption = `Davison (${S.synSid ? 'Sidereal ' + ayWord() : 'Tropical ' + houseWord()}) · ${chartName(CUR, 'Chart A')} + ${chartName(PB.rec, 'Chart B')}${both || tu() ? '' : ' · no lagna: one of the two charts has no birth time'}`;
+      out.partner = PB; out.joint = PBs;
+      out.caption = `Davison (${S.synSid ? 'Sidereal ' + ayWord() : 'Tropical ' + houseWord()}) · ${jointNames(PBs).join(' + ')}${both || tu() ? '' : noLagnaWhy(PBs)}`;
     } else {
       natalJointFallback(out, out.sid);
       out.caption = 'Davison · add or import a second chart to build it';
@@ -2558,23 +2573,22 @@ function layer() {
     const PB = partnerBundle(), f = S.synSid ? 'sid' : 'trop';
     out.sid = !!S.synSid;
     if (PB) {
-      const bothTime = !tu() && !PB.tu;
-      const ids = natalIds().filter(id => NAT[id] && PB.nat[id] && !(!bothTime && (['asc', 'mc'].includes(id) || LOTS_IDS.includes(id))));
-      const ayMid = (natalChart.ayanamsa + PB.chart.ayanamsa) / 2;
+      const PBs = jointBundles(PB), bothTime = !tu() && PBs.every(b => !b.tu), trops = id => [NAT[id].trop, ...PBs.map(b => b.nat[id].trop)];
+      const ids = natalIds().filter(id => NAT[id] && PBs.every(b => b.nat[id]) && !(!bothTime && (['asc', 'mc'].includes(id) || LOTS_IDS.includes(id))));
+      const ayMid = meanOf([natalChart.ayanamsa, ...PBs.map(b => b.chart.ayanamsa)]);
       out.ay = ayMid;
       let compHouse = null;
       if (bothTime) {
-        const mcM = E.midpoint(NAT.mc.trop, PB.nat.mc.trop), ascM = E.midpoint(NAT.asc.trop, PB.nat.asc.trop);
-        compHouse = E.compositePlacidus(mcM, ascM, (CUR.lat + PB.rec.lat) / 2, new Date((BIRTH.date.getTime() + PB.date.getTime()) / 2));
+        compHouse = E.compositePlacidus(circleMean(trops('mc')).lon, circleMean(trops('asc')).lon, meanOf([CUR.lat, ...PBs.map(b => b.rec.lat)]), jointDate(PBs));
       }
       out.inner = ids.map(id => {
-        let tropMid = E.midpoint(NAT[id].trop, PB.nat[id].trop);
+        const m = circleMean(trops(id)); let tropMid = m.lon;
         if (id === 'asc' && compHouse) tropMid = compHouse.asc;
         if (id === 'mc' && compHouse) tropMid = compHouse.mc;
-        if (id === 'snode_true') tropMid = E.norm(E.midpoint(NAT.node_true.trop, PB.nat.node_true.trop) + 180);
-        if (id === 'snode_mean') tropMid = E.norm(E.midpoint(NAT.node_mean.trop, PB.nat.node_mean.trop) + 180);
+        if (id === 'snode_true') tropMid = E.norm(circleMean(trops('node_true')).lon + 180);
+        if (id === 'snode_mean') tropMid = E.norm(circleMean(trops('node_mean')).lon + 180);
         const sidMid = E.norm(tropMid - ayMid);
-        return { id, key: 'n:' + id, lon: f === 'sid' ? sidMid : tropMid, trop: tropMid, sid: sidMid, name: 'Composite ' + nm(id) };
+        return { id, key: 'n:' + id, lon: f === 'sid' ? sidMid : tropMid, trop: tropMid, sid: sidMid, agree: m.agree, name: 'Composite ' + nm(id) };
       });
       if (bothTime && compHouse) {
         if (S.synSid) {
@@ -2586,8 +2600,8 @@ function layer() {
         out.inner.forEach(p => { p.house = out.whole ? ((Math.floor(p.lon / 30) - Math.floor(out.asc / 30) + 12) % 12 + 1) : E.houseOf(p.lon, out.cusps); });
       } else { out.asc = null; out.cusps = null; out.whole = false; }
       out.aspects = internalAspects(out.inner).map(x => ({ a: x.aid, b: x.bid, type: x.type, glyph: x.glyph, orb: x.orb, orbStr: orbSec(x.orb) }));
-      out.partner = PB;
-      out.caption = `Composite midpoint (${S.synSid ? 'Sidereal ' + ayWord() : 'Tropical'}) · ${chartName(CUR, 'Chart A')} + ${chartName(PB.rec, 'Chart B')}${bothTime || tu() ? '' : ' · no lagna: one of the two charts has no birth time'}`;
+      out.partner = PB; out.joint = PBs;
+      out.caption = `Composite midpoint (${S.synSid ? 'Sidereal ' + ayWord() : 'Tropical'}) · ${jointNames(PBs).join(' + ')}${bothTime || tu() ? '' : noLagnaWhy(PBs)}`;
     } else {
       natalJointFallback(out, out.sid);
       out.caption = 'Composite · add or import a second chart to build midpoints';
@@ -3830,7 +3844,7 @@ function setNode(v) {
   S.node = v; store.set('node', v); applyNode(); frameReset();
 }
 function frameReset() {
-  PARTNER_CACHE = { key: '', val: null }; EPH_CACHE = { key: '', val: null }; SUM_CACHE = { key: '', rows: [] }; EC_CACHE.clear();
+  PARTNER_CACHE.clear(); EPH_CACHE = { key: '', val: null }; SUM_CACHE = { key: '', rows: [] }; EC_CACHE.clear();
   jyForget();
   recomputeRectified();
 }
@@ -4075,7 +4089,7 @@ const FIND_TOPICS = {
   inspect: 'overview birth data born atmakaraka chart lord dasha now nitya tithi birth star point card house card yoni animal',
   positions: 'true node mean node rahu ketu nodes planets degrees signs houses nakshatra pada star deity star devi mahavidya graha deity retrograde gandanta antiscia declination out of bounds decans list galactic center anticenter planetary nodes lunar perigee priapus syzygy prenatal eclipse saros',
   aspects: 'aspects orbs conjunction opposition trine square sextile quincunx',
-  synastry: 'synastry partner relationship compatibility composite davison atmakaraka darakaraka ak dk angle locks yoni koota kuta matching ashtakoota guna milan porutham 36 points nadi bhakoot gana manglik marriage queer',
+  synastry: 'synastry partner relationship compatibility composite davison group polycule poly family friends three people atmakaraka darakaraka ak dk angle locks yoni koota kuta matching ashtakoota guna milan porutham 36 points nadi bhakoot gana manglik marriage queer',
   threads: 'lilith black moon serpent nodes rahu ketu mind and time saturn moon sade sati stars mansions nakshatra lunar mansion linked behenian parans eclipses',
   alfonsine: 'alfonsine tables fixed stars constellations parans star hits',
   timing: 'dasha vimshottari profections muhurta tara bala chandrabala planetary hours solar arc scrubber transits',
@@ -4826,24 +4840,24 @@ function inspectSel(sel, L) {
   return (isComposite(L) ? '' : elementCard(sel, L)) + pointCard(sel, L); // the reading's element text takes its houses from the active chart
 }
 const isComposite = L => ['composite', 'davison'].includes(L.name) && !!L.partner, jointWord = L => L.name === 'davison' ? 'Davison' : 'composite', jointCap = L => L.name === 'davison' ? 'Davison' : 'Composite', jointNoun = L => L.name === 'davison' ? 'Davison chart' : 'composite', jointDateWord = L => L.name === 'davison' ? 'Davison' : 'midpoint';
-const compositeNames = L => [chartName(CUR, 'Chart A'), chartName(L.partner.rec, 'Chart B')];
+const AGREE_LOW = .5;
 function compositeOverview(L) {
   const at = id => L.inner.find(p => p.id === id), sg = (id, f) => { const p = at(id); return p ? SIGNS[Math.floor(p[f] / 30)] : 'none'; };
-  const [a, b] = compositeNames(L), asc = at('asc'), moon = at('moon'), near = (L.aspects || []).slice().sort((x, y) => x.orb - y.orb)[0];
+  const names = jointNames(L.joint), group = names.length > 2, loose = group ? L.inner.filter(p => p.agree < AGREE_LOW) : [], asc = at('asc'), moon = at('moon'), near = (L.aspects || []).slice().sort((x, y) => x.orb - y.orb)[0];
   const cell = (h, v) => `<div><b>${h}</b><span>${v}</span></div>`, signs = f => `☉ ${sg('sun', f)} · ☽ ${sg('moon', f)} · AC ${sg('asc', f)}`;
-  return box(`${jointCap(L)} chart`, `<div class="kv">${cell('Made from', `${esc(a)} + ${esc(b)}`)}${cell('Tropical', signs('trop'))}${cell('Sidereal', signs('sid'))}`
-    + cell('Chart lord', asc ? `${cap(RULER[Math.floor(asc.trop / 30)])} (tropical) · ${cap(RULER[Math.floor(asc.sid / 30)])} (Vedic)` : 'needs both birth times')
+  return box(`${jointCap(L)} chart`, `<div class="kv">${cell('Made from', names.map(esc).join(' + '))}${cell('Tropical', signs('trop'))}${cell('Sidereal', signs('sid'))}`
+    + cell('Chart lord', asc ? `${cap(RULER[Math.floor(asc.trop / 30)])} (tropical) · ${cap(RULER[Math.floor(asc.sid / 30)])} (Vedic)` : `needs ${group ? 'every birth time' : 'both birth times'}`)
     + (moon ? cell('Moon’s star', `${esc(E.nak(moon.sid).name)} · ${lensHead('nak')} ${esc(lensDeity('nak', E.nak(moon.sid).name))}`) : '')
     + (near ? cell('Closest aspect', `${esc(nm(near.a))} ${near.type} ${esc(nm(near.b))}, orb ${near.orbStr}`) : '')
     + cell('This layer', `${esc(LAYERS[L.name].group)} · ${esc(layerLabel(L))}`)
-    + `</div><p class="small">${L.name === 'davison' ? 'A Davison chart is the real sky of the moment midway between the two births, seen from the place midway between them. Nobody was born then, so no birth tithi or dasha is given.' : 'A composite is made of midpoints and has no birth moment, so it has no birth date, birth tithi or dasha.'} For those, open either person’s own chart.</p><p class="muted small">${esc(layerDesc(L.name))} Select a point, a house number or an aspect line on the wheel.</p>`);
+    + `</div><p class="small">${L.name === 'davison' ? group ? 'A Davison chart for a group is the real sky of the average moment of the births, seen from the average of the birthplaces. Nobody was born then, so no birth tithi or dasha is given.' : 'A Davison chart is the real sky of the moment midway between the two births, seen from the place midway between them. Nobody was born then, so no birth tithi or dasha is given.' : 'A composite is made of midpoints and has no birth moment, so it has no birth date, birth tithi or dasha.'} For those, open ${group ? 'each' : 'either'} person’s own chart.</p>${loose.length ? `<p class="small">Too spread out to average well: ${loose.map(p => esc(nm(p.id))).join(', ')}. In these the people stand far apart round the wheel, so the shared place says little. The Davison chart does not have this trouble.</p>` : ''}${group ? '<p class="small">This chart describes the group as one. It does not say how any two of the people get on: for that, pick a pair.</p>' : ''}<p class="muted small">${esc(layerDesc(L.name))} Select a point, a house number or an aspect line on the wheel.</p>`);
 }
 function compositeCard(p, L) {
-  const [a, b] = compositeNames(L), id = p.id, na = NAT[id], nb = L.partner.nat[id], [f, zod] = S.synSid ? ['sid', 'sidereal'] : ['trop', 'tropical'];
+  const names = jointNames(L.joint), id = p.id, na = NAT[id], nats = [NAT, ...L.joint.map(b => b.nat)], nb = L.partner.nat[id], group = names.length > 2, [f, zod] = S.synSid ? ['sid', 'sidereal'] : ['trop', 'tropical'];
   const cell = (h, v) => `<div><b>${h}</b><span>${v}</span></div>`;
   const asp = (L.aspects || []).filter(x => x.a === id || x.b === id).sort((x, y) => x.orb - y.orb).map(x => tr([`${x.glyph} ${x.type}`, esc(nm(x.a === id ? x.b : x.a)), x.orbStr]));
-  const wide = L.name === 'composite' && E.sep(na.trop, nb.trop) > 175 ? `<p class="small">The two places are nearly opposite, so the midpoint could as well stand on the other side of the wheel: a small change in either birth time can turn it over.</p>` : '';
-  return box(`<span class="g">${GLYPH[id] || ''}</span> ${esc(p.name)}`, `<div class="kv">${cell('Tropical', pos(p.trop))}${cell('Sidereal', sidLabel(p.sid))}${p.house ? cell(`${jointCap(L)} house`, p.house) : ''}${cell(`${esc(a)}, ${zod}`, pos(na[f]))}${cell(`${esc(b)}, ${zod}`, pos(nb[f]))}</div>${wide}`
+  const wide = group ? (L.name === 'composite' && p.agree != null ? `<p class="small">How closely their places agree: <b>${Math.round(p.agree * 100)}%</b>.${p.agree < AGREE_LOW ? ' They stand too far apart round the wheel for this average to say much.' : ''}</p>` : '') : L.name === 'composite' && E.sep(na.trop, nb.trop) > 175 ? `<p class="small">The two places are nearly opposite, so the midpoint could as well stand on the other side of the wheel: a small change in either birth time can turn it over.</p>` : '';
+  return box(`<span class="g">${GLYPH[id] || ''}</span> ${esc(p.name)}`, `<div class="kv">${cell('Tropical', pos(p.trop))}${cell('Sidereal', sidLabel(p.sid))}${p.house ? cell(`${jointCap(L)} house`, p.house) : ''}${names.map((n, i) => cell(`${esc(n)}, ${zod}`, nats[i][id] ? pos(nats[i][id][f]) : '—')).join('')}</div>${wide}`
     + (asp.length ? `<h4>In the ${jointNoun(L)}</h4>` + table(['Aspect', 'Point', 'Orb'], asp) : `<p class="muted small">No aspect within orb in the ${jointNoun(L)}.</p>`));
 }
 function overview(L) {
@@ -4927,7 +4941,7 @@ function pointCard(sel, L) {
 const TRUE_LILITH_NOTE = 'True Lilith is osculating: typically within 4′ of Swiss Ephemeris, up to 11′, limited by the Moon model.';
 function houseCard(n, L) {
   if (tu()) return box('Houses', '<p class="note" role="note">Houses are not shown because the birth time is unknown.</p>');
-  if (isComposite(L) && !L.cusps) return box('Houses', `<p class="note" role="note">This ${jointNoun(L)} has no houses, because one of the two charts has no birth time.</p>`);
+  if (isComposite(L) && !L.cusps) return box('Houses', `<p class="note" role="note">This ${jointNoun(L)} has no houses, because one of the ${L.joint.length > 1 ? '' : 'two '}charts has no birth time.</p>`);
   const hc = C.HOUSE_CUSPS[n - 1], note = isComposite(L) ? '' : noteHTML(noteOf("house" + n)) || NO_NOTES; // a house note belongs to the active chart
   const c = L.cusps ? L.cusps[n - 1] : NAT_CUSPS[n - 1], sgI = Math.floor(E.norm(c) / 30);
   const inH = (L.inner || []).filter(p => L.whole || !L.cusps ? Math.floor(E.norm(p.lon) / 30) === sgI : E.houseOf(p.lon, L.cusps) === n).map(p => nm(p.id));
@@ -6833,8 +6847,7 @@ function aiScrub(txt) {
     if (date) for (const z of [tz, tzOf()]) { try { kill.push(fdate(date, z)); kill.push(fdt(date, z)); } catch (e) { } }
   };
   if (CUR) recKill(CUR, BIRTH && BIRTH.date, zoneOf(CUR));
-  const prec = partnerPick();
-  if (prec) { let pd = null; try { pd = utcOf(prec); } catch (e) { } recKill(prec, pd, zoneOf(prec)); }
+  for (const prec of [partnerPick(), ...groupRecs()]) if (prec) { let pd = null; try { pd = utcOf(prec); } catch (e) { } recKill(prec, pd, zoneOf(prec)); }
   const whole = k => new RegExp((/^\p{Ll}/u.test(k) ? '(?<![\\p{L}\\p{M}])' : /^\d/.test(k) ? '(?<!\\d)' : '') + k.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&') + (/[\p{L}\p{M}]$/u.test(k) ? '(?![\\p{Ll}\\p{M}])' : /\d$/.test(k) ? '(?!\\d)' : ''), 'gu');
   const kills = kill.filter(Boolean).sort((a, b) => b.length - a.length).map(whole), run = () => kills.forEach(re => { s = s.replace(re, '[withheld]'); });
   run(); s = s.replace(/\u200b/g, ''); run();
@@ -10205,7 +10218,7 @@ function cringGeom(L, STW) {
   const r0 = STW ? starRadii(S.alfonsine).H + 7 : 360, r1 = r0 + 26;
   return { r0, r1, H: r1 + 18 };
 }
-function cringDate(L) { return L && isComposite(L) ? new Date((BIRTH.date.getTime() + L.partner.date.getTime()) / 2) : BIRTH.date; }
+function cringDate(L) { return L && isComposite(L) ? jointDate(L.joint) : BIRTH.date; }
 function cringSVG(L, X, Y, G) {
   const fr = starsFrame(L), segs = cringSegs(S.cring, cringDate(L), L), on = S.sel && S.sel.kind === 'cr';
   let s = '<g>';
@@ -10849,6 +10862,12 @@ const THREAD_INFO = {
 };
 const REL_LAYERS = ['synastry', 'composite', 'davison'];
 const partnerSel = others => { const p = partnerPick(); return `<label>Partner <select id="partsel">${others.map(c => `<option value="${esc(c.id)}" ${p && c.id === p.id ? 'selected' : ''}>${esc(chartLabel(c))}</option>`).join('')}</select></label>`; };
+const groupSel = others => {
+  if (!['composite', 'davison'].includes(S.layer)) return '';
+  const p = partnerPick(), inn = groupRecs(), left = others.filter(c => c !== p && !inn.includes(c));
+  if (!inn.length && !left.length) return '';
+  return `<span class="lg groupsel" role="group" aria-label="More people in this chart">${left.length && inn.length < GROUP_MAX - 2 ? `<label>Add a person <select id="groupadd"><option value="">Pick a chart…</option>${left.map(c => `<option value="${esc(c.id)}">${esc(chartLabel(c))}</option>`).join('')}</select></label>` : ''}${inn.map(c => `<button type="button" class="chip on" data-groupdel="${esc(c.id)}" aria-label="Take ${esc(chartLabel(c))} out of this chart">${esc(chartLabel(c))} ×</button>`).join('')}</span>`;
+};
 function chartRender(app) {
   if (!Object.prototype.hasOwnProperty.call(LAYERS, S.layer)) S.layer = 'tropical'; // a saved name this version does not have
   if (!sysOn('vedic', 'adv') && LAYERS[S.layer].group === 'Divisional') S.layer = 'tropical';
@@ -10861,7 +10880,7 @@ function chartRender(app) {
   const varga = LAYERS[S.layer].group === 'Divisional'; const lagS = lagnaSign(L);
   const vargaSel = !sysOn('vedic', 'adv') ? '' : `<div class="lg"><label class="lab" for="varsel">Divisional</label><select id="varsel" class="${varga ? 'on' : ''}">${varga ? '' : '<option value="" selected>Pick a chart…</option>'}${vargaGroups(layerOpt)}</select></div>`;
   const relLayer = REL_LAYERS.includes(S.layer);
-  const relWho = () => !places ? partnerSel(others) : QUARTER === 'together' ? '' : `<span class="tiny">With <b>${esc(chartLabel(partnerPick()))}</b></span> <button type="button" class="chip" data-row="synastry#Exact Cross-Aspects" data-then="#partsel">Change partner</button>`;
+  const relWho = () => !places ? partnerSel(others) + groupSel(others) : QUARTER === 'together' ? '' : `<span class="tiny">With <b>${esc([partnerPick(), ...(S.layer === 'synastry' ? [] : groupRecs())].map(chartLabel).join(' + '))}</b></span> <button type="button" class="chip" data-row="synastry#Exact Cross-Aspects" data-then="#partsel">Change partner</button>`;
   const others = CHARTS.filter(c => CUR && c.id !== CUR.id);
   const tz = tzOf();
   const relCtl = relLayer ? (others.length ? `${relWho()}<button type="button" class="chip ${S.synSid ? 'on' : ''}" data-act="toggle-synsid">${S.synSid ? 'Sidereal ' + ayWord() : 'Tropical'}</button>` : `<button type="button" class="chip on" data-act="import">Import partner .orrery.json</button>`) : '';
@@ -10876,7 +10895,7 @@ function chartRender(app) {
     pane = S.tab === 'guide' ? guidePane(L) : S.tab === 'summary' ? summaryPane(L) : S.tab === 'inspect' ? cautionHTML(L.name) + inspector(L) : S.tab === 'positions' ? positions(L) : S.tab === 'aspects' ? aspectsPane(L) : S.tab === 'synastry' ? synastryPane(L) : S.tab === 'threads' ? threadsPane(L) : S.tab === 'alfonsine' ? alfonsinePane(L) : S.tab === 'timing' ? timingPane(L) : S.tab === 'western' ? westernPane(L) : S.tab === 'jyotish' ? jyotishPane(L) : S.tab === 'yours' ? yoursPane(L) : S.tab === 'pro' ? proPane(L) : S.tab === 'world' ? worldPane(L) : S.tab === 'library' ? libraryPane() : readingPane(L);
     pane = withPlainTab(pane, S.tab);
     if (S.tab === 'summary') pane = standsOutSafe() + (places ? overviewTop() : '') + pane;
-    if (places && QUARTER === 'together' && others.length && pinHere() !== 'reading:all') pane = `<div class="controls partnerrow">${partnerSel(others)}</div>` + pane;
+    if (places && QUARTER === 'together' && others.length && pinHere() !== 'reading:all') pane = `<div class="controls partnerrow">${partnerSel(others)}${groupSel(others)}</div>` + pane;
   } catch (e) { pane = box('Something went wrong', `<p class="mono small">${esc(e.message)}</p>`); console.error(e); }
   if (!places) try { pane = pinRow(index) + pane; } catch (e) { console.error(e); }
   app.classList.toggle('places', places);
@@ -10886,9 +10905,9 @@ function chartRender(app) {
   ${places ? `<div class="qmain">${wheelAway() ? `<div class="card wheelstrip">${wheelLine()}</div>` : ''}${WIDE() ? '' : listColumn(index)}<div class="card panel">${panelHead(index)}<div class="pane">${pane}</div></div></div></div>` : `<div class="card">${MOB() ? '' : findBar()}${sysBar()}<div class="tabs" role="tablist">${tabs.map(([k, v]) => `<button role="tab" data-tab="${k}" aria-selected="${S.tab === k}" class="${S.tab === k ? 'on' : ''}">${v}</button>`).join('')}</div><div class="pane">${pane}</div></div></div>`}
   ${chartFooter()}${places && MOB() ? quarterNav() : ''}`;
 }
-function persist() { store.set('layer', S.layer); store.set('tab', S.tab); store.set('threads', S.threads); store.set('all', S.all); store.set('lots', S_RAW.lots); store.set('apsides', S_RAW.apsides); store.set('astWheel', S_RAW.astWheel); store.set('decans', S_RAW.decans); store.set('profRing', S_RAW.profRing); store.set('antiscia', S_RAW.antiscia); store.set('alfonsine', S_RAW.alfonsine); store.set('alfSub', S.alfSub); lensSave(); dsPersist(); store.set('vargaAll', S.vargaAll); store.set('partnerId', S.partnerId); store.set('synSid', S.synSid); store.set('helio3d', S.helio3d); store.set('inner3d', S.inner3d); store.set('speed3d', S.speed3d); store.set('redact', S.redact); store.set('place', S.place); store.set('view', S.view); store.set('zoom', S.zoom); store.set('rsub', S.rsub); store.set('jsub', S.jsub); store.set('ysub', S.ysub); store.set('yNodes', S.yNodes); store.set('yLilith', S.yLilith); store.set('yOuter', S.yOuter); store.set('yAst', S.yAst); store.set('coLords', S.coLords); store.set('sbcMotion', S.sbcMotion); }
+function persist() { store.set('group', S.group); store.set('layer', S.layer); store.set('tab', S.tab); store.set('threads', S.threads); store.set('all', S.all); store.set('lots', S_RAW.lots); store.set('apsides', S_RAW.apsides); store.set('astWheel', S_RAW.astWheel); store.set('decans', S_RAW.decans); store.set('profRing', S_RAW.profRing); store.set('antiscia', S_RAW.antiscia); store.set('alfonsine', S_RAW.alfonsine); store.set('alfSub', S.alfSub); lensSave(); dsPersist(); store.set('vargaAll', S.vargaAll); store.set('partnerId', S.partnerId); store.set('synSid', S.synSid); store.set('helio3d', S.helio3d); store.set('inner3d', S.inner3d); store.set('speed3d', S.speed3d); store.set('redact', S.redact); store.set('place', S.place); store.set('view', S.view); store.set('zoom', S.zoom); store.set('rsub', S.rsub); store.set('jsub', S.jsub); store.set('ysub', S.ysub); store.set('yNodes', S.yNodes); store.set('yLilith', S.yLilith); store.set('yOuter', S.yOuter); store.set('yAst', S.yAst); store.set('coLords', S.coLords); store.set('sbcMotion', S.sbcMotion); }
 document.addEventListener('click', ev => {
-  const t = ev.target.closest('[data-sbcmotion],[data-colords],[data-ytog],[data-ysub],[data-jsub],[data-view],[data-zoom],[data-station],[data-rsub],[data-alfsub],[data-alfzone],[data-layer],[data-tab],[data-thread],[data-ovtoggle],[data-layerstep],[data-tstep],[data-rectstep],[data-paranjump],[data-act],[data-key],[data-house],[data-asp],[data-natasp],[data-goto],[data-ring],[data-selback],[data-selclose],[data-dsky],#nowbtn,#allbtn,#lotsbtn,#astbtn,#decbtn,#profbtn,#antbtn,#apobtn,#alfbtn');
+  const t = ev.target.closest('[data-groupdel],[data-sbcmotion],[data-colords],[data-ytog],[data-ysub],[data-jsub],[data-view],[data-zoom],[data-station],[data-rsub],[data-alfsub],[data-alfzone],[data-layer],[data-tab],[data-thread],[data-ovtoggle],[data-layerstep],[data-tstep],[data-rectstep],[data-paranjump],[data-act],[data-key],[data-house],[data-asp],[data-natasp],[data-goto],[data-ring],[data-selback],[data-selclose],[data-dsky],#nowbtn,#allbtn,#lotsbtn,#astbtn,#decbtn,#profbtn,#antbtn,#apobtn,#alfbtn');
   if (!t) return;
   if (t.tagName === 'A') ev.preventDefault();
   if (t.dataset.act === 'import') {
@@ -10939,6 +10958,7 @@ document.addEventListener('click', ev => {
   else if (t.id === 'apobtn') { S.apsides = !S.apsides; CACHE = {}; REFOCUS ='#apobtn'; }
   else if (t.id === 'alfbtn') { S.alfonsine = !S.alfonsine; if (S.alfonsine) S.threads.stars = true; REFOCUS ='#alfbtn'; }
   else if (t.dataset.alfsub) { S.alfSub = t.dataset.alfsub; S.alfZone = ''; S.alfQ = ''; }
+  else if (t.dataset.groupdel) { S.group = groupRecs().map(c => c.id).filter(x => x !== t.dataset.groupdel); CACHE = {}; REFOCUS = KEEP = '#groupadd'; }
   else if (t.dataset.alfzone) { S.alfZone = t.dataset.alfzone; }
   else if (t.dataset.tstep) {
     const v = t.dataset.tstep;
@@ -11021,6 +11041,7 @@ document.addEventListener('change', ev => {
   else if (t.id === 'place') { S.place = t.value; CACHE = {}; if (S.place === 'here' && !S.here && navigator.geolocation) { navigator.geolocation.getCurrentPosition(g => { S.here = { name: 'My location', lat: g.coords.latitude, lng: g.coords.longitude, tz: Intl.DateTimeFormat().resolvedOptions().timeZone }; CACHE = {}; render(); }, () => { S.place = 'birth'; render(); }); } persist(); render(); }
   else if (t.id === 'sry') { const y = parseInt(t.value, 10); if (y >= +CUR.date.slice(0, 4) && y <= +CUR.date.slice(0, 4) + 100) { S.srYear = y; CACHE = {}; render(); } }
   else if (t.id === 'partsel') { S.partnerId = t.value; CACHE = {}; persist(); REFOCUS = KEEP = '#partsel'; render(); }
+  else if (t.id === 'groupadd') { if (t.value) { S.group = groupRecs().map(c => c.id).concat(t.value); CACHE = {}; persist(); REFOCUS = KEEP = document.querySelector('#groupadd option:nth-child(3)') && S.group.length < GROUP_MAX - 2 ? '#groupadd' : '[data-groupdel]'; render(); } }
   else if (t.id === 'tscrub' || t.id === 'rectrng' || t.id === 'paranrng') { render(); }
 });
 const ZONES = ['UTC', 'America/New_York', 'America/Chicago', 'America/Denver', 'America/Phoenix', 'America/Los_Angeles', 'America/Anchorage', 'America/Honolulu', 'America/Toronto', 'America/Vancouver', 'America/Mexico_City', 'America/Bogota', 'America/Lima', 'America/Santiago', 'America/Argentina/Buenos_Aires', 'America/Sao_Paulo', 'America/Caracas', 'America/Halifax', 'America/St_Johns', 'Atlantic/Reykjavik', 'Atlantic/Azores', 'Europe/London', 'Europe/Dublin', 'Europe/Lisbon', 'Europe/Madrid', 'Europe/Paris', 'Europe/Brussels', 'Europe/Amsterdam', 'Europe/Berlin', 'Europe/Rome', 'Europe/Zurich', 'Europe/Vienna', 'Europe/Prague', 'Europe/Warsaw', 'Europe/Stockholm', 'Europe/Oslo', 'Europe/Copenhagen', 'Europe/Helsinki', 'Europe/Athens', 'Europe/Bucharest', 'Europe/Budapest', 'Europe/Sofia', 'Europe/Kyiv', 'Europe/Istanbul', 'Europe/Moscow', 'Africa/Casablanca', 'Africa/Lagos', 'Africa/Cairo', 'Africa/Johannesburg', 'Africa/Nairobi', 'Asia/Jerusalem', 'Asia/Tehran', 'Asia/Dubai', 'Asia/Karachi', 'Asia/Kolkata', 'Asia/Kathmandu', 'Asia/Dhaka', 'Asia/Bangkok', 'Asia/Jakarta', 'Asia/Singapore', 'Asia/Hong_Kong', 'Asia/Shanghai', 'Asia/Manila', 'Asia/Seoul', 'Asia/Tokyo', 'Australia/Perth', 'Australia/Adelaide', 'Australia/Sydney', 'Pacific/Auckland', 'Pacific/Fiji'];

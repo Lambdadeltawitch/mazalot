@@ -20,7 +20,7 @@ function setNode(v) {
 // Everything that was worked out from another node, zodiac or house system goes.
 function frameReset() {
   // a new cache that holds node, sidereal or house places belongs here too
-  PARTNER_CACHE = { key: '', val: null }; EPH_CACHE = { key: '', val: null }; SUM_CACHE = { key: '', rows: [] }; EC_CACHE.clear();
+  PARTNER_CACHE.clear(); EPH_CACHE = { key: '', val: null }; SUM_CACHE = { key: '', rows: [] }; EC_CACHE.clear();
   jyForget();
   recomputeRectified();
 }
