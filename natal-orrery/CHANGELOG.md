@@ -2,6 +2,13 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## Unreleased
+
+- New in Chart, under Vedic: States of the planets (their ages, waking, moods and doings), Curses of a past birth, Born on a junction, and Past-life chapter, which finds the chapter of the Karma Vipaka Samhita for the Moon's quarter and does not retell it.
+- New in Chart, under World: Mahabote, the Burmese weekday chart, and Nine Star Ki.
+- New in Timing, under Moon and hours: The five birds (Pancha Pakshi), with the hours in which the birth bird rules, eats, walks, sleeps and dies.
+- Each of them starts in Advanced, and says at its foot what its method rests on and what is this page's own reading.
+
 ## 1.21.10
 
 - Without a birth time, the Returns panel now says that its return and life-cycle dates can be a few days out, and that a planet turning near the birth degree may cross more or fewer times.
